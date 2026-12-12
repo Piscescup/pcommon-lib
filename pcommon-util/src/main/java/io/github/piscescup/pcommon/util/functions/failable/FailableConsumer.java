@@ -4,6 +4,8 @@ import io.github.piscescup.pcommon.lang.validation.NullValidation;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.function.Function;
+
 /**
  * Represents an operation that accepts a single input argument and returns no
  * result, potentially throwing an exception.
@@ -32,6 +34,19 @@ public interface FailableConsumer<X, E extends Throwable> {
      * @throws E if an error occurs during operation execution
      */
     void acceptOrThrow(X x) throws E;
+
+    /**
+     * Transforms the input before invoking this consumer.
+     *
+     * @param before the transformation to apply to the input
+     * @param <V> the new input type
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default <V> FailableConsumer<V, E> compose(Function<? super V, ? extends X> before) {
+        NullValidation.requireNonNull(before);
+        return value -> acceptOrThrow(before.apply(value));
+    }
 
     /**
      * Returns a composed {@code FailableConsumer} that performs, in sequence,

@@ -1,6 +1,7 @@
 package io.github.piscescup.pcommon.util.functions.primitive;
 
 import io.github.piscescup.pcommon.util.functions.QuadFunction;
+import io.github.piscescup.pcommon.lang.validation.NullValidation;
 
 /**
  * Represents a function that accepts four long-valued arguments and produces a
@@ -32,4 +33,52 @@ public interface LongQuadFunction<R> {
      * @return the function result
      */
     R apply(long value1, long value2, long value3, long value4);
+
+    /**
+     * Transforms the first argument before invoking this function.
+     *
+     * @param before the operator to apply to the first argument
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default LongQuadFunction<R> composeX1(LongUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4) -> apply(before.applyAsLong(x1), x2, x3, x4);
+    }
+
+    /**
+     * Transforms the second argument before invoking this function.
+     *
+     * @param before the operator to apply to the second argument
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default LongQuadFunction<R> composeX2(LongUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4) -> apply(x1, before.applyAsLong(x2), x3, x4);
+    }
+
+    /**
+     * Transforms the third argument before invoking this function.
+     *
+     * @param before the operator to apply to the third argument
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default LongQuadFunction<R> composeX3(LongUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4) -> apply(x1, x2, before.applyAsLong(x3), x4);
+    }
+
+    /**
+     * Transforms the fourth argument before invoking this function.
+     *
+     * @param before the operator to apply to the fourth argument
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default LongQuadFunction<R> composeX4(LongUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4) -> apply(x1, x2, x3, before.applyAsLong(x4));
+    }
 }

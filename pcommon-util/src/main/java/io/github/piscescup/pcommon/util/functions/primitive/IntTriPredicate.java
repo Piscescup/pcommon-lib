@@ -28,6 +28,42 @@ public interface IntTriPredicate {
     boolean test(int x1, int x2, int x3);
 
     /**
+     * Transforms the first argument before invoking this predicate.
+     *
+     * @param before the operator to apply to the first argument
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default IntTriPredicate composeX1(IntUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3) -> test(before.applyAsInt(x1), x2, x3);
+    }
+
+    /**
+     * Transforms the second argument before invoking this predicate.
+     *
+     * @param before the operator to apply to the second argument
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default IntTriPredicate composeX2(IntUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3) -> test(x1, before.applyAsInt(x2), x3);
+    }
+
+    /**
+     * Transforms the third argument before invoking this predicate.
+     *
+     * @param before the operator to apply to the third argument
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default IntTriPredicate composeX3(IntUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3) -> test(x1, x2, before.applyAsInt(x3));
+    }
+
+    /**
      * Returns a composed predicate representing the logical AND of this predicate and another.
      *
      * @param other the predicate to be logically-ANDed with this predicate

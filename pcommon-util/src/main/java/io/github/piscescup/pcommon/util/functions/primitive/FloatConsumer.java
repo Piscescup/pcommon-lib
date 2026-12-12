@@ -26,6 +26,18 @@ public interface FloatConsumer {
     void accept(float value);
 
     /**
+     * Transforms the input before invoking this consumer.
+     *
+     * @param before the operator to apply to the input
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default FloatConsumer compose(FloatUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return value -> accept(before.applyAsFloat(value));
+    }
+
+    /**
      * Returns a composed {@code FloatConsumer} that performs, in sequence,
      * this operation followed by the {@code after} operation.
      *

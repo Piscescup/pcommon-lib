@@ -31,6 +31,68 @@ import java.util.function.Function;
 public interface TriFunction<X1, X2, X3, Y> {
 
     /**
+     * Transforms the first argument before invoking this function.
+     *
+     * @param before the transformation to apply to the first argument
+     * @param <V> the new first argument type
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default <V> TriFunction<V, X2, X3, Y> composeX1(Function<? super V, ? extends X1> before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3) -> apply(before.apply(x1), x2, x3);
+    }
+
+    /**
+     * Transforms the second argument before invoking this function.
+     *
+     * @param before the transformation to apply to the second argument
+     * @param <V> the new second argument type
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default <V> TriFunction<X1, V, X3, Y> composeX2(Function<? super V, ? extends X2> before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3) -> apply(x1, before.apply(x2), x3);
+    }
+
+    /**
+     * Transforms the third argument before invoking this function.
+     *
+     * @param before the transformation to apply to the third argument
+     * @param <V> the new third argument type
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default <V> TriFunction<X1, X2, V, Y> composeX3(Function<? super V, ? extends X3> before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3) -> apply(x1, x2, before.apply(x3));
+    }
+
+    /**
+     * @return a unary function that applies this function to the entry components in order
+     */
+    default Function<TriEntry<X1, X2, X3>, Y> tupled() {
+        return entry -> apply(entry.x1(), entry.x2(), entry.x3());
+    }
+
+    /**
+     * Converts nested unary functions into a single ternary function.
+     *
+     * @param curried the curried function
+     * @param <X1> the first argument type
+     * @param <X2> the second argument type
+     * @param <X3> the third argument type
+     * @param <Y> the result type
+     * @return the uncurried function
+     */
+    static <X1, X2, X3, Y> TriFunction<X1, X2, X3, Y> fromCurried(
+            Function<? super X1, ? extends Function<? super X2, ? extends Function<? super X3, ? extends Y>>> curried) {
+        NullValidation.requireNonNull(curried);
+        return (x1, x2, x3) -> curried.apply(x1).apply(x2).apply(x3);
+    }
+
+    /**
      * Applies this function to the given arguments.
      *
      * @param x1 the first function argument

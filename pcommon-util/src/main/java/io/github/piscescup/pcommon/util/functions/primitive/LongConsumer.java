@@ -26,6 +26,18 @@ public interface LongConsumer {
     void accept(long value);
 
     /**
+     * Transforms the input before invoking this consumer.
+     *
+     * @param before the operator to apply to the input
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default LongConsumer compose(LongUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return value -> accept(before.applyAsLong(value));
+    }
+
+    /**
      * Returns a composed {@code LongConsumer} that performs, in sequence,
      * this operation followed by the {@code after} operation.
      *

@@ -25,6 +25,30 @@ public interface FloatBinConsumer {
     void accept(float x1, float x2);
 
     /**
+     * Transforms the first argument before invoking this consumer.
+     *
+     * @param before the operator to apply to the first argument
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default FloatBinConsumer composeX1(FloatUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2) -> accept(before.applyAsFloat(x1), x2);
+    }
+
+    /**
+     * Transforms the second argument before invoking this consumer.
+     *
+     * @param before the operator to apply to the second argument
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default FloatBinConsumer composeX2(FloatUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2) -> accept(x1, before.applyAsFloat(x2));
+    }
+
+    /**
      * Returns a composed {@code FloatBinConsumer} that performs, in sequence,
      * this operation followed by the {@code after} operation.
      *

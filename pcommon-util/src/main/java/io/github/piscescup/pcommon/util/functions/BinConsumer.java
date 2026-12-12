@@ -29,6 +29,32 @@ import java.util.function.Function;
 public interface BinConsumer<X1, X2> extends BiConsumer<X1, X2> {
 
     /**
+     * Transforms the first argument before invoking this consumer.
+     *
+     * @param before the transformation to apply to the first argument
+     * @param <V> the new first argument type
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default <V> BinConsumer<V, X2> composeX1(Function<? super V, ? extends X1> before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2) -> accept(before.apply(x1), x2);
+    }
+
+    /**
+     * Transforms the second argument before invoking this consumer.
+     *
+     * @param before the transformation to apply to the second argument
+     * @param <V> the new second argument type
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default <V> BinConsumer<X1, V> composeX2(Function<? super V, ? extends X2> before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2) -> accept(x1, before.apply(x2));
+    }
+
+    /**
      * Creates a new {@code Consumer} that partially applies this {@code BinConsumer} to the given first argument.
      *
      * @param x1 the first input argument, must not be null

@@ -30,6 +30,66 @@ public interface IntQuinPredicate {
     boolean test(int x1, int x2, int x3, int x4, int x5);
 
     /**
+     * Transforms the first argument before invoking this predicate.
+     *
+     * @param before the operator to apply to the first argument
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default IntQuinPredicate composeX1(IntUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> test(before.applyAsInt(x1), x2, x3, x4, x5);
+    }
+
+    /**
+     * Transforms the second argument before invoking this predicate.
+     *
+     * @param before the operator to apply to the second argument
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default IntQuinPredicate composeX2(IntUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> test(x1, before.applyAsInt(x2), x3, x4, x5);
+    }
+
+    /**
+     * Transforms the third argument before invoking this predicate.
+     *
+     * @param before the operator to apply to the third argument
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default IntQuinPredicate composeX3(IntUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> test(x1, x2, before.applyAsInt(x3), x4, x5);
+    }
+
+    /**
+     * Transforms the fourth argument before invoking this predicate.
+     *
+     * @param before the operator to apply to the fourth argument
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default IntQuinPredicate composeX4(IntUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> test(x1, x2, x3, before.applyAsInt(x4), x5);
+    }
+
+    /**
+     * Transforms the fifth argument before invoking this predicate.
+     *
+     * @param before the operator to apply to the fifth argument
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default IntQuinPredicate composeX5(IntUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> test(x1, x2, x3, x4, before.applyAsInt(x5));
+    }
+
+    /**
      * Returns a composed predicate representing the logical AND of this predicate and another.
      *
      * @param other the predicate to be logically-ANDed with this predicate

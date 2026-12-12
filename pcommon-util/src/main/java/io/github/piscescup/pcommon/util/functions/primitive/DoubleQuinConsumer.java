@@ -28,6 +28,66 @@ public interface DoubleQuinConsumer {
     void accept(double x1, double x2, double x3, double x4, double x5);
 
     /**
+     * Transforms the first argument before invoking this consumer.
+     *
+     * @param before the operator to apply to the first argument
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default DoubleQuinConsumer composeX1(DoubleUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> accept(before.applyAsDouble(x1), x2, x3, x4, x5);
+    }
+
+    /**
+     * Transforms the second argument before invoking this consumer.
+     *
+     * @param before the operator to apply to the second argument
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default DoubleQuinConsumer composeX2(DoubleUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> accept(x1, before.applyAsDouble(x2), x3, x4, x5);
+    }
+
+    /**
+     * Transforms the third argument before invoking this consumer.
+     *
+     * @param before the operator to apply to the third argument
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default DoubleQuinConsumer composeX3(DoubleUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> accept(x1, x2, before.applyAsDouble(x3), x4, x5);
+    }
+
+    /**
+     * Transforms the fourth argument before invoking this consumer.
+     *
+     * @param before the operator to apply to the fourth argument
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default DoubleQuinConsumer composeX4(DoubleUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> accept(x1, x2, x3, before.applyAsDouble(x4), x5);
+    }
+
+    /**
+     * Transforms the fifth argument before invoking this consumer.
+     *
+     * @param before the operator to apply to the fifth argument
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default DoubleQuinConsumer composeX5(DoubleUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> accept(x1, x2, x3, x4, before.applyAsDouble(x5));
+    }
+
+    /**
      * Returns a composed {@code DoubleQuinConsumer} that performs, in sequence,
      * this operation followed by the {@code after} operation.
      *

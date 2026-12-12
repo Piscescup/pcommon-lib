@@ -1,6 +1,7 @@
 package io.github.piscescup.pcommon.util.functions.primitive;
 
 import io.github.piscescup.pcommon.util.functions.QuinFunction;
+import io.github.piscescup.pcommon.lang.validation.NullValidation;
 
 /**
  * Represents a function that accepts five int-valued arguments and produces a
@@ -33,4 +34,64 @@ public interface IntQuinFunction<R> {
      * @return the function result
      */
     R apply(int value1, int value2, int value3, int value4, int value5);
+
+    /**
+     * Transforms the first argument before invoking this function.
+     *
+     * @param before the operator to apply to the first argument
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default IntQuinFunction<R> composeX1(IntUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> apply(before.applyAsInt(x1), x2, x3, x4, x5);
+    }
+
+    /**
+     * Transforms the second argument before invoking this function.
+     *
+     * @param before the operator to apply to the second argument
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default IntQuinFunction<R> composeX2(IntUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> apply(x1, before.applyAsInt(x2), x3, x4, x5);
+    }
+
+    /**
+     * Transforms the third argument before invoking this function.
+     *
+     * @param before the operator to apply to the third argument
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default IntQuinFunction<R> composeX3(IntUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> apply(x1, x2, before.applyAsInt(x3), x4, x5);
+    }
+
+    /**
+     * Transforms the fourth argument before invoking this function.
+     *
+     * @param before the operator to apply to the fourth argument
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default IntQuinFunction<R> composeX4(IntUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> apply(x1, x2, x3, before.applyAsInt(x4), x5);
+    }
+
+    /**
+     * Transforms the fifth argument before invoking this function.
+     *
+     * @param before the operator to apply to the fifth argument
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default IntQuinFunction<R> composeX5(IntUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> apply(x1, x2, x3, x4, before.applyAsInt(x5));
+    }
 }

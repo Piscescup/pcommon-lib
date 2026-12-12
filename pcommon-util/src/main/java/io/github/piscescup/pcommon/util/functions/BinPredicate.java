@@ -26,6 +26,32 @@ import java.util.function.Predicate;
  */
 @FunctionalInterface
 public interface BinPredicate<X1, X2> extends BiPredicate<X1, X2> {
+
+    /**
+     * Transforms the first argument before invoking this predicate.
+     *
+     * @param before the transformation to apply to the first argument
+     * @param <V> the new first argument type
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default <V> BinPredicate<V, X2> composeX1(Function<? super V, ? extends X1> before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2) -> test(before.apply(x1), x2);
+    }
+
+    /**
+     * Transforms the second argument before invoking this predicate.
+     *
+     * @param before the transformation to apply to the second argument
+     * @param <V> the new second argument type
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default <V> BinPredicate<X1, V> composeX2(Function<? super V, ? extends X2> before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2) -> test(x1, before.apply(x2));
+    }
     /**
      * Partially applies the first argument to this predicate.
      *

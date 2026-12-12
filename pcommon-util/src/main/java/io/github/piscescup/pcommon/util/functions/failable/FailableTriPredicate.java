@@ -5,6 +5,8 @@ import io.github.piscescup.pcommon.lang.validation.NullValidation;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.function.Function;
+
 
 /**
  * Represents a predicate (boolean-valued function) of three arguments,
@@ -25,6 +27,45 @@ import org.jetbrains.annotations.NotNull;
  */
 @FunctionalInterface
 public interface FailableTriPredicate<X1, X2, X3, E extends Throwable> {
+
+    /**
+     * Transforms the first argument before invoking this predicate.
+     *
+     * @param before the transformation to apply to the first argument
+     * @param <V> the new first argument type
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default <V> FailableTriPredicate<V, X2, X3, E> composeX1(Function<? super V, ? extends X1> before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3) -> testOrThrow(before.apply(x1), x2, x3);
+    }
+
+    /**
+     * Transforms the second argument before invoking this predicate.
+     *
+     * @param before the transformation to apply to the second argument
+     * @param <V> the new second argument type
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default <V> FailableTriPredicate<X1, V, X3, E> composeX2(Function<? super V, ? extends X2> before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3) -> testOrThrow(x1, before.apply(x2), x3);
+    }
+
+    /**
+     * Transforms the third argument before invoking this predicate.
+     *
+     * @param before the transformation to apply to the third argument
+     * @param <V> the new third argument type
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default <V> FailableTriPredicate<X1, X2, V, E> composeX3(Function<? super V, ? extends X3> before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3) -> testOrThrow(x1, x2, before.apply(x3));
+    }
 
     /**
      * Evaluates this predicate on the given arguments.

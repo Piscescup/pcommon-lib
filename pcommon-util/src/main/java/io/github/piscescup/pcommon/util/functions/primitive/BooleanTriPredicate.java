@@ -28,6 +28,42 @@ public interface BooleanTriPredicate {
     boolean test(boolean x1, boolean x2, boolean x3);
 
     /**
+     * Transforms the first argument before invoking this predicate.
+     *
+     * @param before the operator to apply to the first argument
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default BooleanTriPredicate composeX1(BooleanUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3) -> test(before.applyAsBoolean(x1), x2, x3);
+    }
+
+    /**
+     * Transforms the second argument before invoking this predicate.
+     *
+     * @param before the operator to apply to the second argument
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default BooleanTriPredicate composeX2(BooleanUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3) -> test(x1, before.applyAsBoolean(x2), x3);
+    }
+
+    /**
+     * Transforms the third argument before invoking this predicate.
+     *
+     * @param before the operator to apply to the third argument
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default BooleanTriPredicate composeX3(BooleanUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3) -> test(x1, x2, before.applyAsBoolean(x3));
+    }
+
+    /**
      * Returns a composed predicate that represents a short-circuiting logical
      * AND of this predicate and another.
      *

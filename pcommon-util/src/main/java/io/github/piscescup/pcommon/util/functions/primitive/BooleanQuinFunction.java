@@ -1,6 +1,7 @@
 package io.github.piscescup.pcommon.util.functions.primitive;
 
 import io.github.piscescup.pcommon.util.functions.QuinFunction;
+import io.github.piscescup.pcommon.lang.validation.NullValidation;
 
 /**
  * Represents a function that accepts five boolean-valued arguments and produces a
@@ -33,4 +34,64 @@ public interface BooleanQuinFunction<R> {
      * @return the function result
      */
     R apply(boolean value1, boolean value2, boolean value3, boolean value4, boolean value5);
+
+    /**
+     * Transforms the first argument before invoking this function.
+     *
+     * @param before the operator to apply to the first argument
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default BooleanQuinFunction<R> composeX1(BooleanUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> apply(before.applyAsBoolean(x1), x2, x3, x4, x5);
+    }
+
+    /**
+     * Transforms the second argument before invoking this function.
+     *
+     * @param before the operator to apply to the second argument
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default BooleanQuinFunction<R> composeX2(BooleanUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> apply(x1, before.applyAsBoolean(x2), x3, x4, x5);
+    }
+
+    /**
+     * Transforms the third argument before invoking this function.
+     *
+     * @param before the operator to apply to the third argument
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default BooleanQuinFunction<R> composeX3(BooleanUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> apply(x1, x2, before.applyAsBoolean(x3), x4, x5);
+    }
+
+    /**
+     * Transforms the fourth argument before invoking this function.
+     *
+     * @param before the operator to apply to the fourth argument
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default BooleanQuinFunction<R> composeX4(BooleanUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> apply(x1, x2, x3, before.applyAsBoolean(x4), x5);
+    }
+
+    /**
+     * Transforms the fifth argument before invoking this function.
+     *
+     * @param before the operator to apply to the fifth argument
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default BooleanQuinFunction<R> composeX5(BooleanUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> apply(x1, x2, x3, x4, before.applyAsBoolean(x5));
+    }
 }

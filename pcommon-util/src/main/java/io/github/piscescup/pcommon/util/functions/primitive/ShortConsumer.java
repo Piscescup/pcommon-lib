@@ -26,6 +26,18 @@ public interface ShortConsumer {
     void accept(short value);
 
     /**
+     * Transforms the input before invoking this consumer.
+     *
+     * @param before the operator to apply to the input
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default ShortConsumer compose(ShortUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return value -> accept(before.applyAsShort(value));
+    }
+
+    /**
      * Returns a composed {@code ShortConsumer} that performs, in sequence,
      * this operation followed by the {@code after} operation.
      *

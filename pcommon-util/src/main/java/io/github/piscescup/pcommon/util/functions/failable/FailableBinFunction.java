@@ -27,6 +27,32 @@ import java.util.function.Function;
 public interface FailableBinFunction<X1, X2, Y, E extends Throwable> {
 
     /**
+     * Transforms the first argument before invoking this function.
+     *
+     * @param before the transformation to apply to the first argument
+     * @param <V> the new first argument type
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default <V> FailableBinFunction<V, X2, Y, E> composeX1(Function<? super V, ? extends X1> before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2) -> applyOrThrow(before.apply(x1), x2);
+    }
+
+    /**
+     * Transforms the second argument before invoking this function.
+     *
+     * @param before the transformation to apply to the second argument
+     * @param <V> the new second argument type
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default <V> FailableBinFunction<X1, V, Y, E> composeX2(Function<? super V, ? extends X2> before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2) -> applyOrThrow(x1, before.apply(x2));
+    }
+
+    /**
      * Applies this function to the given arguments.
      *
      * @param x1 the first input argument

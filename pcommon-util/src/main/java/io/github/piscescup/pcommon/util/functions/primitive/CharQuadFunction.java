@@ -1,6 +1,7 @@
 package io.github.piscescup.pcommon.util.functions.primitive;
 
 import io.github.piscescup.pcommon.util.functions.QuadFunction;
+import io.github.piscescup.pcommon.lang.validation.NullValidation;
 
 /**
  * Represents a function that accepts four char-valued arguments and produces a
@@ -32,4 +33,52 @@ public interface CharQuadFunction<R> {
      * @return the function result
      */
     R apply(char value1, char value2, char value3, char value4);
+
+    /**
+     * Transforms the first argument before invoking this function.
+     *
+     * @param before the operator to apply to the first argument
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default CharQuadFunction<R> composeX1(CharUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4) -> apply(before.applyAsChar(x1), x2, x3, x4);
+    }
+
+    /**
+     * Transforms the second argument before invoking this function.
+     *
+     * @param before the operator to apply to the second argument
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default CharQuadFunction<R> composeX2(CharUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4) -> apply(x1, before.applyAsChar(x2), x3, x4);
+    }
+
+    /**
+     * Transforms the third argument before invoking this function.
+     *
+     * @param before the operator to apply to the third argument
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default CharQuadFunction<R> composeX3(CharUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4) -> apply(x1, x2, before.applyAsChar(x3), x4);
+    }
+
+    /**
+     * Transforms the fourth argument before invoking this function.
+     *
+     * @param before the operator to apply to the fourth argument
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default CharQuadFunction<R> composeX4(CharUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4) -> apply(x1, x2, x3, before.applyAsChar(x4));
+    }
 }

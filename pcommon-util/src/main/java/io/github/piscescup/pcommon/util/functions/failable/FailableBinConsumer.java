@@ -3,6 +3,8 @@ package io.github.piscescup.pcommon.util.functions.failable;
 import io.github.piscescup.pcommon.util.functions.BinConsumer;
 import io.github.piscescup.pcommon.lang.validation.NullValidation;
 
+import java.util.function.Function;
+
 
 /**
  * Represents an operation that accepts two input arguments and returns no result,
@@ -22,6 +24,32 @@ import io.github.piscescup.pcommon.lang.validation.NullValidation;
  */
 @FunctionalInterface
 public interface FailableBinConsumer<X1, X2, E extends Throwable> {
+
+    /**
+     * Transforms the first argument before invoking this consumer.
+     *
+     * @param before the transformation to apply to the first argument
+     * @param <V> the new first argument type
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default <V> FailableBinConsumer<V, X2, E> composeX1(Function<? super V, ? extends X1> before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2) -> acceptOrThrow(before.apply(x1), x2);
+    }
+
+    /**
+     * Transforms the second argument before invoking this consumer.
+     *
+     * @param before the transformation to apply to the second argument
+     * @param <V> the new second argument type
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default <V> FailableBinConsumer<X1, V, E> composeX2(Function<? super V, ? extends X2> before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2) -> acceptOrThrow(x1, before.apply(x2));
+    }
 
     /**
      * Performs this operation on the given arguments.

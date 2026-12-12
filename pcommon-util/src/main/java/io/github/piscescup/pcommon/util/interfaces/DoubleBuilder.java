@@ -22,4 +22,11 @@ public interface DoubleBuilder {
      */
     double buildAsDouble() throws IllegalBuilderConfigurationException;
 
+    /**
+     * @return a builder that boxes the result of each primitive build
+     */
+    default Builder<Double> boxed() {
+        return this::buildAsDouble;
+    }
+
 }

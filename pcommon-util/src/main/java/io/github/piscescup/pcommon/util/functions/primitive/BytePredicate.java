@@ -27,6 +27,18 @@ public interface BytePredicate {
     boolean test(byte value);
 
     /**
+     * Transforms the input before invoking this predicate.
+     *
+     * @param before the operator to apply to the input
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default BytePredicate compose(ByteUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return value -> test(before.applyAsByte(value));
+    }
+
+    /**
      * Returns a composed predicate that represents a short-circuiting logical AND
      * of this predicate and another.
      *

@@ -1,6 +1,7 @@
 package io.github.piscescup.pcommon.util.functions.primitive;
 
 import io.github.piscescup.pcommon.util.functions.TriFunction;
+import io.github.piscescup.pcommon.lang.validation.NullValidation;
 
 /**
  * Represents a function that accepts three float-valued arguments and produces a
@@ -31,4 +32,40 @@ public interface FloatTriFunction<R> {
      * @return the function result
      */
     R apply(float value1, float value2, float value3);
+
+    /**
+     * Transforms the first argument before invoking this function.
+     *
+     * @param before the operator to apply to the first argument
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default FloatTriFunction<R> composeX1(FloatUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3) -> apply(before.applyAsFloat(x1), x2, x3);
+    }
+
+    /**
+     * Transforms the second argument before invoking this function.
+     *
+     * @param before the operator to apply to the second argument
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default FloatTriFunction<R> composeX2(FloatUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3) -> apply(x1, before.applyAsFloat(x2), x3);
+    }
+
+    /**
+     * Transforms the third argument before invoking this function.
+     *
+     * @param before the operator to apply to the third argument
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default FloatTriFunction<R> composeX3(FloatUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3) -> apply(x1, x2, before.applyAsFloat(x3));
+    }
 }

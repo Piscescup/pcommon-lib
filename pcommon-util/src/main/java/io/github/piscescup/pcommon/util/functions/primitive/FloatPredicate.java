@@ -29,6 +29,18 @@ public interface FloatPredicate {
     boolean test(float value);
 
     /**
+     * Transforms the input before invoking this predicate.
+     *
+     * @param before the operator to apply to the input
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default FloatPredicate compose(FloatUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return value -> test(before.applyAsFloat(value));
+    }
+
+    /**
      * Returns a composed predicate that represents a short-circuiting logical
      * AND of this predicate and another.
      *

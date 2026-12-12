@@ -1,5 +1,7 @@
 package io.github.piscescup.pcommon.util.functions.primitive;
 
+import io.github.piscescup.pcommon.lang.validation.NullValidation;
+
 /**
  * Represents a predicate (boolean-valued function) of two {@code byte}-valued arguments.
  *
@@ -26,6 +28,30 @@ public interface ByteBinPredicate {
      * otherwise {@code false}
      */
     boolean test(byte x1, byte x2);
+
+    /**
+     * Transforms the first argument before invoking this predicate.
+     *
+     * @param before the operator to apply to the first argument
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default ByteBinPredicate composeX1(ByteUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2) -> test(before.applyAsByte(x1), x2);
+    }
+
+    /**
+     * Transforms the second argument before invoking this predicate.
+     *
+     * @param before the operator to apply to the second argument
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default ByteBinPredicate composeX2(ByteUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2) -> test(x1, before.applyAsByte(x2));
+    }
 
     /**
      * Returns a composed predicate representing the logical AND of this

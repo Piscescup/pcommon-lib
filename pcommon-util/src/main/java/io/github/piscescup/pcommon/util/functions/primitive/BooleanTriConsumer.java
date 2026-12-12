@@ -26,6 +26,42 @@ public interface BooleanTriConsumer {
     void accept(boolean x1, boolean x2, boolean x3);
 
     /**
+     * Transforms the first argument before invoking this consumer.
+     *
+     * @param before the operator to apply to the first argument
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default BooleanTriConsumer composeX1(BooleanUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3) -> accept(before.applyAsBoolean(x1), x2, x3);
+    }
+
+    /**
+     * Transforms the second argument before invoking this consumer.
+     *
+     * @param before the operator to apply to the second argument
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default BooleanTriConsumer composeX2(BooleanUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3) -> accept(x1, before.applyAsBoolean(x2), x3);
+    }
+
+    /**
+     * Transforms the third argument before invoking this consumer.
+     *
+     * @param before the operator to apply to the third argument
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default BooleanTriConsumer composeX3(BooleanUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3) -> accept(x1, x2, before.applyAsBoolean(x3));
+    }
+
+    /**
      * Returns a composed {@code BooleanTriConsumer} that performs, in sequence,
      * this operation followed by the {@code after} operation.
      *

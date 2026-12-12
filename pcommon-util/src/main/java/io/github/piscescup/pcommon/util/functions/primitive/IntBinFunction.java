@@ -1,6 +1,7 @@
 package io.github.piscescup.pcommon.util.functions.primitive;
 
 import io.github.piscescup.pcommon.util.functions.BinFunction;
+import io.github.piscescup.pcommon.lang.validation.NullValidation;
 
 /**
  * Represents a function that accepts two int-valued arguments and produces a
@@ -30,4 +31,28 @@ public interface IntBinFunction<R> {
      * @return the function result
      */
     R apply(int value1, int value2);
+
+    /**
+     * Transforms the first argument before invoking this function.
+     *
+     * @param before the operator to apply to the first argument
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default IntBinFunction<R> composeX1(IntUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2) -> apply(before.applyAsInt(x1), x2);
+    }
+
+    /**
+     * Transforms the second argument before invoking this function.
+     *
+     * @param before the operator to apply to the second argument
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default IntBinFunction<R> composeX2(IntUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2) -> apply(x1, before.applyAsInt(x2));
+    }
 }

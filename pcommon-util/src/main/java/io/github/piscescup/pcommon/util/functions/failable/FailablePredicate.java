@@ -4,6 +4,7 @@ import io.github.piscescup.pcommon.lang.validation.NullValidation;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 /**
@@ -36,6 +37,20 @@ public interface FailablePredicate<X, E extends Throwable> {
      * @throws E if an error occurs during predicate evaluation
      */
     boolean testOrThrow(X x) throws E;
+
+    /**
+     * Transforms the input before evaluating this predicate. Exceptions from either
+     * step propagate to the caller.
+     *
+     * @param before the transformation to apply to the input
+     * @param <V> the new input type
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default <V> FailablePredicate<V, E> compose(Function<? super V, ? extends X> before) {
+        NullValidation.requireNonNull(before);
+        return value -> testOrThrow(before.apply(value));
+    }
 
     /**
      * Returns a composed {@code FailablePredicate} that represents a short-circuiting

@@ -28,6 +28,66 @@ public interface FloatQuinConsumer {
     void accept(float x1, float x2, float x3, float x4, float x5);
 
     /**
+     * Transforms the first argument before invoking this consumer.
+     *
+     * @param before the operator to apply to the first argument
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default FloatQuinConsumer composeX1(FloatUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> accept(before.applyAsFloat(x1), x2, x3, x4, x5);
+    }
+
+    /**
+     * Transforms the second argument before invoking this consumer.
+     *
+     * @param before the operator to apply to the second argument
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default FloatQuinConsumer composeX2(FloatUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> accept(x1, before.applyAsFloat(x2), x3, x4, x5);
+    }
+
+    /**
+     * Transforms the third argument before invoking this consumer.
+     *
+     * @param before the operator to apply to the third argument
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default FloatQuinConsumer composeX3(FloatUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> accept(x1, x2, before.applyAsFloat(x3), x4, x5);
+    }
+
+    /**
+     * Transforms the fourth argument before invoking this consumer.
+     *
+     * @param before the operator to apply to the fourth argument
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default FloatQuinConsumer composeX4(FloatUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> accept(x1, x2, x3, before.applyAsFloat(x4), x5);
+    }
+
+    /**
+     * Transforms the fifth argument before invoking this consumer.
+     *
+     * @param before the operator to apply to the fifth argument
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default FloatQuinConsumer composeX5(FloatUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> accept(x1, x2, x3, x4, before.applyAsFloat(x5));
+    }
+
+    /**
      * Returns a composed {@code FloatQuinConsumer} that performs, in sequence,
      * this operation followed by the {@code after} operation.
      *

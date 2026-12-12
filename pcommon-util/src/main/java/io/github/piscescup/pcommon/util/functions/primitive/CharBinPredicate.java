@@ -29,6 +29,30 @@ public interface CharBinPredicate {
     boolean test(char x1, char x2);
 
     /**
+     * Transforms the first argument before invoking this predicate.
+     *
+     * @param before the operator to apply to the first argument
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default CharBinPredicate composeX1(CharUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2) -> test(before.applyAsChar(x1), x2);
+    }
+
+    /**
+     * Transforms the second argument before invoking this predicate.
+     *
+     * @param before the operator to apply to the second argument
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default CharBinPredicate composeX2(CharUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2) -> test(x1, before.applyAsChar(x2));
+    }
+
+    /**
      * Returns a composed predicate representing the logical AND of this predicate and another.
      *
      * @param other the predicate to be logically-ANDed with this predicate

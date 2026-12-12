@@ -23,6 +23,18 @@ public interface CharConsumer {
     void accept(char value);
 
     /**
+     * Transforms the input before invoking this consumer.
+     *
+     * @param before the operator to apply to the input
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default CharConsumer compose(CharUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return value -> accept(before.applyAsChar(value));
+    }
+
+    /**
      * Returns a composed {@code CharConsumer} that performs, in sequence,
      * this operation followed by the {@code after} operation.
      *

@@ -28,6 +28,66 @@ public interface ByteQuinConsumer {
     void accept(byte x1, byte x2, byte x3, byte x4, byte x5);
 
     /**
+     * Transforms the first argument before invoking this consumer.
+     *
+     * @param before the operator to apply to the first argument
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default ByteQuinConsumer composeX1(ByteUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> accept(before.applyAsByte(x1), x2, x3, x4, x5);
+    }
+
+    /**
+     * Transforms the second argument before invoking this consumer.
+     *
+     * @param before the operator to apply to the second argument
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default ByteQuinConsumer composeX2(ByteUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> accept(x1, before.applyAsByte(x2), x3, x4, x5);
+    }
+
+    /**
+     * Transforms the third argument before invoking this consumer.
+     *
+     * @param before the operator to apply to the third argument
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default ByteQuinConsumer composeX3(ByteUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> accept(x1, x2, before.applyAsByte(x3), x4, x5);
+    }
+
+    /**
+     * Transforms the fourth argument before invoking this consumer.
+     *
+     * @param before the operator to apply to the fourth argument
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default ByteQuinConsumer composeX4(ByteUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> accept(x1, x2, x3, before.applyAsByte(x4), x5);
+    }
+
+    /**
+     * Transforms the fifth argument before invoking this consumer.
+     *
+     * @param before the operator to apply to the fifth argument
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default ByteQuinConsumer composeX5(ByteUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> accept(x1, x2, x3, x4, before.applyAsByte(x5));
+    }
+
+    /**
      * Returns a composed {@code ByteQuinConsumer} that performs, in sequence,
      * this operation followed by the {@code after} operation.
      *

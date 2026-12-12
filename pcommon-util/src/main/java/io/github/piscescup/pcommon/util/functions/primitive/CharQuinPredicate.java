@@ -30,6 +30,66 @@ public interface CharQuinPredicate {
     boolean test(char x1, char x2, char x3, char x4, char x5);
 
     /**
+     * Transforms the first argument before invoking this predicate.
+     *
+     * @param before the operator to apply to the first argument
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default CharQuinPredicate composeX1(CharUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> test(before.applyAsChar(x1), x2, x3, x4, x5);
+    }
+
+    /**
+     * Transforms the second argument before invoking this predicate.
+     *
+     * @param before the operator to apply to the second argument
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default CharQuinPredicate composeX2(CharUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> test(x1, before.applyAsChar(x2), x3, x4, x5);
+    }
+
+    /**
+     * Transforms the third argument before invoking this predicate.
+     *
+     * @param before the operator to apply to the third argument
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default CharQuinPredicate composeX3(CharUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> test(x1, x2, before.applyAsChar(x3), x4, x5);
+    }
+
+    /**
+     * Transforms the fourth argument before invoking this predicate.
+     *
+     * @param before the operator to apply to the fourth argument
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default CharQuinPredicate composeX4(CharUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> test(x1, x2, x3, before.applyAsChar(x4), x5);
+    }
+
+    /**
+     * Transforms the fifth argument before invoking this predicate.
+     *
+     * @param before the operator to apply to the fifth argument
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default CharQuinPredicate composeX5(CharUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> test(x1, x2, x3, x4, before.applyAsChar(x5));
+    }
+
+    /**
      * Returns a composed predicate that represents a short-circuiting logical
      * AND of this predicate and another.
      *

@@ -1,6 +1,7 @@
 package io.github.piscescup.pcommon.util.functions.primitive;
 
 import io.github.piscescup.pcommon.util.functions.QuinFunction;
+import io.github.piscescup.pcommon.lang.validation.NullValidation;
 
 /**
  * Represents a function that accepts five short-valued arguments and produces a
@@ -33,4 +34,64 @@ public interface ShortQuinFunction<R> {
      * @return the function result
      */
     R apply(short value1, short value2, short value3, short value4, short value5);
+
+    /**
+     * Transforms the first argument before invoking this function.
+     *
+     * @param before the operator to apply to the first argument
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default ShortQuinFunction<R> composeX1(ShortUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> apply(before.applyAsShort(x1), x2, x3, x4, x5);
+    }
+
+    /**
+     * Transforms the second argument before invoking this function.
+     *
+     * @param before the operator to apply to the second argument
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default ShortQuinFunction<R> composeX2(ShortUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> apply(x1, before.applyAsShort(x2), x3, x4, x5);
+    }
+
+    /**
+     * Transforms the third argument before invoking this function.
+     *
+     * @param before the operator to apply to the third argument
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default ShortQuinFunction<R> composeX3(ShortUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> apply(x1, x2, before.applyAsShort(x3), x4, x5);
+    }
+
+    /**
+     * Transforms the fourth argument before invoking this function.
+     *
+     * @param before the operator to apply to the fourth argument
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default ShortQuinFunction<R> composeX4(ShortUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> apply(x1, x2, x3, before.applyAsShort(x4), x5);
+    }
+
+    /**
+     * Transforms the fifth argument before invoking this function.
+     *
+     * @param before the operator to apply to the fifth argument
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default ShortQuinFunction<R> composeX5(ShortUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> apply(x1, x2, x3, x4, before.applyAsShort(x5));
+    }
 }

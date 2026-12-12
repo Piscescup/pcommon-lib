@@ -29,6 +29,54 @@ public interface BooleanQuadPredicate {
     boolean test(boolean x1, boolean x2, boolean x3, boolean x4);
 
     /**
+     * Transforms the first argument before invoking this predicate.
+     *
+     * @param before the operator to apply to the first argument
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default BooleanQuadPredicate composeX1(BooleanUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4) -> test(before.applyAsBoolean(x1), x2, x3, x4);
+    }
+
+    /**
+     * Transforms the second argument before invoking this predicate.
+     *
+     * @param before the operator to apply to the second argument
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default BooleanQuadPredicate composeX2(BooleanUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4) -> test(x1, before.applyAsBoolean(x2), x3, x4);
+    }
+
+    /**
+     * Transforms the third argument before invoking this predicate.
+     *
+     * @param before the operator to apply to the third argument
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default BooleanQuadPredicate composeX3(BooleanUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4) -> test(x1, x2, before.applyAsBoolean(x3), x4);
+    }
+
+    /**
+     * Transforms the fourth argument before invoking this predicate.
+     *
+     * @param before the operator to apply to the fourth argument
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default BooleanQuadPredicate composeX4(BooleanUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4) -> test(x1, x2, x3, before.applyAsBoolean(x4));
+    }
+
+    /**
      * Returns a composed predicate representing the logical AND of this predicate and another.
      *
      * @param other the predicate to be logically-ANDed with this predicate

@@ -28,6 +28,42 @@ public interface DoubleTriPredicate {
     boolean test(double x1, double x2, double x3);
 
     /**
+     * Transforms the first argument before invoking this predicate.
+     *
+     * @param before the operator to apply to the first argument
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default DoubleTriPredicate composeX1(DoubleUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3) -> test(before.applyAsDouble(x1), x2, x3);
+    }
+
+    /**
+     * Transforms the second argument before invoking this predicate.
+     *
+     * @param before the operator to apply to the second argument
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default DoubleTriPredicate composeX2(DoubleUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3) -> test(x1, before.applyAsDouble(x2), x3);
+    }
+
+    /**
+     * Transforms the third argument before invoking this predicate.
+     *
+     * @param before the operator to apply to the third argument
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default DoubleTriPredicate composeX3(DoubleUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3) -> test(x1, x2, before.applyAsDouble(x3));
+    }
+
+    /**
      * Returns a composed predicate representing the logical AND of this predicate and another.
      *
      * @param other the predicate to be logically-ANDed with this predicate

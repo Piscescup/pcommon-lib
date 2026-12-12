@@ -25,6 +25,30 @@ public interface ByteBinConsumer {
     void accept(byte x1, byte x2);
 
     /**
+     * Transforms the first argument before invoking this consumer.
+     *
+     * @param before the operator to apply to the first argument
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default ByteBinConsumer composeX1(ByteUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2) -> accept(before.applyAsByte(x1), x2);
+    }
+
+    /**
+     * Transforms the second argument before invoking this consumer.
+     *
+     * @param before the operator to apply to the second argument
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default ByteBinConsumer composeX2(ByteUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2) -> accept(x1, before.applyAsByte(x2));
+    }
+
+    /**
      * Returns a composed {@code ByteBinConsumer} that performs, in sequence,
      * this operation followed by the {@code after} operation.
      *

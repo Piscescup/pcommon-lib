@@ -29,6 +29,18 @@ public interface CharPredicate {
     boolean test(char value);
 
     /**
+     * Transforms the input before invoking this predicate.
+     *
+     * @param before the operator to apply to the input
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default CharPredicate compose(CharUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return value -> test(before.applyAsChar(value));
+    }
+
+    /**
      * Returns a composed predicate that represents a short-circuiting logical
      * AND of this predicate and another.
      *

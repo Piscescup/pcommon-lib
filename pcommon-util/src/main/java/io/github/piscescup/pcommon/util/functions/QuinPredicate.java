@@ -32,6 +32,71 @@ import java.util.function.Predicate;
 public interface QuinPredicate<X1, X2, X3, X4, X5> {
 
     /**
+     * Transforms the first argument before invoking this predicate.
+     *
+     * @param before the transformation to apply to the first argument
+     * @param <V> the new first argument type
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default <V> QuinPredicate<V, X2, X3, X4, X5> composeX1(Function<? super V, ? extends X1> before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> test(before.apply(x1), x2, x3, x4, x5);
+    }
+
+    /**
+     * Transforms the second argument before invoking this predicate.
+     *
+     * @param before the transformation to apply to the second argument
+     * @param <V> the new second argument type
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default <V> QuinPredicate<X1, V, X3, X4, X5> composeX2(Function<? super V, ? extends X2> before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> test(x1, before.apply(x2), x3, x4, x5);
+    }
+
+    /**
+     * Transforms the third argument before invoking this predicate.
+     *
+     * @param before the transformation to apply to the third argument
+     * @param <V> the new third argument type
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default <V> QuinPredicate<X1, X2, V, X4, X5> composeX3(Function<? super V, ? extends X3> before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> test(x1, x2, before.apply(x3), x4, x5);
+    }
+
+    /**
+     * Transforms the fourth argument before invoking this predicate.
+     *
+     * @param before the transformation to apply to the fourth argument
+     * @param <V> the new fourth argument type
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default <V> QuinPredicate<X1, X2, X3, V, X5> composeX4(Function<? super V, ? extends X4> before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> test(x1, x2, x3, before.apply(x4), x5);
+    }
+
+    /**
+     * Transforms the fifth argument before invoking this predicate.
+     *
+     * @param before the transformation to apply to the fifth argument
+     * @param <V> the new fifth argument type
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default <V> QuinPredicate<X1, X2, X3, X4, V> composeX5(Function<? super V, ? extends X5> before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> test(x1, x2, x3, x4, before.apply(x5));
+    }
+
+    /**
      * Evaluates this predicate on the given arguments.
      *
      * @param x1 the first input argument

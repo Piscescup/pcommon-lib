@@ -2,6 +2,10 @@ package io.github.piscescup.pcommon.util.interfaces;
 
 
 import io.github.piscescup.pcommon.util.exception.IllegalBuilderConfigurationException;
+import io.github.piscescup.pcommon.lang.validation.NullValidation;
+
+import java.util.function.BiFunction;
+import java.util.function.Function;
 
 /**
  * A functional interface for building and producing objects of type {@code T}.
@@ -44,6 +48,35 @@ public interface Builder<T> {
      *         invalid state or configuration
      */
     T build() throws IllegalBuilderConfigurationException;
+
+    /**
+     * Transforms the result each time the returned builder is invoked.
+     *
+     * @param mapper the transformation applied after a successful build
+     * @param <R> the transformed result type
+     * @return the composed builder
+     */
+    default <R> Builder<R> map(Function<? super T, ? extends R> mapper) {
+        NullValidation.requireNonNull(mapper);
+        return () -> mapper.apply(build());
+    }
+
+    /**
+     * Builds the left value, then the right value, and combines the results on each build.
+     * If either build fails, the exception propagates immediately.
+     *
+     * @param other the builder of the right value
+     * @param combiner the function combining the left and right values
+     * @param <U> the right value type
+     * @param <R> the combined result type
+     * @return the composed builder
+     */
+    default <U, R> Builder<R> zip(Builder<? extends U> other,
+                                  BiFunction<? super T, ? super U, ? extends R> combiner) {
+        NullValidation.requireNonNull(other);
+        NullValidation.requireNonNull(combiner);
+        return () -> combiner.apply(build(), other.build());
+    }
 
 
 }

@@ -1,6 +1,7 @@
 package io.github.piscescup.pcommon.util.functions.primitive;
 
 import io.github.piscescup.pcommon.util.functions.TriFunction;
+import io.github.piscescup.pcommon.lang.validation.NullValidation;
 
 /**
  * Represents a function that accepts three double-valued arguments and produces a
@@ -31,4 +32,40 @@ public interface DoubleTriFunction<R> {
      * @return the function result
      */
     R apply(double value1, double value2, double value3);
+
+    /**
+     * Transforms the first argument before invoking this function.
+     *
+     * @param before the operator to apply to the first argument
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default DoubleTriFunction<R> composeX1(DoubleUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3) -> apply(before.applyAsDouble(x1), x2, x3);
+    }
+
+    /**
+     * Transforms the second argument before invoking this function.
+     *
+     * @param before the operator to apply to the second argument
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default DoubleTriFunction<R> composeX2(DoubleUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3) -> apply(x1, before.applyAsDouble(x2), x3);
+    }
+
+    /**
+     * Transforms the third argument before invoking this function.
+     *
+     * @param before the operator to apply to the third argument
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default DoubleTriFunction<R> composeX3(DoubleUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3) -> apply(x1, x2, before.applyAsDouble(x3));
+    }
 }

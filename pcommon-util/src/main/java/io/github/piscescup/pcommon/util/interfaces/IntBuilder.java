@@ -24,4 +24,11 @@ public interface IntBuilder {
      */
     int buildAsInt() throws IllegalBuilderConfigurationException;
 
+    /**
+     * @return a builder that boxes the result of each primitive build
+     */
+    default Builder<Integer> boxed() {
+        return this::buildAsInt;
+    }
+
 }

@@ -24,4 +24,11 @@ public interface LongBuilder {
      */
     long buildAsLong() throws IllegalBuilderConfigurationException;
 
+    /**
+     * @return a builder that boxes the result of each primitive build
+     */
+    default Builder<Long> boxed() {
+        return this::buildAsLong;
+    }
+
 }

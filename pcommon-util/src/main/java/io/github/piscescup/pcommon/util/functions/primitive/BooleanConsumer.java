@@ -23,6 +23,18 @@ public interface BooleanConsumer {
     void accept(boolean value);
 
     /**
+     * Transforms the input before invoking this consumer.
+     *
+     * @param before the operator to apply to the input
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default BooleanConsumer compose(BooleanUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return value -> accept(before.applyAsBoolean(value));
+    }
+
+    /**
      * Returns a composed {@code BooleanConsumer} that performs, in sequence,
      * this operation followed by the {@code after} operation.
      *

@@ -28,6 +28,54 @@ public interface ShortQuadPredicate {
     boolean test(short x1, short x2, short x3, short x4);
 
     /**
+     * Transforms the first argument before invoking this predicate.
+     *
+     * @param before the operator to apply to the first argument
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default ShortQuadPredicate composeX1(ShortUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4) -> test(before.applyAsShort(x1), x2, x3, x4);
+    }
+
+    /**
+     * Transforms the second argument before invoking this predicate.
+     *
+     * @param before the operator to apply to the second argument
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default ShortQuadPredicate composeX2(ShortUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4) -> test(x1, before.applyAsShort(x2), x3, x4);
+    }
+
+    /**
+     * Transforms the third argument before invoking this predicate.
+     *
+     * @param before the operator to apply to the third argument
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default ShortQuadPredicate composeX3(ShortUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4) -> test(x1, x2, before.applyAsShort(x3), x4);
+    }
+
+    /**
+     * Transforms the fourth argument before invoking this predicate.
+     *
+     * @param before the operator to apply to the fourth argument
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default ShortQuadPredicate composeX4(ShortUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4) -> test(x1, x2, x3, before.applyAsShort(x4));
+    }
+
+    /**
      * Returns a composed predicate representing the logical AND of this predicate and another.
      *
      * @param other the predicate to be logically-ANDed with this predicate

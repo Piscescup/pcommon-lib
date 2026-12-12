@@ -28,6 +28,61 @@ import java.util.function.Function;
 public interface BinFunction<X1, X2, Y> extends BiFunction<X1, X2, Y> {
 
     /**
+     * Transforms the first argument before invoking this function.
+     *
+     * @param before the transformation to apply to the first argument
+     * @param <V> the new first argument type
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default <V> BinFunction<V, X2, Y> composeX1(Function<? super V, ? extends X1> before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2) -> apply(before.apply(x1), x2);
+    }
+
+    /**
+     * Transforms the second argument before invoking this function.
+     *
+     * @param before the transformation to apply to the second argument
+     * @param <V> the new second argument type
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default <V> BinFunction<X1, V, Y> composeX2(Function<? super V, ? extends X2> before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2) -> apply(x1, before.apply(x2));
+    }
+
+    /**
+     * @return a unary function that applies this function to the entry components in order
+     */
+    default Function<BinEntry<X1, X2>, Y> tupled() {
+        return entry -> apply(entry.x1(), entry.x2());
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    default <V> BinFunction<X1, X2, V> andThen(Function<? super Y, ? extends V> after) {
+        NullValidation.requireNonNull(after);
+        return (x1, x2) -> after.apply(apply(x1, x2));
+    }
+
+    /**
+     * Converts nested unary functions into a single binary function.
+     *
+     * @param curried the curried function
+     * @param <X1> the first argument type
+     * @param <X2> the second argument type
+     * @param <Y> the result type
+     * @return the uncurried function
+     */
+    static <X1, X2, Y> BinFunction<X1, X2, Y> fromCurried(
+            Function<? super X1, ? extends Function<? super X2, ? extends Y>> curried) {
+        NullValidation.requireNonNull(curried);
+        return (x1, x2) -> curried.apply(x1).apply(x2);
+    }
+
+    /**
      * Partially applies the first argument to this function.
      *
      * <p>

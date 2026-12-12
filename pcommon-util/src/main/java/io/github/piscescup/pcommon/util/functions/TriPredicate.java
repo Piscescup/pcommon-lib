@@ -30,6 +30,45 @@ import java.util.function.Predicate;
 public interface TriPredicate<X1, X2, X3> {
 
     /**
+     * Transforms the first argument before invoking this predicate.
+     *
+     * @param before the transformation to apply to the first argument
+     * @param <V> the new first argument type
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default <V> TriPredicate<V, X2, X3> composeX1(Function<? super V, ? extends X1> before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3) -> test(before.apply(x1), x2, x3);
+    }
+
+    /**
+     * Transforms the second argument before invoking this predicate.
+     *
+     * @param before the transformation to apply to the second argument
+     * @param <V> the new second argument type
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default <V> TriPredicate<X1, V, X3> composeX2(Function<? super V, ? extends X2> before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3) -> test(x1, before.apply(x2), x3);
+    }
+
+    /**
+     * Transforms the third argument before invoking this predicate.
+     *
+     * @param before the transformation to apply to the third argument
+     * @param <V> the new third argument type
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default <V> TriPredicate<X1, X2, V> composeX3(Function<? super V, ? extends X3> before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3) -> test(x1, x2, before.apply(x3));
+    }
+
+    /**
      * Evaluates this predicate on the given arguments.
      *
      * @param x1 the first input argument

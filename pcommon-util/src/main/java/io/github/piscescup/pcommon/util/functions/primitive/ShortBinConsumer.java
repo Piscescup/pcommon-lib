@@ -25,6 +25,30 @@ public interface ShortBinConsumer {
     void accept(short x1, short x2);
 
     /**
+     * Transforms the first argument before invoking this consumer.
+     *
+     * @param before the operator to apply to the first argument
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default ShortBinConsumer composeX1(ShortUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2) -> accept(before.applyAsShort(x1), x2);
+    }
+
+    /**
+     * Transforms the second argument before invoking this consumer.
+     *
+     * @param before the operator to apply to the second argument
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default ShortBinConsumer composeX2(ShortUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2) -> accept(x1, before.applyAsShort(x2));
+    }
+
+    /**
      * Returns a composed {@code ShortBinConsumer} that performs, in sequence,
      * this operation followed by the {@code after} operation.
      *

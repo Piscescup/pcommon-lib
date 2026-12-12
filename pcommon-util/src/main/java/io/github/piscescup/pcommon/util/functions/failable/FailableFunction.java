@@ -39,6 +39,20 @@ public interface FailableFunction<X, Y, E extends Throwable> {
     Y applyOrThrow(X x) throws E;
 
     /**
+     * Transforms the input before applying this function. Exceptions from either
+     * step propagate to the caller.
+     *
+     * @param before the input transformation
+     * @param <V> the input type of the composed function
+     * @return the composed function
+     * @throws NullPointerException if the transformation is null
+     */
+    default <V> FailableFunction<V, Y, E> compose(Function<? super V, ? extends X> before) {
+        NullValidation.requireNonNull(before);
+        return value -> applyOrThrow(before.apply(value));
+    }
+
+    /**
      * Returns a composed {@code FailableFunction} that first applies this function to its input, and then applies the
      * {@code after} function to the result. If evaluation of either function throws an exception, it is relayed to the
      * caller of the composed function.

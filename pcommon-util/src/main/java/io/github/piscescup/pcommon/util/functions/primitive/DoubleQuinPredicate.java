@@ -29,6 +29,66 @@ public interface DoubleQuinPredicate {
     boolean test(double x1, double x2, double x3, double x4, double x5);
 
     /**
+     * Transforms the first argument before invoking this predicate.
+     *
+     * @param before the operator to apply to the first argument
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default DoubleQuinPredicate composeX1(DoubleUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> test(before.applyAsDouble(x1), x2, x3, x4, x5);
+    }
+
+    /**
+     * Transforms the second argument before invoking this predicate.
+     *
+     * @param before the operator to apply to the second argument
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default DoubleQuinPredicate composeX2(DoubleUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> test(x1, before.applyAsDouble(x2), x3, x4, x5);
+    }
+
+    /**
+     * Transforms the third argument before invoking this predicate.
+     *
+     * @param before the operator to apply to the third argument
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default DoubleQuinPredicate composeX3(DoubleUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> test(x1, x2, before.applyAsDouble(x3), x4, x5);
+    }
+
+    /**
+     * Transforms the fourth argument before invoking this predicate.
+     *
+     * @param before the operator to apply to the fourth argument
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default DoubleQuinPredicate composeX4(DoubleUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> test(x1, x2, x3, before.applyAsDouble(x4), x5);
+    }
+
+    /**
+     * Transforms the fifth argument before invoking this predicate.
+     *
+     * @param before the operator to apply to the fifth argument
+     * @return the composed predicate
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default DoubleQuinPredicate composeX5(DoubleUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> test(x1, x2, x3, x4, before.applyAsDouble(x5));
+    }
+
+    /**
      * Returns a composed predicate representing the logical AND of this predicate and another.
      *
      * @param other the predicate to be logically-ANDed with this predicate

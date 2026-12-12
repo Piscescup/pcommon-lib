@@ -1,6 +1,7 @@
 package io.github.piscescup.pcommon.util.functions.primitive;
 
 import io.github.piscescup.pcommon.util.functions.QuinFunction;
+import io.github.piscescup.pcommon.lang.validation.NullValidation;
 
 /**
  * Represents a function that accepts five long-valued arguments and produces a
@@ -33,4 +34,64 @@ public interface LongQuinFunction<R> {
      * @return the function result
      */
     R apply(long value1, long value2, long value3, long value4, long value5);
+
+    /**
+     * Transforms the first argument before invoking this function.
+     *
+     * @param before the operator to apply to the first argument
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default LongQuinFunction<R> composeX1(LongUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> apply(before.applyAsLong(x1), x2, x3, x4, x5);
+    }
+
+    /**
+     * Transforms the second argument before invoking this function.
+     *
+     * @param before the operator to apply to the second argument
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default LongQuinFunction<R> composeX2(LongUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> apply(x1, before.applyAsLong(x2), x3, x4, x5);
+    }
+
+    /**
+     * Transforms the third argument before invoking this function.
+     *
+     * @param before the operator to apply to the third argument
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default LongQuinFunction<R> composeX3(LongUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> apply(x1, x2, before.applyAsLong(x3), x4, x5);
+    }
+
+    /**
+     * Transforms the fourth argument before invoking this function.
+     *
+     * @param before the operator to apply to the fourth argument
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default LongQuinFunction<R> composeX4(LongUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> apply(x1, x2, x3, before.applyAsLong(x4), x5);
+    }
+
+    /**
+     * Transforms the fifth argument before invoking this function.
+     *
+     * @param before the operator to apply to the fifth argument
+     * @return the composed function
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default LongQuinFunction<R> composeX5(LongUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> apply(x1, x2, x3, x4, before.applyAsLong(x5));
+    }
 }

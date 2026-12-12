@@ -25,6 +25,30 @@ public interface BooleanBinConsumer {
     void accept(boolean x1, boolean x2);
 
     /**
+     * Transforms the first argument before invoking this consumer.
+     *
+     * @param before the operator to apply to the first argument
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default BooleanBinConsumer composeX1(BooleanUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2) -> accept(before.applyAsBoolean(x1), x2);
+    }
+
+    /**
+     * Transforms the second argument before invoking this consumer.
+     *
+     * @param before the operator to apply to the second argument
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default BooleanBinConsumer composeX2(BooleanUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2) -> accept(x1, before.applyAsBoolean(x2));
+    }
+
+    /**
      * Returns a composed {@code BooleanBinConsumer} that performs, in sequence,
      * this operation followed by the {@code after} operation.
      *

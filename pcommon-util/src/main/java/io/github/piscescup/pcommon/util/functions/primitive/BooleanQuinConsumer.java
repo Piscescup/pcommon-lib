@@ -28,6 +28,66 @@ public interface BooleanQuinConsumer {
     void accept(boolean x1, boolean x2, boolean x3, boolean x4, boolean x5);
 
     /**
+     * Transforms the first argument before invoking this consumer.
+     *
+     * @param before the operator to apply to the first argument
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default BooleanQuinConsumer composeX1(BooleanUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> accept(before.applyAsBoolean(x1), x2, x3, x4, x5);
+    }
+
+    /**
+     * Transforms the second argument before invoking this consumer.
+     *
+     * @param before the operator to apply to the second argument
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default BooleanQuinConsumer composeX2(BooleanUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> accept(x1, before.applyAsBoolean(x2), x3, x4, x5);
+    }
+
+    /**
+     * Transforms the third argument before invoking this consumer.
+     *
+     * @param before the operator to apply to the third argument
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default BooleanQuinConsumer composeX3(BooleanUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> accept(x1, x2, before.applyAsBoolean(x3), x4, x5);
+    }
+
+    /**
+     * Transforms the fourth argument before invoking this consumer.
+     *
+     * @param before the operator to apply to the fourth argument
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default BooleanQuinConsumer composeX4(BooleanUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> accept(x1, x2, x3, before.applyAsBoolean(x4), x5);
+    }
+
+    /**
+     * Transforms the fifth argument before invoking this consumer.
+     *
+     * @param before the operator to apply to the fifth argument
+     * @return the composed consumer
+     * @throws NullPointerException if {@code before} is {@code null}
+     */
+    default BooleanQuinConsumer composeX5(BooleanUnaryOperator before) {
+        NullValidation.requireNonNull(before);
+        return (x1, x2, x3, x4, x5) -> accept(x1, x2, x3, x4, before.applyAsBoolean(x5));
+    }
+
+    /**
      * Returns a composed {@code BooleanQuinConsumer} that performs, in sequence,
      * this operation followed by the {@code after} operation.
      *
