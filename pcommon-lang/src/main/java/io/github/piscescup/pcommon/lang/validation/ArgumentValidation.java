@@ -1,5 +1,6 @@
 package io.github.piscescup.pcommon.lang.validation;
 
+import io.github.piscescup.pcommon.lang.range.Range;
 
 import java.util.function.Supplier;
 
@@ -13,12 +14,12 @@ import java.util.function.Supplier;
  * <h2>Example</h2>
  * <pre>{@code
  * public void setSize(int size) {
- *     ArgumentCheck.requiresPositive(size);
+ *     ArgumentValidation.requiresPositive(size);
  *     this.size = size;
  * }
  *
  * public void setTimeoutMillis(long timeoutMillis) {
- *     ArgumentCheck.requiresPositive(
+ *     ArgumentValidation.requiresPositive(
  *         timeoutMillis,
  *         () -> "Timeout must be > 0 but was: " + timeoutMillis
  *     );
@@ -39,6 +40,75 @@ public final class ArgumentValidation {
         );
     }
 
+    /**
+     * Requires at least one non-whitespace character.
+     *
+     * @param value the text to check
+     * @throws IllegalArgumentException if the text is null, empty or blank
+     */
+    public static void requiresNotBlank(CharSequence value) {
+        requiresNotBlank(value, "Text must not be blank.");
+    }
+
+    /**
+     * Requires non-blank text with a custom failure message.
+     *
+     * @param value the text to check
+     * @param message the failure message
+     * @throws IllegalArgumentException if the text is null, empty or blank
+     */
+    public static void requiresNotBlank(CharSequence value, String message) {
+        requiresTrue(value != null && !value.toString().isBlank(), message);
+    }
+
+    /**
+     * Requires non-blank text and builds the message only on failure.
+     *
+     * @param value the text to check
+     * @param supplier the failure message supplier
+     * @throws IllegalArgumentException if the text is null, empty or blank
+     */
+    public static void requiresNotBlank(CharSequence value, Supplier<String> supplier) {
+        requiresTrue(value != null && !value.toString().isBlank(), supplier);
+    }
+
+    /**
+     * Tests an argument against the bounds and ordering of a range.
+     *
+     * @param value the argument to check
+     * @param range the permitted range
+     * @param <T> the argument type
+     * @throws IllegalArgumentException if the value is null or outside the range
+     */
+    public static <T> void requiresInRange(T value, Range<? super T> range) {
+        requiresInRange(value, range, () -> "Value must be in " + range);
+    }
+
+    /**
+     * Requires a value in the given range with a custom failure message.
+     *
+     * @param value the argument to check
+     * @param range the permitted range
+     * @param message the failure message
+     * @param <T> the argument type
+     * @throws IllegalArgumentException if the value is null or outside the range
+     */
+    public static <T> void requiresInRange(T value, Range<? super T> range, String message) {
+        requiresTrue(range.contains(value), message);
+    }
+
+    /**
+     * Requires a value in the given range and builds the message only on failure.
+     *
+     * @param value the argument to check
+     * @param range the permitted range
+     * @param supplier the failure message supplier
+     * @param <T> the argument type
+     * @throws IllegalArgumentException if the value is null or outside the range
+     */
+    public static <T> void requiresInRange(T value, Range<? super T> range, Supplier<String> supplier) {
+        requiresTrue(range.contains(value), supplier);
+    }
 
     /**
      * Ensures that the given expression is {@code true}.

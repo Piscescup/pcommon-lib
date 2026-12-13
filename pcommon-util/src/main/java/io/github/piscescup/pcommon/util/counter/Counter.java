@@ -5,7 +5,11 @@ import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Defines a contract for a numeric counter.
+ * A mutable numeric counter.
+ *
+ * <p>Thread safety and atomicity depend on the implementation. Use
+ * {@link #simple()} for single-threaded use and {@link #atomic()} for
+ * concurrent updates.
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  *                Name: <b>Yuantong Ren</b>
@@ -16,13 +20,11 @@ public interface Counter {
 
     /**
      * Increments the current value of the counter by one.
-     * This operation is thread-safe and can be used in a multi-threaded environment.
      */
     void increment();
 
     /**
      * Decrements the current value of the counter by one.
-     * This operation is thread-safe and can be used in a multi-threaded environment.
      */
     void decrement();
 
@@ -39,26 +41,26 @@ public interface Counter {
     void set(long newValue);
 
     /**
-     * Atomically increments the value by one and returns the new value.
+     * Increments the value by one and returns the new value.
      * @return the updated value.
      */
     long incrementAndGet();
 
     /**
-     * Atomically decrements the value by one and returns the new value.
+     * Decrements the value by one and returns the new value.
      * @return the updated value.
      */
     long decrementAndGet();
 
     /**
-     * Atomically adds the given amount and returns the new value.
+     * Adds the given amount and returns the new value.
      * @param delta the amount to add.
      * @return the updated value.
      */
     long addAndGet(long delta);
 
     /**
-     * Atomically subtracts the given amount and returns the new value.
+     * Subtracts the given amount and returns the new value.
      * @param delta the amount to subtract.
      * @return the updated value.
      */
@@ -76,8 +78,8 @@ public interface Counter {
     long get();
 
     /**
-     * Create a new {@code AtomicCounter} instance.
-     * @return a new {@code AtomicCounter}
+     * Creates a thread-safe counter with atomic updates.
+     * @return a new {@link AtomicCounter} initialized to zero
      */
     @Contract(" -> new")
     static @NotNull Counter atomic() {
@@ -85,8 +87,9 @@ public interface Counter {
     }
 
     /**
-     * Create a new {@code SimpleCounter} instance.
-     * @return a new {@code SimpleCounter}
+     * Creates a counter for single-threaded use. Sharing it across threads
+     * requires external synchronization.
+     * @return a new {@link SimpleCounter} initialized to zero
      */
     @Contract(" -> new")
     static @NotNull Counter simple() {

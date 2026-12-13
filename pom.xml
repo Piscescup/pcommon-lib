@@ -5,13 +5,16 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>io.github.piscescup</groupId>
-    <artifactId>pcommon-lib</artifactId>
+    <artifactId>pcommon-parent</artifactId>
     <version>1.0-SNAPSHOT</version>
     <packaging>pom</packaging>
     <modules>
         <module>pcommon-lang</module>
+        <module>pcommon-contract</module>
+        <module>pcommon-function</module>
         <module>pcommon-util</module>
         <module>pcommon-text</module>
+        <module>pcommon-lib</module>
     </modules>
 
     <properties>
@@ -19,6 +22,15 @@
         <maven.compiler.target>25</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>6.1.3</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
 
     <dependencyManagement>
         <dependencies>

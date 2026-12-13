@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>io.github.piscescup</groupId>
-        <artifactId>pcommon-lib</artifactId>
+        <artifactId>pcommon-parent</artifactId>
         <version>1.0-SNAPSHOT</version>
     </parent>
 
@@ -21,6 +21,16 @@
         <dependency>
             <groupId>io.github.piscescup</groupId>
             <artifactId>pcommon-lang</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.github.piscescup</groupId>
+            <artifactId>pcommon-contract</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.github.piscescup</groupId>
+            <artifactId>pcommon-function</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
