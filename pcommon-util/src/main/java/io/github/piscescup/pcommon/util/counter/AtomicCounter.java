@@ -10,6 +10,9 @@ import java.util.concurrent.atomic.AtomicLong;
 /**
  * A thread-safe, mutable long counter.
  *
+ * <p>Each read or update is atomic. For a combined increment and read,
+ * use {@link #incrementAndGet()} to obtain the value from that update.
+ *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  *                Name: <b>Yuantong Ren</b>
  * @version 1.0.0
