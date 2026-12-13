@@ -9,6 +9,9 @@ import java.io.Serializable;
 /**
  * A simple mutable counter implementation backed by a {@code long} value.
  *
+ * <p>This class is not thread-safe. Confine each instance to one thread
+ * or synchronize all access externally. Use {@link AtomicCounter} for
+ * concurrent updates.
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  *                Name: <b>Yuantong Ren</b>

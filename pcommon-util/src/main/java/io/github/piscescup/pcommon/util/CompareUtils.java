@@ -1,6 +1,7 @@
 package io.github.piscescup.pcommon.util;
 
-import io.github.piscescup.pcommon.util.interfaces.IntBuilder;
+import io.github.piscescup.pcommon.contract.IntBuilder;
+import io.github.piscescup.pcommon.lang.compare.ObjectComparison;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 
@@ -8,7 +9,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 
 /**
- * A util for {@link Comparator} and {@link Comparator}.
+ * Utilities for building lexicographical comparisons.
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  *                Name: <b>Yuantong Ren</b>
@@ -81,13 +82,11 @@ public class CompareUtils {
      * <h2>Usage Example</h2>
      *
      * <pre>{@code
-     * int result = CompareUtils.create()
+     * int result = CompareUtils.createCompareBuilder()
      *     .compareInt(id1, id2)
      *     .compare(name1, name2)
      *     .compare(age1, age2)
-     *     .compare(tags1, tags2)
-     *     .executeCompare(); // Recommended
-     *     // .build()
+     *     .buildAsInt();
      * }</pre>
      *
      * <p>This class is mutable and not thread-safe.
@@ -372,20 +371,7 @@ public class CompareUtils {
          */
         public <T extends Comparable<? super T>>
         @NotNull CompareBuilder compare(final T self, final T other, final Comparator<? super T> comparator) {
-            if (comparison != 0) {
-                return this;
-            }
-            if (self == other) {
-                return this;
-            }
-            if (self == null || other == null) {
-                comparison = self == null ? -1 : 1;
-                return this;
-            }
-            comparison = comparator == null
-                ? self.compareTo(other)
-                : comparator.compare(self, other);
-            return this;
+            return tryCompare(self, other, comparator);
         }
 
         /**
@@ -418,33 +404,8 @@ public class CompareUtils {
          * @throws ClassCastException if natural ordering fails at runtime
          */
         public <T> CompareBuilder tryCompare(final T self, final T other, final Comparator<? super T> comparator) throws ClassCastException {
-            if (comparison != 0) {
-                return this;
-            }
-            if (self == other) {
-                return this;
-            }
-            if (self == null || other == null) {
-                comparison = self == null ? -1 : 1;
-                return this;
-            }
-            if (comparator != null) {
-                comparison = comparator.compare(self, other);
-                return this;
-            }
-            if (!(self instanceof Comparable && other instanceof Comparable)) {
-                throw new IllegalArgumentException("self and other must implement Comparable");
-            }
-            try {
-                @SuppressWarnings("unchecked")
-                Comparable<? super T> selfComparable = (Comparable<? super T>) self;
-                comparison = selfComparable.compareTo(other);
-            } catch (ClassCastException e) {
-                throw new ClassCastException(
-                    "Natural comparison failed: self is Comparable but cannot compare to other. " +
-                        "self=" + self.getClass().getName() +
-                        ", other=" + other.getClass().getName()
-                );
+            if (comparison == 0) {
+                comparison = ObjectComparison.compare(self, other, comparator);
             }
             return this;
         }

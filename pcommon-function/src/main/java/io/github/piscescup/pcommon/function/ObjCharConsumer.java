@@ -1,0 +1,139 @@
+package io.github.piscescup.pcommon.function;
+
+import io.github.piscescup.pcommon.function.primitive.CharConsumer;
+import io.github.piscescup.pcommon.lang.validation.NullValidation;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Collection;
+import java.util.function.Function;
+
+/**
+ * Represents an operation that accepts an object-valued argument and a
+ * {@code char}-valued argument and returns no result.
+ *
+ * <p>Unlike most other functional interfaces, this interface is expected to
+ * operate via side effects.
+ *
+ * <p>This is a <a href="package-summary.html">functional interface</a>
+ * whose functional method is {@link #accept(Object, char)}.
+ *
+ * @param <X> the type of the object argument
+ *
+ * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
+ *                Name: <b>Yuantong Ren</b>
+ * @version 1.0.0
+ * @since 1.0.0
+ */
+@FunctionalInterface
+public interface ObjCharConsumer<X> {
+
+    /**
+     * Performs this operation on the given arguments.
+     *
+     * @param x the object argument
+     * @param value the {@code char}-valued argument
+     */
+    void accept(X x, char value);
+
+    /**
+     * Partially applies the object argument to this consumer.
+     *
+     * @param x the object argument to bind
+     * @return a consumer accepting the remaining primitive value
+     * @throws NullPointerException if {@code x} is {@code null}
+     */
+    default CharConsumer accept(X x) {
+        NullValidation.requireNonNull(x);
+        return value -> accept(x, value);
+    }
+
+    /**
+     * Returns a composed consumer that performs this operation followed by
+     * the {@code after} operation.
+     *
+     * @param after the operation to perform after this operation
+     * @return the composed consumer
+     * @throws NullPointerException if {@code after} is {@code null}
+     */
+    default ObjCharConsumer<X> andThen(ObjCharConsumer<? super X> after) {
+        NullValidation.requireNonNull(after);
+        return (x, value) -> {
+            accept(x, value);
+            after.accept(x, value);
+        };
+    }
+
+    /**
+     * Returns the curried form of this consumer.
+     *
+     * @return a function that accepts the object argument and returns a
+     *         consumer accepting the primitive argument
+     */
+    default Function<X, CharConsumer> curried() {
+        return x -> value -> accept(x, value);
+    }
+
+    /**
+     * Returns a consumer that performs no operation.
+     *
+     * @param <X> the type of the object argument
+     * @return an empty consumer
+     */
+    static <X> ObjCharConsumer<X> empty() {
+        return (x, value) -> {};
+    }
+
+    /**
+     * Returns the given consumer.
+     *
+     * @param consumer the consumer to return
+     * @param <X> the type of the object argument
+     * @return the given consumer
+     * @throws NullPointerException if {@code consumer} is {@code null}
+     */
+    static <X> ObjCharConsumer<X> of(ObjCharConsumer<X> consumer) {
+        NullValidation.requireNonNull(consumer);
+        return consumer;
+    }
+
+    /**
+     * Narrows the given consumer to a specific object argument type.
+     *
+     * @param consumer the consumer to narrow
+     * @param <X> the target object argument type
+     * @return the narrowed consumer
+     * @throws NullPointerException if {@code consumer} is {@code null}
+     */
+    @SuppressWarnings("unchecked")
+    static <X> ObjCharConsumer<X> narrow(
+        ObjCharConsumer<? super X> consumer
+    ) {
+        NullValidation.requireNonNull(consumer);
+        return (ObjCharConsumer<X>) consumer;
+    }
+
+    /**
+     * Returns a consumer that executes the supplied consumers in iteration
+     * order.
+     *
+     * @param consumers the consumers to execute
+     * @param <X> the type of the object argument
+     * @return a consumer that executes all supplied consumers
+     * @throws NullPointerException if the collection or any consumer is
+     *         {@code null}
+     */
+    static <X> @NotNull ObjCharConsumer<X> schedule(
+        Collection<? extends ObjCharConsumer<? super X>> consumers
+    ) {
+        NullValidation.requireAllNonNull(consumers);
+
+        if (consumers.isEmpty()) return empty();
+
+        return (x, value) -> {
+            for (ObjCharConsumer<? super X> consumer : consumers) {
+                consumer.accept(x, value);
+            }
+        };
+    }
+}
+
