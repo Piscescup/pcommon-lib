@@ -1,0 +1,73 @@
+package io.github.piscescup.pcommon.lang.type;
+
+import java.lang.reflect.GenericArrayType;
+import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.Type;
+import java.lang.reflect.TypeVariable;
+import java.lang.reflect.WildcardType;
+
+import static io.github.piscescup.pcommon.lang.validation.NullValidation.requireNonNull;
+
+/**
+ * Inspects generic types returned by Java reflection.
+ *
+ * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
+ *                Name: <b>Yuantong Ren</b>
+ * @version 1.0.0
+ * @since 1.0.0
+ */
+public final class TypeUtils {
+    private TypeUtils() {}
+
+    /**
+     * Checks the full signature for unbound type variables, including enclosing
+     * types, array components and wildcard bounds. A class literal has no explicit
+     * type arguments, so even a raw class such as {@code List.class} is resolved.
+     *
+     * @param type the type to inspect
+     * @return true if no part of the type mentions a type variable
+     */
+    public static boolean isResolved(Type type) {
+        requireNonNull(type, "type");
+        return switch (type) {
+            case Class<?> ignored -> true;
+            case TypeVariable<?> ignored -> false;
+            case GenericArrayType array -> isResolved(array.getGenericComponentType());
+            case WildcardType wildcard -> allResolved(wildcard.getUpperBounds())
+                    && allResolved(wildcard.getLowerBounds());
+            case ParameterizedType parameterized -> {
+                Type owner = parameterized.getOwnerType();
+                yield (owner == null || isResolved(owner)) && allResolved(parameterized.getActualTypeArguments());
+            }
+            default -> throw new IllegalArgumentException("Unsupported type " + type);
+        };
+    }
+
+    private static boolean allResolved(Type[] types) {
+        for (Type type : types) {
+            if (!isResolved(type)) return false;
+        }
+        return true;
+    }
+
+    /**
+     * Gets the erased class of a type, preserving array dimensions.
+     * For a variable or wildcard the first upper bound determines the result.
+     * For example, {@code ? super Integer} has upper bound {@code Object}.
+     *
+     * @param type a reflective type
+     * @return the erased class, such as {@code List[].class} for {@code List<String>[]}
+     * @throws IllegalArgumentException if the type is not a standard Java reflection type
+     */
+    public static Class<?> getRawType(Type type) {
+        requireNonNull(type, "type");
+        return switch (type) {
+            case Class<?> clazz -> clazz;
+            case ParameterizedType parameterized -> getRawType(parameterized.getRawType());
+            case GenericArrayType array -> getRawType(array.getGenericComponentType()).arrayType();
+            case TypeVariable<?> variable -> getRawType(variable.getBounds()[0]);
+            case WildcardType wildcard -> getRawType(wildcard.getUpperBounds()[0]);
+            default -> throw new IllegalArgumentException("Unsupported type " + type);
+        };
+    }
+}

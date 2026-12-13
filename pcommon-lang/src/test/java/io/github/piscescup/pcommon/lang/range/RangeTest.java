@@ -143,6 +143,17 @@ class RangeTest {
     }
 
     @Test
+    void spanCoversGapsAndChoosesTheWiderBounds() {
+        var left = Range.closedOpen(1, 4);
+        var right = Range.openClosed(7, 10);
+        assertEquals(Range.closed(1, 10), left.span(right));
+        assertEquals(Range.closed(1, 4), left.span(Range.openClosed(1, 4)));
+        assertEquals(left, left.span(Range.empty()));
+        assertEquals(Range.all(), Range.atMost(2).span(Range.greaterThan(7)));
+        assertThrows(NullPointerException.class, () -> left.span(null));
+    }
+
+    @Test
     void supportsNonComparableEndpointsAndCustomOrderings() {
         record Ticket(int priority) {}
         Comparator<Ticket> order = Comparator.comparingInt(Ticket::priority).reversed();
@@ -154,6 +165,7 @@ class RangeTest {
         assertFalse(range.contains(new Ticket(0)));
         assertEquals(Range.openClosed(middle, low, order), range.intersection(Range.greaterThan(middle, order)));
         assertEquals(range, range.intersection(Range.all()));
+        assertEquals(range, Range.closed(high, middle, order).span(Range.closed(middle, low, order)));
         assertEquals(Range.empty(), range.intersection(Range.empty()));
         assertThrows(IllegalArgumentException.class, () -> Range.closed(low, high, order));
     }
@@ -163,6 +175,7 @@ class RangeTest {
         var forward = Range.closed(1, 5);
         var reverse = Range.closed(5, 1, Comparator.reverseOrder());
         assertThrows(IllegalArgumentException.class, () -> forward.intersection(reverse));
+        assertThrows(IllegalArgumentException.class, () -> forward.span(reverse));
         assertThrows(IllegalArgumentException.class, () -> reverse.overlaps(forward));
         assertThrows(IllegalArgumentException.class, () -> forward.containsRange(reverse));
         var empty = Range.open(2, 2, Comparator.reverseOrder());
@@ -214,6 +227,9 @@ class RangeTest {
                 var intersection = left.intersection(right);
                 var message = left + " and " + right;
                 assertEquals(right.intersection(left), intersection, message);
+                var span = left.span(right);
+                assertEquals(right.span(left), span, message);
+                assertTrue(span.containsRange(left) && span.containsRange(right), message);
                 assertEquals(points.stream().filter(right::contains).allMatch(left::contains),
                         left.containsRange(right), message);
                 assertEquals(points.stream().filter(right::contains).anyMatch(left::contains),

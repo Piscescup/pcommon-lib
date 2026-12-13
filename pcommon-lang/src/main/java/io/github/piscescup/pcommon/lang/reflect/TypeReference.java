@@ -1,10 +1,9 @@
 package io.github.piscescup.pcommon.lang.reflect;
 
-import java.lang.reflect.GenericArrayType;
+import io.github.piscescup.pcommon.lang.type.TypeUtils;
+
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
-import java.lang.reflect.TypeVariable;
-import java.lang.reflect.WildcardType;
 
 /**
  * Captures a type argument from a subclass declaration, including nested generic
@@ -45,34 +44,11 @@ public abstract class TypeReference<T> {
             throw new IllegalStateException("TypeReference requires a type argument");
         }
         type = parent.getActualTypeArguments()[0];
-        requireResolved(type);
-        rawType = rawClass(type);
-    }
-
-    private static void requireResolved(Type type) {
-        if (type instanceof TypeVariable<?> variable) {
-            throw new IllegalStateException("Unresolved type variable " + variable.getName()
-                    + " in TypeReference. Specify a concrete type in the subclass declaration.");
+        if (!TypeUtils.isResolved(type)) {
+            throw new IllegalStateException("Unresolved type variable in " + type.getTypeName()
+                    + ". Specify a concrete type in the subclass declaration.");
         }
-        if (type instanceof ParameterizedType parameterized) {
-            Type owner = parameterized.getOwnerType();
-            if (owner != null) requireResolved(owner);
-            for (Type argument : parameterized.getActualTypeArguments()) requireResolved(argument);
-        } else if (type instanceof GenericArrayType array) {
-            requireResolved(array.getGenericComponentType());
-        } else if (type instanceof WildcardType wildcard) {
-            for (Type bound : wildcard.getUpperBounds()) requireResolved(bound);
-            for (Type bound : wildcard.getLowerBounds()) requireResolved(bound);
-        }
-    }
-
-    private static Class<?> rawClass(Type type) {
-        return switch (type) {
-            case Class<?> clazz -> clazz;
-            case ParameterizedType parameterized -> (Class<?>) parameterized.getRawType();
-            case GenericArrayType array -> rawClass(array.getGenericComponentType()).arrayType();
-            default -> throw new IllegalStateException("Cannot determine the raw class of " + type);
-        };
+        rawType = TypeUtils.getRawType(type);
     }
 
     /**

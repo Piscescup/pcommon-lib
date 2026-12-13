@@ -6,7 +6,7 @@ import java.util.Objects;
 
 import static io.github.piscescup.pcommon.lang.range.BoundType.CLOSED;
 import static io.github.piscescup.pcommon.lang.range.BoundType.OPEN;
-import static io.github.piscescup.pcommon.lang.validation.NullValidation.requireNonNull;
+import static java.util.Objects.requireNonNull;
 
 /**
  * An immutable interval with optional lower and upper bounds. Endpoints and
@@ -17,6 +17,7 @@ import static io.github.piscescup.pcommon.lang.validation.NullValidation.require
  * workingHours.contains(18);                          // false
  * workingHours.intersection(Range.atLeast(16));       // [16, 18)
  * workingHours.intersection(Range.lessThan(9));       // empty
+ * workingHours.span(Range.closed(20, 22));           // [9, 22]
  * }</pre>
  *
  * <p>Binary operations require equal comparators. The empty and universal
@@ -439,6 +440,25 @@ public final class Range<T> {
         Cut<T> start = lower.compare(other.lower, comparator) >= 0 ? lower : other.lower;
         Cut<T> end = upper.compare(other.upper, comparator) <= 0 ? upper : other.upper;
         return create(start, end, comparator);
+    }
+
+    /**
+     * Returns the smallest interval covering both ranges, including any gap
+     * between them. Spanning an empty range leaves the other range unchanged.
+     *
+     * @param other the other range to cover
+     * @return the enclosing range
+     * @throws IllegalArgumentException if the orderings are incompatible
+     */
+    public Range<T> span(Range<T> other) {
+        requireNonNull(other, "other");
+        if (isEmpty() || other.isAll()) return other;
+        if (other.isEmpty() || isAll()) return this;
+        requireCompatible(other);
+        Cut<T> start = lower.compare(other.lower, comparator) <= 0 ? lower : other.lower;
+        Cut<T> end = upper.compare(other.upper, comparator) >= 0 ? upper : other.upper;
+        if (start.endpoint == null && end.endpoint == null) return all();
+        return new Range<>(start, end, comparator);
     }
 
     private void requireCompatible(Range<T> other) {
