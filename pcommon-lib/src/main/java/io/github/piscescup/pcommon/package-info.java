@@ -12,6 +12,8 @@
  *         and {@code pcommon-function}.</li>
  *     <li>{@code pcommon-text} provides standalone text processing.</li>
  *     <li>{@code pcommon-collection} provides collection operations and depends on {@code pcommon-lang}.</li>
+ *     <li>{@code pcommon-stream} provides stream operations, gatherers and collectors using
+ *         {@code pcommon-lang}, {@code pcommon-function} and {@code pcommon-collection}.</li>
  * </ul>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>

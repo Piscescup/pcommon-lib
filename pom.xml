@@ -15,6 +15,7 @@
         <module>pcommon-util</module>
         <module>pcommon-text</module>
         <module>pcommon-collection</module>
+        <module>pcommon-stream</module>
         <module>pcommon-lib</module>
     </modules>
 
