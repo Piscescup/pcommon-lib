@@ -11,6 +11,8 @@
  *     <li>{@code pcommon-util} uses {@code pcommon-lang}, {@code pcommon-contract}
  *         and {@code pcommon-function}.</li>
  *     <li>{@code pcommon-text} provides standalone text processing.</li>
+ *     <li>{@code pcommon-time} provides calendars, time ranges, formatting and elapsed time
+ *         measurement using {@code pcommon-lang}.</li>
  *     <li>{@code pcommon-collection} provides collection operations and depends on {@code pcommon-lang}.</li>
  *     <li>{@code pcommon-stream} provides stream operations, gatherers and collectors using
  *         {@code pcommon-lang}, {@code pcommon-function} and {@code pcommon-collection}.</li>
