@@ -15,6 +15,10 @@ import java.util.function.Supplier;
 /**
  * Utility class for {@code Array}.
  *
+ * <p>Search and removal by value in {@code float[]} and {@code double[]} use the
+ * equality rules of {@link Float#equals(Object)} and {@link Double#equals(Object)}.
+ * All NaN values match each other, while {@code +0.0} and {@code -0.0} are distinct.</p>
+ *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  *                Name: <b>Yuantong Ren</b>
  * @version 1.0.0
@@ -1956,7 +1960,7 @@ public final class ArrayUtils {
      * }</pre>
      *
      * @param array      the array to search in, may be {@code null}.
-     * @param target     the element to find.
+     * @param target     the element to find, using {@link Float#compare(float, float)} for equality.
      * @param startIndex the index to start searching from.
      * @return the first index of the element, or {@link #INDEX_NOT_FOUND} if not found.
      * @since 1.0.0
@@ -1965,7 +1969,7 @@ public final class ArrayUtils {
         if (isEmpty(array)) return INDEX_NOT_FOUND;
         int start = Math.max(startIndex, 0);
         for (int i = start; i < array.length; i++) {
-            if (array[i] == target) {
+            if (Float.compare(array[i], target) == 0) {
                 return i;
             }
         }
@@ -1985,7 +1989,7 @@ public final class ArrayUtils {
      * }</pre>
      *
      * @param array      the array to search in, may be {@code null}.
-     * @param target     the element to find.
+     * @param target     the element to find, using {@link Double#compare(double, double)} for equality.
      * @param startIndex the index to start searching from.
      * @return the first index of the element, or {@link #INDEX_NOT_FOUND} if not found.
      * @since 1.0.0
@@ -1994,7 +1998,7 @@ public final class ArrayUtils {
         if (isEmpty(array)) return INDEX_NOT_FOUND;
         int start = Math.max(startIndex, 0);
         for (int i = start; i < array.length; i++) {
-            if (array[i] == target) {
+            if (Double.compare(array[i], target) == 0) {
                 return i;
             }
         }

@@ -102,12 +102,13 @@ public interface FailableQuadConsumer<X1, X2, X3, X4, E extends Throwable> {
      * If either operation throws an exception, it is relayed to the caller of
      * the composed operation.
      *
-     * @param after the operation to perform after this operation
+     * @param after an operation that may throw {@code E} when processing the same arguments
      * @return a composed {@code FailableQuadConsumer} that performs in sequence
      *         this operation followed by the {@code after} operation
      * @throws NullPointerException if {@code after} is {@code null}
+     * @see #andThen(QuadConsumer)
      */
-    default FailableQuadConsumer<X1, X2, X3, X4, E> andThen(
+    default FailableQuadConsumer<X1, X2, X3, X4, E> andThenTry(
         FailableQuadConsumer<? super X1, ? super X2, ? super X3, ? super X4, E> after
     ) {
         NullValidation.requireNonNull(after);
@@ -127,10 +128,11 @@ public interface FailableQuadConsumer<X1, X2, X3, X4, E extends Throwable> {
      * If this operation throws an exception, it is relayed to the caller of
      * the composed operation.
      *
-     * @param after the operation to perform after this operation
+     * @param after the operation to perform on the same arguments
      * @return a composed {@code FailableQuadConsumer} that performs in sequence
      *         this operation followed by the {@code after} operation
      * @throws NullPointerException if {@code after} is {@code null}
+     * @see #andThenTry(FailableQuadConsumer)
      */
     default FailableQuadConsumer<X1, X2, X3, X4, E> andThen(
         QuadConsumer<? super X1, ? super X2, ? super X3, ? super X4> after

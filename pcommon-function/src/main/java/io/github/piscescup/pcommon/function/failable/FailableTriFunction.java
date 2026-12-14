@@ -84,11 +84,12 @@ public interface FailableTriFunction<X1, X2, X3, Y, E extends Throwable> {
      * If evaluation of this function throws an exception, it is relayed to the
      * caller of the composed function.
      *
-     * @param after the function to apply after this function is applied
+     * @param after the function to apply to the result
      * @param <V> the type of output of the {@code after} function, and of the composed function
      * @return a composed {@code FailableTriFunction} that first applies this function
      *         and then applies the {@code after} function
      * @throws NullPointerException if {@code after} is {@code null}
+     * @see #andThenTry(FailableFunction)
      */
     default <V> FailableTriFunction<X1, X2, X3, V, E> andThen(
         Function<? super Y, ? extends V> after
@@ -104,13 +105,14 @@ public interface FailableTriFunction<X1, X2, X3, Y, E extends Throwable> {
      * If evaluation of either function throws an exception, it is relayed to the
      * caller of the composed function.
      *
-     * @param after the function to apply after this function is applied
+     * @param after a function that may throw {@code E} when processing the result
      * @param <V> the type of output of the {@code after} function, and of the composed function
      * @return a composed {@code FailableTriFunction} that first applies this function
      *         and then applies the {@code after} function
      * @throws NullPointerException if {@code after} is {@code null}
+     * @see #andThen(Function)
      */
-    default <V> FailableTriFunction<X1, X2, X3, V, E> andThen(
+    default <V> FailableTriFunction<X1, X2, X3, V, E> andThenTry(
         FailableFunction<? super Y, ? extends V, E> after
     ) {
         NullValidation.requireNonNull(after);

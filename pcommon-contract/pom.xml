@@ -6,10 +6,12 @@
     <parent>
         <groupId>io.github.piscescup</groupId>
         <artifactId>pcommon-parent</artifactId>
-        <version>1.0-SNAPSHOT</version>
+        <version>${revision}</version>
     </parent>
 
     <artifactId>pcommon-contract</artifactId>
+    <name>pcommon-contract</name>
+    <description>Builder contracts for objects and primitive values.</description>
 
     <dependencies>
         <dependency>

@@ -23,6 +23,19 @@
  * <p>Convenience default methods may be provided to adapt to non-throwing counterparts
  * or to handle exceptions via user-supplied strategies.
  *
+ * <h2>Chaining operations</h2>
+ * <p>Functions and multi-argument consumers use {@code andThen} for an ordinary
+ * callback and {@code andThenTry} for a callback that can throw {@code E}.
+ * The first exception propagates unchanged and skips all remaining steps.
+ *
+ * <pre>{@code
+ * FailableFunction<String, Path, IOException> path = Path::of;
+ * var readTrimmed = path.andThenTry(Files::readString).andThen(String::trim);
+ * }</pre>
+ *
+ * <p>The single-argument {@link io.github.piscescup.pcommon.function.failable.FailableConsumer}
+ * has only one {@code andThen} method, which accepts a failable consumer.
+ *
  * <h2>Design Goals</h2>
  * <ul>
  *     <li>Make exception flow explicit and type-safe</li>
