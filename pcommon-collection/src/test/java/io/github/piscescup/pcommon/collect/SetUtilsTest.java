@@ -1,0 +1,120 @@
+package io.github.piscescup.pcommon.collect;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.Spliterator;
+import java.util.stream.IntStream;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class SetUtilsTest {
+    @Test
+    void preservesEncounterOrderAndSnapshotsBothInputs() {
+        var left = new LinkedHashSet<>(Arrays.asList(4, null, 2, 3));
+        var right = new LinkedHashSet<>(Arrays.asList(3, 1, null, 5));
+        var union = SetUtils.union(left, right);
+        var common = SetUtils.intersection(left, right);
+        var difference = SetUtils.difference(left, right);
+        var symmetric = SetUtils.symmetricDifference(left, right);
+        assertEquals(Arrays.asList(4, null, 2, 3), new ArrayList<>(left));
+        assertEquals(Arrays.asList(3, 1, null, 5), new ArrayList<>(right));
+        left.clear();
+        right.clear();
+
+        assertEquals(Arrays.asList(4, null, 2, 3, 1, 5), new ArrayList<>(union));
+        assertEquals(Arrays.asList(null, 3), new ArrayList<>(common));
+        assertEquals(List.of(4, 2), new ArrayList<>(difference));
+        assertEquals(List.of(4, 2, 1, 5), new ArrayList<>(symmetric));
+        for (var result : List.of(union, common, difference, symmetric)) {
+            assertThrows(UnsupportedOperationException.class, result::clear);
+        }
+    }
+
+    @Test
+    void handlesEmptyIdenticalAndDisjointSets() {
+        var values = Set.of(1, 2);
+        assertEquals(values, SetUtils.union(Set.of(), values));
+        assertTrue(SetUtils.intersection(Set.of(), values).isEmpty());
+        assertEquals(values, SetUtils.intersection(values, values));
+        assertTrue(SetUtils.difference(values, values).isEmpty());
+        assertTrue(SetUtils.symmetricDifference(values, values).isEmpty());
+        assertEquals(values, SetUtils.symmetricDifference(values, Set.of()));
+        assertEquals(Set.of(1, 2, 3), SetUtils.symmetricDifference(values, Set.of(3)));
+        var withNull = Collections.singleton(null);
+        assertEquals(withNull, SetUtils.difference(withNull, values));
+        assertTrue(SetUtils.intersection(withNull, values).isEmpty());
+    }
+
+    @Test
+    void appliesElementEqualityEvenToIdentitySets() {
+        Set<String> byIdentity = Collections.newSetFromMap(new IdentityHashMap<>());
+        byIdentity.add(new String("a"));
+        byIdentity.add(new String("a"));
+        assertEquals(Set.of("a"), SetUtils.symmetricDifference(Set.of(), byIdentity));
+        assertTrue(SetUtils.symmetricDifference(Set.of("a"), byIdentity).isEmpty());
+        assertEquals(Set.of("a"), SetUtils.intersection(Set.of("a"), byIdentity));
+        assertEquals(Set.of(Set.of(), Set.of("a")), SetUtils.powerSet(byIdentity));
+    }
+
+    @Test
+    void enumeratesUnmodifiableSubsetsOfASnapshotInOrder() {
+        var source = new LinkedHashSet<>(Arrays.asList(2, null, 1));
+        var subsets = SetUtils.powerSet(source);
+        source.clear();
+        var both = new LinkedHashSet<>(Arrays.asList(2, null));
+        var expected = List.of(Set.of(), Set.of(2), Collections.singleton(null), both,
+                Set.of(1), Set.of(2, 1), new LinkedHashSet<>(Arrays.asList(null, 1)),
+                new LinkedHashSet<>(Arrays.asList(2, null, 1)));
+        assertTrue(subsets.spliterator().hasCharacteristics(Spliterator.ORDERED | Spliterator.DISTINCT));
+        assertEquals(expected, subsets.stream().toList());
+        assertEquals(Set.copyOf(expected).hashCode(), subsets.hashCode());
+        assertEquals(Arrays.asList(2, null, 1), new ArrayList<>(subsets.stream().toList().getLast()));
+        assertTrue(subsets.contains(both));
+        assertFalse(subsets.contains(Set.of(3)));
+        assertFalse(subsets.contains(null));
+        assertThrows(UnsupportedOperationException.class, subsets::clear);
+        assertThrows(UnsupportedOperationException.class, () -> subsets.iterator().next().add(3));
+    }
+
+    @Test
+    void emptySetHasOneSubset() {
+        var subsets = SetUtils.powerSet(Set.of());
+        assertEquals(Set.of(Set.of()), subsets);
+        assertEquals(0, subsets.hashCode());
+    }
+
+    @Test
+    void computesLargePowerSetSizeAndMembershipWithoutEnumeratingAllSubsets() {
+        var elements = new LinkedHashSet<>(IntStream.range(0, 30).boxed().toList());
+        var subsets = SetUtils.powerSet(elements);
+        assertEquals(1 << 30, subsets.size());
+        assertTrue(subsets.contains(Set.of(2, 29)));
+        assertFalse(subsets.contains(Set.of(30)));
+        assertEquals(List.of(Set.of(), Set.of(0), Set.of(1)), subsets.stream().limit(3).toList());
+        var firstFew = Set.of(Set.of(0), Set.of(1));
+        assertEquals(firstFew, SetUtils.intersection(firstFew, subsets));
+        assertTrue(SetUtils.difference(firstFew, subsets).isEmpty());
+        elements.add(30);
+        assertThrows(IllegalArgumentException.class, () -> SetUtils.powerSet(elements));
+    }
+
+    @Test
+    void rejectsMissingInputsEvenWhenTheOtherSetIsEmpty() {
+        assertThrows(NullPointerException.class, () -> SetUtils.union(null, Set.of()));
+        assertThrows(NullPointerException.class, () -> SetUtils.union(Set.of(), null));
+        assertThrows(NullPointerException.class, () -> SetUtils.intersection(null, Set.of()));
+        assertThrows(NullPointerException.class, () -> SetUtils.intersection(Set.of(), null));
+        assertThrows(NullPointerException.class, () -> SetUtils.difference(null, Set.of()));
+        assertThrows(NullPointerException.class, () -> SetUtils.difference(Set.of(), null));
+        assertThrows(NullPointerException.class, () -> SetUtils.symmetricDifference(null, Set.of()));
+        assertThrows(NullPointerException.class, () -> SetUtils.symmetricDifference(Set.of(), null));
+        assertThrows(NullPointerException.class, () -> SetUtils.powerSet(null));
+    }
+}
