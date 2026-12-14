@@ -1,5 +1,5 @@
 /**
- * The {@code io.github.piscescup:pcommon-lib} dependency brings in all five
+ * The {@code io.github.piscescup:pcommon-lib} dependency brings in all
  * pcommon modules. Each module remains a separate JAR on the class path.
  *
  * <p>Applications can also depend on individual modules. Maven then resolves
@@ -11,6 +11,7 @@
  *     <li>{@code pcommon-util} uses {@code pcommon-lang}, {@code pcommon-contract}
  *         and {@code pcommon-function}.</li>
  *     <li>{@code pcommon-text} provides standalone text processing.</li>
+ *     <li>{@code pcommon-collection} provides collection operations and depends on {@code pcommon-lang}.</li>
  * </ul>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
