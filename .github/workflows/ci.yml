@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Build, run tests and collect coverage
+        run: mvn -B -ntp -Pcoverage,benchmarks clean verify
+
+      - name: Summarize aggregate coverage
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          from xml.etree import ElementTree as ET
+
+          report = ET.parse("pcommon-lib/target/site/jacoco-aggregate/jacoco.xml")
+          print("## JaCoCo\n")
+          print("| Module | Lines | Branches |")
+          print("|---|---:|---:|")
+          for group in [*report.findall("group"), report.getroot()]:
+              def coverage(kind):
+                  counter = group.find(f"counter[@type='{kind}']")
+                  if counter is None:
+                      return "—"
+                  covered = int(counter.get("covered"))
+                  total = covered + int(counter.get("missed"))
+                  return f"{covered / total:.1%}" if total else "—"
+              name = "Total" if group is report.getroot() else group.get("name")
+              print(f"| {name} | {coverage('LINE')} | {coverage('BRANCH')} |")
+          PY
+
+      - name: Upload coverage and test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports
+          path: |
+            pcommon-lib/target/site/jacoco-aggregate/
+            pcommon-*/target/surefire-reports/
+          retention-days: 14
+
+      - name: Smoke-test JMH benchmarks
+        run: >-
+          java -jar pcommon-benchmarks/target/benchmarks.jar
+          -p size=1000 -p distinctPercent=10 -p k=10
+          -wi 0 -i 1 -r 100ms -f 1 -foe true
+
+      - name: Verify unsigned release artifacts locally
+        run: mvn -B -ntp -Prelease -Drevision=0.0.0-ci -Dgpg.skip=true -DskipTests clean verify

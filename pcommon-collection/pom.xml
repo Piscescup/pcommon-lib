@@ -6,10 +6,12 @@
     <parent>
         <groupId>io.github.piscescup</groupId>
         <artifactId>pcommon-parent</artifactId>
-        <version>1.0-SNAPSHOT</version>
+        <version>${revision}</version>
     </parent>
 
     <artifactId>pcommon-collection</artifactId>
+    <name>pcommon-collection</name>
+    <description>Ordered collection transformations, set operations and indexing.</description>
 
     <dependencies>
         <dependency>

@@ -85,12 +85,13 @@ public interface FailableTriConsumer<X1, X2, X3, E extends Throwable> {
      * If either operation throws an exception, it is relayed to the caller of
      * the composed operation.
      *
-     * @param after the operation to perform after this operation
+     * @param after an operation that may throw {@code E} when processing the same arguments
      * @return a composed {@code FailableTriConsumer} that performs in sequence
      *         this operation followed by the {@code after} operation
      * @throws NullPointerException if {@code after} is {@code null}
+     * @see #andThen(TriConsumer)
      */
-    default FailableTriConsumer<X1, X2, X3, E> andThen(
+    default FailableTriConsumer<X1, X2, X3, E> andThenTry(
         FailableTriConsumer<? super X1, ? super X2, ? super X3, E> after
     ) {
         NullValidation.requireNonNull(after);
@@ -110,10 +111,11 @@ public interface FailableTriConsumer<X1, X2, X3, E extends Throwable> {
      * If this operation throws an exception, it is relayed to the caller of
      * the composed operation.
      *
-     * @param after the operation to perform after this operation
+     * @param after the operation to perform on the same arguments
      * @return a composed {@code FailableTriConsumer} that performs in sequence
      *         this operation followed by the {@code after} operation
      * @throws NullPointerException if {@code after} is {@code null}
+     * @see #andThenTry(FailableTriConsumer)
      */
     default FailableTriConsumer<X1, X2, X3, E> andThen(
         TriConsumer<? super X1, ? super X2, ? super X3> after

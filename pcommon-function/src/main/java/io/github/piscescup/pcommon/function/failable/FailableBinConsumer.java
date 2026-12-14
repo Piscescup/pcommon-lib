@@ -70,12 +70,13 @@ public interface FailableBinConsumer<X1, X2, E extends Throwable> {
      * If either operation throws an exception, it is relayed to the caller of
      * the composed operation.
      *
-     * @param after the operation to perform after this operation
+     * @param after an operation that may throw {@code E} when processing the same arguments
      * @return a composed {@code FailableBinConsumer} that performs in sequence
      *         this operation followed by the {@code after} operation
      * @throws NullPointerException if {@code after} is {@code null}
+     * @see #andThen(BinConsumer)
      */
-    default FailableBinConsumer<X1, X2, E> andThen(
+    default FailableBinConsumer<X1, X2, E> andThenTry(
         FailableBinConsumer<? super X1, ? super X2, E> after
     ) {
         NullValidation.requireNonNull(after);
@@ -95,10 +96,11 @@ public interface FailableBinConsumer<X1, X2, E extends Throwable> {
      * If this operation throws an exception, it is relayed to the caller of
      * the composed operation.
      *
-     * @param after the operation to perform after this operation
+     * @param after the operation to perform on the same arguments
      * @return a composed {@code FailableBinConsumer} that performs in sequence
      *         this operation followed by the {@code after} operation
      * @throws NullPointerException if {@code after} is {@code null}
+     * @see #andThenTry(FailableBinConsumer)
      */
     default FailableBinConsumer<X1, X2, E> andThen(
         BinConsumer<? super X1, ? super X2> after

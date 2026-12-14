@@ -58,9 +58,10 @@ public interface FailableFunction<X, Y, E extends Throwable> {
      * caller of the composed function.
      *
      * @param <V>   the type of output of the {@code after} function, and of the composed function
-     * @param after the function to apply after this function is applied
+     * @param after the function to apply to the result
      * @return a composed {@code FailableFunction} that first applies this function and then applies the {@code after} function
      * @throws NullPointerException if {@code after} is {@code null}
+     * @see #andThenTry(FailableFunction)
      */
     default <V> FailableFunction<X, V, E> andThen(
         Function<? super Y, ? extends V> after
@@ -78,12 +79,13 @@ public interface FailableFunction<X, Y, E extends Throwable> {
      *
      * @param <V>   the type of output of the {@code after} function, and of the
      *              composed function
-     * @param after the function to apply after this function is applied
+     * @param after a function that may throw {@code E} when processing the result
      * @return a composed {@code FailableFunction} that first applies this function
      *         and then applies the {@code after} function
      * @throws NullPointerException if {@code after} is {@code null}
+     * @see #andThen(Function)
      */
-    default <V> FailableFunction<X, V, E> andThen(
+    default <V> FailableFunction<X, V, E> andThenTry(
         FailableFunction<? super Y, ? extends V, E> after
     ) {
         NullValidation.requireNonNull(after);

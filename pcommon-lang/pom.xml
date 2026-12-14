@@ -6,16 +6,12 @@
     <parent>
         <groupId>io.github.piscescup</groupId>
         <artifactId>pcommon-parent</artifactId>
-        <version>1.0-SNAPSHOT</version>
+        <version>${revision}</version>
     </parent>
 
     <artifactId>pcommon-lang</artifactId>
-
-    <properties>
-        <maven.compiler.source>25</maven.compiler.source>
-        <maven.compiler.target>25</maven.compiler.target>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    </properties>
+    <name>pcommon-lang</name>
+    <description>Core Java types, reflection, ranges and validation.</description>
 
     <dependencies>
         <dependency>
