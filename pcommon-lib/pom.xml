@@ -45,5 +45,10 @@
             <artifactId>pcommon-collection</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <dependency>
+            <groupId>io.github.piscescup</groupId>
+            <artifactId>pcommon-stream</artifactId>
+            <version>${project.version}</version>
+        </dependency>
     </dependencies>
 </project>
