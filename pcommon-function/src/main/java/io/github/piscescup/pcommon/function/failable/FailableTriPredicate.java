@@ -15,6 +15,9 @@ import java.util.function.Function;
  * This is a {@link FunctionalInterface} whose functional method is
  * {@link #testOrThrow(Object, Object, Object)}.
  *
+ * <p>Use {@link #and} and {@link #or} for ordinary predicates, or
+ * {@link #andTry} and {@link #orTry} for predicates that may throw {@code E}.
+ *
  * @param <X1> the type of the first argument to the predicate
  * @param <X2> the type of the second argument to the predicate
  * @param <X3> the type of the third argument to the predicate
@@ -94,7 +97,7 @@ public interface FailableTriPredicate<X1, X2, X3, E extends Throwable> {
      *         short-circuiting logical AND of this predicate and the {@code other}
      * @throws NullPointerException if {@code other} is {@code null}
      */
-    default FailableTriPredicate<X1, X2, X3, E> and(
+    default FailableTriPredicate<X1, X2, X3, E> andTry(
         FailableTriPredicate<? super X1, ? super X2, ? super X3, E> other
     ) {
         NullValidation.requireNonNull(other);
@@ -138,7 +141,7 @@ public interface FailableTriPredicate<X1, X2, X3, E extends Throwable> {
      *         short-circuiting logical OR of this predicate and the {@code other}
      * @throws NullPointerException if {@code other} is {@code null}
      */
-    default FailableTriPredicate<X1, X2, X3, E> or(
+    default FailableTriPredicate<X1, X2, X3, E> orTry(
         FailableTriPredicate<? super X1, ? super X2, ? super X3, E> other
     ) {
         NullValidation.requireNonNull(other);

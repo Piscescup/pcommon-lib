@@ -5,7 +5,10 @@ import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * A mutable numeric counter.
+ * A mutable numeric counter. Increments, decrements, additions and subtractions
+ * follow Java {@code long} arithmetic, wrapping around on overflow.
+ * For example, subtracting one from {@link Long#MIN_VALUE} yields
+ * {@link Long#MAX_VALUE}.
  *
  * <p>Thread safety and atomicity depend on the implementation. Use
  * {@link #simple()} for single-threaded use and {@link #atomic()} for

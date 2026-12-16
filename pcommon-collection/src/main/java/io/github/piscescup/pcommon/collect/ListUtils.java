@@ -122,8 +122,8 @@ public final class ListUtils {
     }
 
     /**
-     * Checks that the lists have equal sizes before invoking the mapper
-     * once at each position. The mapper may return null.
+     * Rejects null arguments before checking that the lists have equal sizes.
+     * The mapper is invoked once at each position and may return null.
      *
      * @param left the left elements
      * @param right the right elements
@@ -142,6 +142,7 @@ public final class ListUtils {
     ) {
         requireNonNull(left, "left");
         requireNonNull(right, "right");
+        requireNonNull(mapper, "mapper");
         if (left.size() != right.size()) throw new IllegalArgumentException("Lists must have the same size");
         return zip(left, right, mapper);
     }

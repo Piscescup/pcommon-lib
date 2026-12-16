@@ -9,6 +9,17 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class CharMatcherTest {
     @Test
+    void searchSkipsWholeSupplementaryCodePointsAndReturnsUtf16Offsets() {
+        var matcher = inRange('a', 'z');
+        var input = "😀0aZ";
+        assertEquals(3, matcher.indexIn(input));
+        assertTrue(matcher.matchesAnyOf(input));
+        assertFalse(matcher.matchesNoneOf(input));
+        assertEquals(-1, matcher.indexIn("😀0{"));
+        assertTrue(matcher.matchesNoneOf("😀0{"));
+    }
+
+    @Test
     void composesMatchersAndJdkPredicates() {
         IntPredicate isNotX = cp -> cp != 'x';
         var valid = letter().or(digit()).or(is('_')).and(isNotX);

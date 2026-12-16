@@ -73,6 +73,18 @@ class StopwatchTest {
     }
 
     @Test
+    void rejectsInvalidLapNamesBeforeReadingTheTicker() {
+        var watch = new Stopwatch(ticks::getAndIncrement);
+        assertThrows(IllegalStateException.class, () -> watch.lap(null));
+        watch.start();
+        assertThrows(NullPointerException.class, () -> watch.lap(null));
+        assertThrows(IllegalArgumentException.class, () -> watch.lap("  "));
+        assertEquals(1, ticks.get());
+        assertTrue(watch.laps().isEmpty());
+        assertEquals(Duration.ofNanos(1), watch.lap("first"));
+    }
+
+    @Test
     void readsOnlyWhileRunningAndOnlyOnceAtEachBoundary() {
         var watch = new Stopwatch(ticks::getAndIncrement);
         watch.elapsed();

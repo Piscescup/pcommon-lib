@@ -8,6 +8,20 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class FieldUtilsTest {
+    @Test
+    void ignoresTheSyntheticFieldForACapturedVariable() {
+        var prefix = new StringBuilder("item");
+        class Local {
+            int id;
+
+            String label() {
+                return prefix.toString() + id;
+            }
+        }
+        assertEquals("item0", new Local().label());
+        assertEquals(List.of("id"), FieldUtils.getInstanceFields(Local.class).stream().map(Field::getName).toList());
+    }
+
     static class Parent {
         private static final String LABEL = "parent";
         private int id;

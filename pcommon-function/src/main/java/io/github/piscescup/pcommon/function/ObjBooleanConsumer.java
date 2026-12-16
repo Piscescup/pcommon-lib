@@ -5,6 +5,7 @@ import io.github.piscescup.pcommon.lang.validation.NullValidation;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.function.Function;
 
 /**
@@ -113,8 +114,8 @@ public interface ObjBooleanConsumer<X> {
     }
 
     /**
-     * Returns a consumer that executes the supplied consumers in iteration
-     * order.
+     * Takes a snapshot of the consumers in iteration order. Each invocation
+     * calls the same consumer instances, even if the original collection changes.
      *
      * @param consumers the consumers to execute
      * @param <X> the type of the object argument
@@ -125,12 +126,11 @@ public interface ObjBooleanConsumer<X> {
     static <X> @NotNull ObjBooleanConsumer<X> schedule(
         Collection<? extends ObjBooleanConsumer<? super X>> consumers
     ) {
-        NullValidation.requireAllNonNull(consumers);
-
-        if (consumers.isEmpty()) return empty();
+        var snapshot = List.copyOf(consumers);
+        if (snapshot.isEmpty()) return empty();
 
         return (x, value) -> {
-            for (ObjBooleanConsumer<? super X> consumer : consumers) {
+            for (var consumer : snapshot) {
                 consumer.accept(x, value);
             }
         };

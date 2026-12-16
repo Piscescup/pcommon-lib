@@ -9,12 +9,35 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.stream.Collector;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class MoreCollectorsTest {
+    @Test
+    void emptyPartitionsAreNeutralWhenCombiningPartialResults() {
+        var only = MoreCollectors.<Integer>onlyElement();
+        assertEquals(7, combine(only, List.of(), List.of(7)));
+        assertEquals(7, combine(only, List.of(7), List.of()));
+        assertThrows(NoSuchElementException.class, () -> combine(only, List.of(), List.of()));
+        assertThrows(IllegalArgumentException.class, () -> combine(only, List.of(7), List.of(7)));
+        var bounds = MoreCollectors.<Integer>minMax();
+        assertEquals(Pair.of(1, 4), combine(bounds, List.of(2, 1, 4), List.of()).orElseThrow());
+        assertEquals(Pair.of(1, 4), combine(bounds, List.of(), List.of(2, 1, 4)).orElseThrow());
+        assertTrue(combine(bounds, List.of(), List.of()).isEmpty());
+    }
+
+    // Specify the partition boundary so this contract is independent of common-pool parallelism.
+    private static <T, A, R> R combine(Collector<T, A, R> collector, List<T> left, List<T> right) {
+        var first = collector.supplier().get();
+        var second = collector.supplier().get();
+        left.forEach(value -> collector.accumulator().accept(first, value));
+        right.forEach(value -> collector.accumulator().accept(second, value));
+        return collector.finisher().apply(collector.combiner().apply(first, second));
+    }
+
     @Test
     void ranksInBothDirectionsKeepingDuplicatesAndIndependentResults() {
         var source = new ArrayList<>(List.of(4, 2, 1, 4, 3, 1));

@@ -36,6 +36,12 @@
  * <p>The single-argument {@link io.github.piscescup.pcommon.function.failable.FailableConsumer}
  * has only one {@code andThen} method, which accepts a failable consumer.
  *
+ * <p>Predicates of all arities use {@code and} and {@code or} for ordinary
+ * predicates, and {@code andTry} and {@code orTry} for failable ones. Both
+ * forms short-circuit. {@link io.github.piscescup.pcommon.function.failable.FailableFunctions}
+ * provides named adapters such as {@code uncheckedFunction} and
+ * {@code uncheckedPredicate} for use with JDK APIs.
+ *
  * <h2>Design Goals</h2>
  * <ul>
  *     <li>Make exception flow explicit and type-safe</li>

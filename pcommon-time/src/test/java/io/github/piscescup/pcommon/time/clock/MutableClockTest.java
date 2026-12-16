@@ -7,6 +7,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.Objects;
 import java.util.stream.IntStream;
 
 import static java.time.ZoneOffset.UTC;
@@ -48,6 +49,25 @@ class MutableClockTest {
         IntStream.range(0, 1000).parallel().forEach(i ->
                 (i % 2 == 0 ? clock : east).advance(Duration.ofNanos(1)));
         assertEquals(Instant.EPOCH.plusNanos(1000), clock.instant());
+    }
+
+    @Test
+    void concurrentAdvancesOnlyCommitTheRemainingNanoseconds() {
+        var start = Instant.MAX.minusNanos(32);
+        var clock = MutableClock.of(start, UTC);
+        var east = clock.withZone(ZoneOffset.MAX);
+        var committed = IntStream.range(0, 128).parallel().mapToObj(i -> {
+            try {
+                return (i % 2 == 0 ? clock : east).advance(Duration.ofNanos(1));
+            } catch (DateTimeException overflow) {
+                assertEquals(Instant.MAX, clock.instant());
+                return null;
+            }
+        }).filter(Objects::nonNull).sorted().toList();
+
+        assertEquals(IntStream.rangeClosed(1, 32).mapToObj(start::plusNanos).toList(), committed);
+        assertEquals(Instant.MAX, east.instant());
+        assertEquals(Instant.MAX, clock.advance(Duration.ZERO));
     }
 
     @Test

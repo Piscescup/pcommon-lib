@@ -1,12 +1,14 @@
 package io.github.piscescup.pcommon.collect;
 
 import java.util.AbstractSet;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.Spliterator;
 import java.util.Spliterators;
+import java.util.function.Predicate;
 import java.util.stream.IntStream;
 
 import static io.github.piscescup.pcommon.lang.validation.NullValidation.requireNonNull;
@@ -61,8 +63,12 @@ public final class SetUtils {
         requireNonNull(left, "left");
         requireNonNull(right, "right");
         Set<T> result = new LinkedHashSet<>(left);
-        // Keep only the matches without materializing a potentially large right set.
-        result.removeAll(difference(result, right));
+        if (right instanceof PowerSet<?>) {
+            result.removeIf(element -> !right.contains(element));
+        } else {
+            // Preserve element equality even when the right set uses a different equivalence.
+            result.removeAll(difference(result, right));
+        }
         return Collections.unmodifiableSet(result);
     }
 
@@ -79,7 +85,10 @@ public final class SetUtils {
         requireNonNull(left, "left");
         requireNonNull(right, "right");
         Set<T> result = new LinkedHashSet<>(left);
-        if (!result.isEmpty()) {
+        if (right instanceof PowerSet<?>) {
+            result.removeIf(right::contains);
+        } else if (!result.isEmpty()) {
+            // Arbitrary sets may use identity or comparator equality in contains().
             for (Object element : right) {
                 result.remove(element);
                 if (result.isEmpty()) break;
@@ -114,6 +123,9 @@ public final class SetUtils {
      *
      * <p>A set of size {@code n} has {@code 2^n} subsets. The limit of
      * 30 elements keeps the exact subset count representable as an int.
+     * When this view is the second argument to {@link #intersection} or
+     * {@link #difference}, only the candidate subsets from the first argument
+     * are tested for membership.
      *
      * @param elements the set to snapshot
      * @param <T> the element type
@@ -124,43 +136,86 @@ public final class SetUtils {
     public static <T> Set<Set<T>> powerSet(Set<? extends T> elements) {
         requireNonNull(elements, "elements");
         if (elements.size() > 30) throw new IllegalArgumentException("A power set accepts at most 30 elements");
-        Set<T> snapshot = new LinkedHashSet<>(elements);
-        return Collections.unmodifiableSet(new AbstractSet<Set<T>>() {
-            @Override
-            public int size() {
-                return 1 << snapshot.size();
-            }
+        return new PowerSet<>(elements);
+    }
 
-            @Override
-            public boolean contains(Object candidate) {
-                return candidate instanceof Set<?> subset && snapshot.containsAll(subset);
-            }
+    private static final class PowerSet<T> extends AbstractSet<Set<T>> {
+        private final Set<T> snapshot;
 
-            @Override
-            public int hashCode() {
-                // Each element occurs in exactly half of the subsets.
-                return snapshot.hashCode() * (size() / 2);
-            }
+        private PowerSet(Set<? extends T> elements) {
+            snapshot = new LinkedHashSet<>(elements);
+        }
 
-            @Override
-            public Iterator<Set<T>> iterator() {
-                return IntStream.range(0, size()).mapToObj(this::subset).iterator();
-            }
+        @Override
+        public int size() {
+            return 1 << snapshot.size();
+        }
 
-            @Override
-            public Spliterator<Set<T>> spliterator() {
-                return Spliterators.spliterator(this, Spliterator.DISTINCT | Spliterator.ORDERED);
-            }
+        @Override
+        public boolean contains(Object candidate) {
+            return candidate instanceof Set<?> subset && snapshot.containsAll(subset);
+        }
 
-            private Set<T> subset(int mask) {
-                Set<T> result = new LinkedHashSet<>();
-                int bit = 1;
-                for (T element : snapshot) {
-                    if ((mask & bit) != 0) result.add(element);
-                    bit <<= 1;
-                }
-                return Collections.unmodifiableSet(result);
+        @Override
+        public int hashCode() {
+            // Each element occurs in exactly half of the subsets.
+            return snapshot.hashCode() * (size() / 2);
+        }
+
+        @Override
+        public Iterator<Set<T>> iterator() {
+            return IntStream.range(0, size()).mapToObj(this::subset).iterator();
+        }
+
+        @Override
+        public Spliterator<Set<T>> spliterator() {
+            return Spliterators.spliterator(this, Spliterator.DISTINCT | Spliterator.ORDERED);
+        }
+
+        private Set<T> subset(int mask) {
+            Set<T> result = new LinkedHashSet<>();
+            int bit = 1;
+            for (T element : snapshot) {
+                if ((mask & bit) != 0) result.add(element);
+                bit <<= 1;
             }
-        });
+            return Collections.unmodifiableSet(result);
+        }
+
+        // Reject even no-op mutations without traversing the power set.
+        @Override
+        public boolean add(Set<T> subset) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public boolean remove(Object candidate) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public boolean addAll(Collection<? extends Set<T>> subsets) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public boolean removeAll(Collection<?> subsets) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public boolean retainAll(Collection<?> subsets) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public boolean removeIf(Predicate<? super Set<T>> filter) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public void clear() {
+            throw new UnsupportedOperationException();
+        }
     }
 }

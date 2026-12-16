@@ -3,7 +3,7 @@ package io.github.piscescup.pcommon.function.primitive;
 
 /**
  * Represents an operation on two {@code float} operands that produces a result of
- * the {@code float} type. This is a specialization of {@link ShortBinFunction} where the
+ * the {@code float} type. This is a specialization of {@link FloatBinFunction} where the
  * operand and result are both {@code float}.
  *
  * <p>This is a functional interface whose functional method is

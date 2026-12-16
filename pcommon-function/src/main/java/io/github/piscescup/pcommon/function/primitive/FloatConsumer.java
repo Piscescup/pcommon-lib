@@ -6,7 +6,7 @@ import java.util.function.Consumer;
 
 /**
  * Represents an operation that accepts a single {@code float}-valued argument and returns no result.
- * This is the {@code float}-producing primitive specialization for {@link Consumer}.
+ * This is the {@code float}-consuming primitive specialization of {@link Consumer}.
  *
  * <p>This is a <a href="package-summary.html">functional interface</a>
  * whose functional method is {@link #accept(float)}.</p>
@@ -16,6 +16,7 @@ import java.util.function.Consumer;
  * @version 1.0.0
  * @since 1.0.0
  */
+@FunctionalInterface
 public interface FloatConsumer {
 
     /**

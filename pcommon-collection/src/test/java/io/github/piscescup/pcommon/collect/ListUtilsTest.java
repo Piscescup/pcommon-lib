@@ -64,6 +64,9 @@ class ListUtilsTest {
         assertThrows(IllegalArgumentException.class, () -> ListUtils.zipStrict(
             List.of(1, 2), List.of(3), (left, right) -> fail("Mapper called for lists of different sizes")
         ));
+        var error = assertThrows(NullPointerException.class,
+            () -> ListUtils.zipStrict(List.of(1), List.of(), null));
+        assertEquals("mapper", error.getMessage());
         assertTrue(ListUtils.zipStrict(List.of(), List.of()).isEmpty());
         assertEquals(List.of(Pair.of(1, "a")), ListUtils.zipStrict(List.of(1), List.of("a")));
         var sums = ListUtils.zipStrict(List.of(1, 2), List.of(3, 4), Integer::sum);

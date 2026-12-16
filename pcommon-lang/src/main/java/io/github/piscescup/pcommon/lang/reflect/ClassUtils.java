@@ -1,7 +1,7 @@
 package io.github.piscescup.pcommon.lang.reflect;
 
 /**
- * Utility class for {@link Class}
+ * Null-safe access to runtime classes and reference array component types.
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  *                Name: <b>Yuantong Ren</b>
@@ -12,28 +12,28 @@ public final class ClassUtils {
     private ClassUtils() {}
 
     /**
-     * Returns the class of the given object.
+     * Returns the runtime class, which may be a subtype of the declared type.
      *
      * @param <T> the type of the object
      * @param object the object to get the class from
-     * @return the Class object associated with the object, or {@code null} if the object is {@code null}
+     * @return the runtime class, or {@code null} for a null reference
      */
     @SuppressWarnings("unchecked")
-    public static <T> Class<T> getClass(final T object) {
-        return object == null ? null : (Class<T>) object.getClass();
+    public static <T> Class<? extends T> getClass(final T object) {
+        return object == null ? null : (Class<? extends T>) object.getClass();
     }
 
     /**
-     * Returns the component type of array class.
+     * Returns the runtime component type of a reference array class.
+     * For example, an {@code Integer[]} stored in a {@code Number[]} variable
+     * still has {@code Integer.class} as its component type.
      *
-     * @param <T> the type of the array
-     * @param clazz the Class object representing the array type
-     * @return the Class representing the component type of this array, or {@code null} if the input is {@code null}
+     * @param <T> the declared component type
+     * @param clazz the array class
+     * @return the component class, or {@code null} for a null class
      */
     @SuppressWarnings("unchecked")
-    public static <T> Class<T> getComponentType(Class<T[]> clazz) {
-        return clazz == null ? null : (Class<T>) clazz.getComponentType();
+    public static <T> Class<? extends T> getComponentType(Class<? extends T[]> clazz) {
+        return clazz == null ? null : (Class<? extends T>) clazz.getComponentType();
     }
-
-
 }

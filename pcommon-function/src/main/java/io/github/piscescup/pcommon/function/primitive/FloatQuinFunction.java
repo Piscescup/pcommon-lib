@@ -19,7 +19,8 @@ import io.github.piscescup.pcommon.lang.validation.NullValidation;
  * @version 1.0.0
  * @since 1.0.0
  */
-public interface FloatQuinFunction <R> {
+@FunctionalInterface
+public interface FloatQuinFunction<R> {
 
     /**
      * Applies this function to the given arguments.

@@ -17,6 +17,9 @@ import java.util.function.Predicate;
  * This interface is similar to {@link Predicate},
  * but allows the predicate evaluation to throw a specified exception type.
  *
+ * <p>Use {@link #and} and {@link #or} for ordinary predicates, or
+ * {@link #andTry} and {@link #orTry} for predicates that may throw {@code E}.
+ *
  * @param <X> the type of the input to the predicate
  * @param <E> the type of exception that may be thrown by this predicate
  *
@@ -67,7 +70,7 @@ public interface FailablePredicate<X, E extends Throwable> {
      *         short-circuiting logical AND of this predicate and the {@code other}
      * @throws NullPointerException if {@code other} is {@code null}
      */
-    default FailablePredicate<X, E> and(
+    default FailablePredicate<X, E> andTry(
         FailablePredicate<? super X, E> other
     ) {
         NullValidation.requireNonNull(other);
@@ -111,7 +114,7 @@ public interface FailablePredicate<X, E extends Throwable> {
      *         short-circuiting logical OR of this predicate and the {@code other}
      * @throws NullPointerException if {@code other} is {@code null}
      */
-    default FailablePredicate<X, E> or(
+    default FailablePredicate<X, E> orTry(
         FailablePredicate<? super X, E> other
     ) {
         NullValidation.requireNonNull(other);

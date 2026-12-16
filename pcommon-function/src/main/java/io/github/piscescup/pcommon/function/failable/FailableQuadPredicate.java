@@ -6,15 +6,16 @@ import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Function;
-import java.util.function.Predicate;
 
 /**
- * Represents a five-argument predicate (boolean-valued function),
- * potentially throwing an exception..
- * This is the five-arity specialization of {@link Predicate}.
+ * Represents a four-argument predicate that may throw an exception.
+ * Its non-throwing counterpart is {@link QuadPredicate}.
  *
  * <p>This is a <a href="package-summary.html">functional interface</a>
  * whose functional method is {@link #testOrThrow(Object, Object, Object, Object)}.
+ *
+ * <p>Use {@link #and} and {@link #or} for ordinary predicates, or
+ * {@link #andTry} and {@link #orTry} for predicates that may throw {@code E}.
  *
  * @param <X1> the type of the first argument to the predicate
  * @param <X2> the type of the second argument to the predicate
@@ -104,7 +105,7 @@ public interface FailableQuadPredicate<X1, X2, X3, X4, E extends Throwable> {
      * @return a composed predicate that represents {@code this && other}
      * @throws NullPointerException if {@code other} is {@code null}
      */
-    default FailableQuadPredicate<X1, X2, X3, X4, E> and(
+    default FailableQuadPredicate<X1, X2, X3, X4, E> andTry(
         FailableQuadPredicate<? super X1, ? super X2, ? super X3, ? super X4, E> other
     ) {
         NullValidation.requireNonNull(other);
@@ -138,7 +139,7 @@ public interface FailableQuadPredicate<X1, X2, X3, X4, E extends Throwable> {
      * @return a composed predicate that represents {@code this || other}
      * @throws NullPointerException if {@code other} is {@code null}
      */
-    default FailableQuadPredicate<X1, X2, X3, X4, E> or(
+    default FailableQuadPredicate<X1, X2, X3, X4, E> orTry(
         FailableQuadPredicate<? super X1, ? super X2, ? super X3, ? super X4, E> other
     ) {
         NullValidation.requireNonNull(other);

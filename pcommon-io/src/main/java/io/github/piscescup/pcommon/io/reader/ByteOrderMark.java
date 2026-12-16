@@ -1,0 +1,94 @@
+package io.github.piscescup.pcommon.io.reader;
+
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.Optional;
+
+import static java.util.Objects.requireNonNull;
+
+/**
+ * Unicode signatures at the start of a byte stream. Detection tries longer
+ * signatures first because UTF-32LE starts with the UTF-16LE signature.
+ *
+ * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
+ * Name: <b>Yuantong Ren</b>
+ * @version 1.0.0
+ * @since 1.0.0
+ */
+public enum ByteOrderMark {
+    /**
+     * Big-endian UTF-32.
+     */
+    UTF_32BE(StandardCharsets.UTF_32BE, 0x00, 0x00, 0xFE, 0xFF),
+    /**
+     * Little-endian UTF-32.
+     */
+    UTF_32LE(StandardCharsets.UTF_32LE, 0xFF, 0xFE, 0x00, 0x00),
+    /**
+     * UTF-8.
+     */
+    UTF_8(StandardCharsets.UTF_8, 0xEF, 0xBB, 0xBF),
+    /**
+     * Big-endian UTF-16.
+     */
+    UTF_16BE(StandardCharsets.UTF_16BE, 0xFE, 0xFF),
+    /**
+     * Little-endian UTF-16.
+     */
+    UTF_16LE(StandardCharsets.UTF_16LE, 0xFF, 0xFE);
+
+    private final Charset charset;
+    private final byte[] signature;
+
+    ByteOrderMark(Charset charset, int... bytes) {
+        this.charset = charset;
+        signature = new byte[bytes.length];
+        for (int i = 0; i < bytes.length; i++) signature[i] = (byte) bytes[i];
+    }
+
+    /**
+     * {@return the encoding indicated by this signature}
+     */
+    public Charset charset() {
+        return charset;
+    }
+
+    /**
+     * {@return a copy of the signature}
+     */
+    public byte[] bytes() {
+        return signature.clone();
+    }
+
+    /**
+     * {@return the number of bytes in this signature}
+     */
+    public int length() {
+        return signature.length;
+    }
+
+    // The JDK's UTF-32 decoders consume a matching BOM even when the
+    // byte order is explicit. UTF-16LE and UTF-16BE leave it in the text.
+    static boolean decoderConsumesBom(Charset charset) {
+        return charset.equals(StandardCharsets.UTF_16) || charset.equals(StandardCharsets.UTF_32)
+            || charset.equals(StandardCharsets.UTF_32LE) || charset.equals(StandardCharsets.UTF_32BE);
+    }
+
+    /**
+     * Identifies the longest complete signature at the start of the array.
+     *
+     * @param prefix the first bytes of the input, ideally at least four
+     * @return the detected signature, empty for unmarked input
+     */
+    public static Optional<ByteOrderMark> detect(byte[] prefix) {
+        requireNonNull(prefix, "prefix");
+        for (var mark : values()) {
+            int n = mark.length();
+            if (prefix.length >= n && Arrays.equals(prefix, 0, n, mark.signature, 0, n)) {
+                return Optional.of(mark);
+            }
+        }
+        return Optional.empty();
+    }
+}

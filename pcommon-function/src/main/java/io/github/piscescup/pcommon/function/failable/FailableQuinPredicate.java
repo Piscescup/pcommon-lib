@@ -1,6 +1,6 @@
 package io.github.piscescup.pcommon.function.failable;
 
-
+import io.github.piscescup.pcommon.function.QuinPredicate;
 import io.github.piscescup.pcommon.lang.validation.NullValidation;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
@@ -14,6 +14,9 @@ import java.util.function.Function;
  * <p>
  * This is a {@link FunctionalInterface} whose functional method is
  * {@link #testOrThrow(Object, Object, Object, Object, Object)}.
+ *
+ * <p>Use {@link #and} and {@link #or} for ordinary predicates, or
+ * {@link #andTry} and {@link #orTry} for predicates that may throw {@code E}.
  *
  * @param <X1> the type of the first argument to the predicate
  * @param <X2> the type of the second argument to the predicate
@@ -124,13 +127,31 @@ public interface FailableQuinPredicate<X1, X2, X3, X4, X5, E extends Throwable> 
      *         short-circuiting logical AND of this predicate and the {@code other}
      * @throws NullPointerException if {@code other} is {@code null}
      */
-    default FailableQuinPredicate<X1, X2, X3, X4, X5, E> and(
+    default FailableQuinPredicate<X1, X2, X3, X4, X5, E> andTry(
         FailableQuinPredicate<? super X1, ? super X2, ? super X3, ? super X4, ? super X5, E> other
     ) {
         NullValidation.requireNonNull(other);
         return (x1, x2, x3, x4, x5) ->
             this.testOrThrow(x1, x2, x3, x4, x5)
                 && other.testOrThrow(x1, x2, x3, x4, x5);
+    }
+
+    /**
+     * Combines this predicate with an ordinary predicate using logical AND.
+     * If this predicate returns {@code false}, the other predicate is skipped.
+     *
+     * @param other the non-throwing predicate to evaluate second
+     * @return the short-circuiting predicate
+     * @throws NullPointerException if {@code other} is null
+     * @see #andTry(FailableQuinPredicate)
+     */
+    default FailableQuinPredicate<X1, X2, X3, X4, X5, E> and(
+        QuinPredicate<? super X1, ? super X2, ? super X3, ? super X4, ? super X5> other
+    ) {
+        NullValidation.requireNonNull(other);
+        return (x1, x2, x3, x4, x5) ->
+            this.testOrThrow(x1, x2, x3, x4, x5)
+                && other.test(x1, x2, x3, x4, x5);
     }
 
     /**
@@ -148,13 +169,31 @@ public interface FailableQuinPredicate<X1, X2, X3, X4, X5, E extends Throwable> 
      *         short-circuiting logical OR of this predicate and the {@code other}
      * @throws NullPointerException if {@code other} is {@code null}
      */
-    default FailableQuinPredicate<X1, X2, X3, X4, X5, E> or(
+    default FailableQuinPredicate<X1, X2, X3, X4, X5, E> orTry(
         FailableQuinPredicate<? super X1, ? super X2, ? super X3, ? super X4, ? super X5, E> other
     ) {
         NullValidation.requireNonNull(other);
         return (x1, x2, x3, x4, x5) ->
             this.testOrThrow(x1, x2, x3, x4, x5)
                 || other.testOrThrow(x1, x2, x3, x4, x5);
+    }
+
+    /**
+     * Combines this predicate with an ordinary predicate using logical OR.
+     * If this predicate returns {@code true}, the other predicate is skipped.
+     *
+     * @param other the non-throwing predicate to evaluate second
+     * @return the short-circuiting predicate
+     * @throws NullPointerException if {@code other} is null
+     * @see #orTry(FailableQuinPredicate)
+     */
+    default FailableQuinPredicate<X1, X2, X3, X4, X5, E> or(
+        QuinPredicate<? super X1, ? super X2, ? super X3, ? super X4, ? super X5> other
+    ) {
+        NullValidation.requireNonNull(other);
+        return (x1, x2, x3, x4, x5) ->
+            this.testOrThrow(x1, x2, x3, x4, x5)
+                || other.test(x1, x2, x3, x4, x5);
     }
 
     /**

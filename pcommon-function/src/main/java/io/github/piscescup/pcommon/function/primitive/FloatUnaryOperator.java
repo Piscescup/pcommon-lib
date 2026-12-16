@@ -2,7 +2,7 @@ package io.github.piscescup.pcommon.function.primitive;
 
 /**
  * Represents an operation on a single {@code float} operands that produces a result of
- * the {@code float} type. This is a specialization of {@link ShortFunction} where the
+ * the {@code float} type. This is a specialization of {@link FloatFunction} where the
  * operand and result are both {@code float}.
  *
  * <p>This is a functional interface whose functional method is

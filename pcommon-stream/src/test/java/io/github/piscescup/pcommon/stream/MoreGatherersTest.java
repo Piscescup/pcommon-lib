@@ -16,6 +16,28 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class MoreGatherersTest {
     @Test
+    void bufferedGatherersDoNotFlushWhenDownstreamIsAlreadyRejecting() {
+        assertNoFlush(MoreGatherers.chunkBy(Function.identity()), 1);
+        assertNoFlush(MoreGatherers.collapse(Objects::equals, Integer::sum), 1);
+    }
+
+    private static <T, A, R> void assertNoFlush(Gatherer<T, A, R> gatherer, T value) {
+        var state = gatherer.initializer().get();
+        assertTrue(gatherer.integrator().integrate(state, value, result -> fail("unexpected early output")));
+        gatherer.finisher().accept(state, new Gatherer.Downstream<R>() {
+            @Override
+            public boolean isRejecting() {
+                return true;
+            }
+
+            @Override
+            public boolean push(R result) {
+                return fail("unexpected output after rejection");
+            }
+        });
+    }
+
+    @Test
     void distinguishesGlobalKeysFromConsecutiveKeys() {
         List<String> words = Arrays.asList(null, null, "red", "sky", "a", "red", null);
         Function<String, Integer> length = word -> word == null ? null : word.length();

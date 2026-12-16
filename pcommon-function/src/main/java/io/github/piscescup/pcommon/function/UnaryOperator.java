@@ -84,18 +84,19 @@ public interface UnaryOperator<T> extends Function<T, T> {
     }
 
     /**
-     * Returns a memorized version of this operator (caches results by input).
-     *
-     * <p>The returned operator caches computed results in a thread-safe map keyed
-     * by the input value. Subsequent calls with the same input will return the
-     * cached result instead of recomputing it.
+     * Caches non-null results by input, including null inputs.
+     * Failed calls and null results can be retried. Recursive calls to the
+     * same memoized operator are unsupported.
      *
      * @return a memorized {@link UnaryOperator} that caches results for inputs
+     * @see Memorized
      */
     default UnaryOperator<T> memorized() {
         if (isMemorized()) return this;
-        final Map<T, T> cache = new ConcurrentHashMap<>();
-        return (UnaryOperator<T> & Memorized) t -> cache.computeIfAbsent(t, this);
+        record Key<T>(T value) {}
+        final Map<Key<T>, T> cache = new ConcurrentHashMap<>();
+        return (UnaryOperator<T> & Memorized) value ->
+            cache.computeIfAbsent(new Key<>(value), key -> apply(key.value()));
     }
 }
 

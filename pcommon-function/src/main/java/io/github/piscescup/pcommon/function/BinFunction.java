@@ -137,17 +137,12 @@ public interface BinFunction<X1, X2, Y> extends BiFunction<X1, X2, Y> {
     }
 
     /**
-     * Returns a memoized version of this function.
-     *
-     * <p>
-     * The returned function caches results in a thread-safe map keyed by
-     * the pair of input arguments. Subsequent calls with the same arguments
-     * will return the cached result instead of recomputing it.
-     *
-     * <p>
-     * If this function is already memoized, it is returned directly.
+     * Caches non-null results by argument values, including null reference arguments.
+     * Failed calls and null results can be retried. Recursive calls to the
+     * same memoized function are unsupported.
      *
      * @return a memoized binary function
+     * @see Memorized
      */
     default BinFunction<X1, X2, Y> memorized() {
         if (isMemorized()) return this;

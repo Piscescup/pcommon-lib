@@ -18,6 +18,7 @@ class TypeUtilsTest {
     static class Sample<T extends Number & Comparable<T>> {
         T[][] matrix;
         Map<String, List<? super T>[]> unresolved;
+        List<? extends T> upper;
         Parent<T>.Child nested;
     }
 
@@ -27,8 +28,16 @@ class TypeUtilsTest {
         assertFalse(TypeUtils.isResolved(array));
         assertSame(Number[][].class, TypeUtils.getRawType(array));
         assertFalse(TypeUtils.isResolved(Sample.class.getDeclaredField("unresolved").getGenericType()));
+        assertFalse(TypeUtils.isResolved(Sample.class.getDeclaredField("upper").getGenericType()));
         assertFalse(TypeUtils.isResolved(Sample.class.getDeclaredField("nested").getGenericType()));
         assertTrue(TypeUtils.isResolved(new TypeReference<List<? extends Number>[]>() {}.getType()));
+    }
+
+    @Test
+    void rejectsUnknownTypeImplementationsInsteadOfGuessingTheErasure() {
+        Type unknown = new Type() {};
+        assertThrows(IllegalArgumentException.class, () -> TypeUtils.isResolved(unknown));
+        assertThrows(IllegalArgumentException.class, () -> TypeUtils.getRawType(unknown));
     }
 
     @Test

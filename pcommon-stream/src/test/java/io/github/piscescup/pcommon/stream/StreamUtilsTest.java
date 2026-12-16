@@ -12,6 +12,19 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class StreamUtilsTest {
     @Test
+    void zipCannotSplitItsInputsOutOfStep() {
+        var output = new ArrayList<Integer>();
+        try (var zipped = StreamUtils.zip(Stream.of(1, 2, 3), Stream.of(10, 20), Integer::sum)) {
+            var iterator = zipped.spliterator();
+            assertNull(iterator.trySplit());
+            assertTrue(iterator.tryAdvance(output::add));
+            assertNull(iterator.trySplit());
+            iterator.forEachRemaining(output::add);
+        }
+        assertEquals(List.of(11, 22), output);
+    }
+
+    @Test
     void zipsMatchingPositionsAndPreservesNullComponents() {
         var pairs = StreamUtils.zip(Stream.of("a", null, "c"), Stream.of(null, 2));
         assertEquals(List.of(Pair.of("a", null), Pair.of(null, 2)), pairs.toList());

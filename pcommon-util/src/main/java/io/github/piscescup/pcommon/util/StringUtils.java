@@ -1,7 +1,5 @@
 package io.github.piscescup.pcommon.util;
 
-import org.jetbrains.annotations.NotNull;
-
 /**
  * Utility class for {@link String} operations.
  * <p>
@@ -207,7 +205,7 @@ public final class StringUtils {
      * <ul>
      *   <li>It contains <strong>at least one letter</strong>, and</li>
      *   <li>All letter characters in the string are uppercase
-     *       according to {@link Character#isUpperCase(char)}</li>
+     *       according to {@link Character#isUpperCase(int)}</li>
      * </ul>
      *
      * <p>
@@ -226,21 +224,20 @@ public final class StringUtils {
      * StringUtils.isAllUpper("");           // false
      * }</pre>
      *
-     *
-     * @param s the input string to check
-     * @return {@code true} if the string contains at least one letter and
-     *         all letter characters are uppercase; {@code false} otherwise
-     * @throws NullPointerException if {@code s} is {@code null}
+     * @param s the input string, possibly null
+     * @return {@code true} if at least one letter occurs and all letters are
+     *         uppercase, or {@code false} for null or empty input
      */
-    public static boolean isAllUpper(@NotNull String s) {
+    public static boolean isAllUpper(String s) {
         if (isEmpty(s)) return false;
 
         boolean hasLetter = false;
-        for (int i = 0; i < s.length(); i++) {
-            char c = s.charAt(i);
-            if (Character.isLetter(c)) {
+        for (int i = 0; i < s.length(); ) {
+            int codePoint = s.codePointAt(i);
+            i += Character.charCount(codePoint);
+            if (Character.isLetter(codePoint)) {
                 hasLetter = true;
-                if (!Character.isUpperCase(c)) return false;
+                if (!Character.isUpperCase(codePoint)) return false;
             }
         }
 

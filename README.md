@@ -3,9 +3,61 @@
 [![CI](https://github.com/Piscescup/pcommon-lib/actions/workflows/ci.yml/badge.svg)](https://github.com/Piscescup/pcommon-lib/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
-面向 Java 25 的模块化工具库。你可以只引入文本、集合等单个模块，也可以通过 `pcommon-lib` 一次引入全部 7 个功能模块。
+A modular Java 25 utility library with zero third-party runtime dependencies. Depend on individual modules (such as `pcommon-text` or `pcommon-stream`) for a minimal footprint, or add `pcommon-lib` to bring in all 9 feature modules at once.
 
-例如，从一组读数中找出最大的两次相邻增量，只需引入 `pcommon-stream`。
+## Features
+
+- **Modular by design**: Clean dependency graph with 3 zero-dependency leaf modules (`pcommon-lang`, `pcommon-contract`, `pcommon-text`) and 6 focused higher-level modules (`pcommon-function`, `pcommon-util`, `pcommon-time`, `pcommon-collection`, `pcommon-stream`, `pcommon-io`).
+- **Modern Java 25 APIs**: Leverages records, sealed hierarchies (`Try<T>`), Java 25 `Stream.gather(...)` (`MoreGatherers`), and strict `java.time` / NIO.2 semantics.
+- **Zero third-party runtime dependencies**: Every published functional module relies solely on the JDK 25 standard library (`org.jetbrains:annotations` is `provided` scope only).
+- **Predictable contracts**: Encounter-order-preserving unmodifiable snapshots, explicit null semantics, bounded I/O limits, atomic file staging, and JMH benchmarks verifying performance against JDK baselines.
+
+## Modules & Dependencies
+
+| Module | Key Entry Points | Direct `pcommon` Dependencies |
+| --- | --- | --- |
+| [pcommon-lang](pcommon-lang/README.md) | `Range`, `Pair`, `TypeReference`, `CommonComparators`, validation | None |
+| [pcommon-contract](pcommon-contract/README.md) | `Builder`, `Snapshotable`, `Diffable`, `ChangeSet`, `StatisticsProvider` | None |
+| [pcommon-function](pcommon-function/README.md) | Arity 1–5 functions, primitive specializations, `FailableFunction`, `Memorized` | `pcommon-lang` |
+| [pcommon-util](pcommon-util/README.md) | `Try`, `ArrayUtils`, `CompareUtils`, `Counter`, `PairUtils`, `StringUtils` | `pcommon-lang`, `pcommon-contract`, `pcommon-function` |
+| [pcommon-text](pcommon-text/README.md) | `Splitter`, `Joiner`, `TextTemplate`, `WildcardMatcher`, `CaseFormat`, `UnicodeUtils` | None |
+| [pcommon-time](pcommon-time/README.md) | `DateTimeRanges`, `BusinessCalendar`, `WorkSchedule`, `Stopwatch`, `DurationFormatter` | `pcommon-lang` |
+| [pcommon-collection](pcommon-collection/README.md) | `CollectionUtils`, `ListUtils`, `SetUtils`, `MapUtils` | `pcommon-lang` |
+| [pcommon-stream](pcommon-stream/README.md) | `StreamUtils`, `MoreGatherers`, `MoreCollectors` | `pcommon-lang`, `pcommon-function`, `pcommon-collection` |
+| [pcommon-io](pcommon-io/README.md) | `FileUtils`, `FileQuery`, `FileStatistics`, `FileWatcher`, `DirectorySynchronizer`, `DataSize` | `pcommon-lang`, `pcommon-contract`, `pcommon-function` |
+| [pcommon-lib](pcommon-lib/README.md) | Aggregate dependency pulling in all 9 feature modules | All 9 modules above |
+| [pcommon-benchmarks](pcommon-benchmarks/README.md) | Local JMH benchmarks (optional `-Pbenchmarks` profile, not published) | `pcommon-collection`, `pcommon-stream`, JMH |
+
+## Installation
+
+Requires **JDK 25** and **Maven 3.9+**. Because the current development version is `1.0.0-SNAPSHOT`, install the parent POM and modules into your local Maven repository first (check `mvn -version` to confirm JDK 25 is active):
+
+```shell
+mvn -version
+mvn clean install
+```
+
+### Maven
+
+Add the aggregate module to pull in all 9 feature JARs transitively, or replace `pcommon-lib` with any single module name from the table above:
+
+```xml
+<dependency>
+    <groupId>io.github.piscescup</groupId>
+    <artifactId>pcommon-lib</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+</dependency>
+```
+
+### Gradle (Kotlin DSL)
+
+```kotlin
+implementation("io.github.piscescup:pcommon-lib:1.0.0-SNAPSHOT")
+```
+
+## Quick Start
+
+Find the two largest consecutive deltas in a series of readings using only `pcommon-stream`:
 
 ```java
 import io.github.piscescup.pcommon.stream.MoreCollectors;
@@ -18,43 +70,11 @@ var gaps = Stream.of(10, 15, 23, 30)
 // [8, 7]
 ```
 
-## 快速开始
+## Examples
 
-使用 JDK 25 和 Maven 3.9，在仓库根目录运行。先检查 `mvn -version` 中的 Java 版本，尤其是本地安装了多个 JDK 时。
+All examples below are compiled and verified in [ModuleExamplesTest.java](pcommon-lib/src/test/java/io/github/piscescup/pcommon/ModuleExamplesTest.java). Run `mvn -pl pcommon-lib -am test` from the repository root to execute them alongside dependent module tests. See each module's dedicated README for comprehensive API examples.
 
-```shell
-mvn -version
-mvn clean install
-```
-
-当前开发版本为 `1.0.0-SNAPSHOT`。上述命令会把父 POM 和各模块安装到本地 Maven 仓库。随后可在应用的 `pom.xml` 中添加以下依赖。
-
-```xml
-<dependency>
-    <groupId>io.github.piscescup</groupId>
-    <artifactId>pcommon-lib</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
-</dependency>
-```
-
-按需使用时，将 `artifactId` 换成下表的模块名即可。聚合包通过 Maven 传递依赖引入各个 JAR。所有功能模块都不需要第三方运行时库。
-
-| 模块 | 常用入口 | 直接依赖的项目模块 |
-| --- | --- | --- |
-| [pcommon-lang](pcommon-lang/) | `Range`、`Pair`、`TypeReference`、参数校验 | 无 |
-| [pcommon-contract](pcommon-contract/) | `Builder`、`IntBuilder` 等构建接口 | 无 |
-| [pcommon-function](pcommon-function/) | 多元函数、基本类型特化、`FailableFunction` | lang |
-| [pcommon-util](pcommon-util/) | `Try`、`ArrayUtils`、`Counter` | lang、contract、function |
-| [pcommon-text](pcommon-text/) | `Splitter`、`TextTemplate`、`UnicodeUtils` | 无 |
-| [pcommon-collection](pcommon-collection/) | `ListUtils`、`MapUtils`、`SetUtils` | lang |
-| [pcommon-stream](pcommon-stream/) | `StreamUtils`、`MoreGatherers`、`MoreCollectors` | lang、function、collection |
-| [pcommon-lib](pcommon-lib/) | 集成所有功能模块 | 上述 7 个模块 |
-
-## 模块示例
-
-完整导入、测试数据和结果断言见 [ModuleExamplesTest.java](pcommon-lib/src/test/java/io/github/piscescup/pcommon/ModuleExamplesTest.java)。在根目录运行 `mvn -pl pcommon-lib -am test` 会编译并执行这些示例和依赖模块的测试。
-
-### pcommon-lang · 判断预约时段
+### `pcommon-lang` — Check a Booking Window
 
 ```java
 import io.github.piscescup.pcommon.lang.range.Range;
@@ -64,7 +84,7 @@ morning.contains(9);   // true
 morning.contains(12);  // false
 ```
 
-### pcommon-contract · 组合两个构建步骤
+### `pcommon-contract` — Combine Two Builders
 
 ```java
 import io.github.piscescup.pcommon.contract.Builder;
@@ -75,7 +95,7 @@ var endpoint = host.zip(port, (h, p) -> h + ":" + p);
 endpoint.build();  // "localhost:8080"
 ```
 
-### pcommon-function · 组合普通函数与可抛出异常的函数
+### `pcommon-function` — Chain Checked and Ordinary Functions
 
 ```java
 import io.github.piscescup.pcommon.function.failable.FailableFunction;
@@ -88,11 +108,9 @@ FailableFunction<String, Path, IOException> locate = directory::resolve;
 var read = locate.andThenTry(Files::readString).andThen(String::trim);
 ```
 
-`read.applyOrThrow("port.txt")` 会读取 `config/port.txt` 并去掉首尾空白。调用方可以捕获或声明 `IOException`。`andThenTry` 让受检异常继续向调用方传播，`andThen` 可以直接接收 `String::trim`。旧版重载迁移见 [变更记录](CHANGELOG.md)。
+`read.applyOrThrow("port.txt")` reads `config/port.txt`, trims whitespace, and lets `IOException` propagate cleanly. Use `andThenTry` for failable steps and `andThen` for ordinary callbacks (see [CHANGELOG.md](CHANGELOG.md) for migration notes).
 
-### pcommon-util · 为读取和解析提供回退值
-
-沿用上面的 `read`。如果文件不存在或内容无法解析，返回默认端口。
+### `pcommon-util` — Provide a Fallback with `Try`
 
 ```java
 import io.github.piscescup.pcommon.util.result.Try;
@@ -101,7 +119,7 @@ Try<Integer> port = Try.of(() -> read.applyOrThrow("port.txt")).map(Integer::par
 int effectivePort = port.getOrElse(8080);
 ```
 
-### pcommon-text · 完整截取组合 Emoji
+### `pcommon-text` — Slice Multi-Code-Point Emoji Safely
 
 ```java
 import io.github.piscescup.pcommon.text.unicode.UnicodeUtils;
@@ -109,7 +127,20 @@ import io.github.piscescup.pcommon.text.unicode.UnicodeUtils;
 String emoji = UnicodeUtils.substringByGraphemes("A👩‍💻B", 1, 2);  // "👩‍💻"
 ```
 
-### pcommon-collection · 按用户保留第一条事件
+### `pcommon-time` — Compute a Timezone-Aware Day Interval
+
+```java
+import io.github.piscescup.pcommon.time.range.DateTimeRanges;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+
+var day = DateTimeRanges.dayOf(LocalDate.of(2026, 12, 15), ZoneId.of("Asia/Shanghai"));
+day.contains(Instant.parse("2026-12-14T16:00:00Z"));  // true  (local midnight)
+day.contains(Instant.parse("2026-12-15T16:00:00Z"));  // false (next midnight)
+```
+
+### `pcommon-collection` — Keep the First Event per User
 
 ```java
 import io.github.piscescup.pcommon.collect.ListUtils;
@@ -118,10 +149,10 @@ import java.util.List;
 record Event(int userId, String action) {}
 var events = List.of(new Event(7, "login"), new Event(5, "open"), new Event(7, "logout"));
 var first = ListUtils.distinctBy(events, Event::userId);
-// 按原顺序保留用户 7 的 login 和用户 5 的 open，返回只读列表。
+// Unmodifiable list preserving encounter order: [Event(7, "login"), Event(5, "open")]
 ```
 
-### pcommon-stream · 合并已按起点排序的重叠时段
+### `pcommon-stream` — Merge Sorted Overlapping Intervals
 
 ```java
 import io.github.piscescup.pcommon.lang.range.Range;
@@ -134,36 +165,86 @@ var merged = Stream.of(Range.closedOpen(9, 12), Range.closedOpen(11, 14), Range.
 // [[9, 14), [15, 17)]
 ```
 
-### pcommon-lib · 按位置报告无效输入
-
-组合文本拆分、索引和异常处理，保留失败项的位置、原文和异常，同时继续解析后面的值。
+### `pcommon-io` — Atomic Writes, Snapshot Diffs & Sync Previews
 
 ```java
+import io.github.piscescup.pcommon.contract.ChangeSet;
+import io.github.piscescup.pcommon.io.FileUtils;
+import io.github.piscescup.pcommon.io.file.FileQuery;
+import io.github.piscescup.pcommon.io.size.DataSize;
+import io.github.piscescup.pcommon.io.sync.DirectorySynchronizer;
+import io.github.piscescup.pcommon.io.sync.SyncOptions;
+import java.nio.file.Path;
+
+// Atomic write + byte-limited UTF-8 read (DataSize.parse("1.5 KiB") == 1536, "1.5 KB" == 1500)
+Path config = Path.of("config", "app.properties");
+FileUtils.writeAtomically(config, "port=8080");
+String text = FileUtils.readUtf8(config, DataSize.ofKibibytes(4));
+
+// Snapshot diffing with reusable FileQuery
+var configs = FileQuery.from(Path.of("config")).recursive()
+        .excludeDirectory("target").filesOnly().extension("yaml");
+var before = configs.snapshot();
+FileUtils.writeAtomically(configs.root().resolve("app.yaml"), "port: 8080");
+ChangeSet<Path> changes = before.diff(configs.snapshot()); // created: [app.yaml]
+
+// Dry-run preview of incremental directory synchronization
+var preview = DirectorySynchronizer.sync(
+        Path.of("config"), Path.of("backup"),
+        SyncOptions.builder().dryRun(true).build());
+System.out.println(preview.changes());
+```
+
+See [pcommon-io/README.md](pcommon-io/README.md) for stream adapters, file signatures, splitting/merging, watching, and log tailing.
+
+### Cross-Module — Largest Logs Modified Today & Indexed Error Reporting
+
+```java
+import io.github.piscescup.pcommon.io.file.FileInfo;
+import io.github.piscescup.pcommon.io.file.FileQuery;
+import io.github.piscescup.pcommon.stream.MoreCollectors;
 import io.github.piscescup.pcommon.stream.MoreGatherers;
+import io.github.piscescup.pcommon.text.match.WildcardMatcher;
 import io.github.piscescup.pcommon.text.split.Splitter;
 import io.github.piscescup.pcommon.util.result.Try;
+import java.nio.file.Path;
+import java.util.Comparator;
 
+// Top 10 largest .log files modified within `day`, skipping `target` subtrees
+var logs = FileQuery.from(Path.of("logs"))
+        .recursive()
+        .excludeDirectory("target")
+        .filesOnly()
+        .filterName(WildcardMatcher.compile("*.log"))
+        .modifiedBetween(day);
+try (var files = logs.stream()) {
+    var largest = files.collect(MoreCollectors.topK(10, Comparator.comparing(FileInfo::size)));
+}
+
+// Parse CSV integers while capturing 1-based position, raw text, and errors
 record Item(long position, String text, Try<Integer> result) {}
 var items = Splitter.on(',').trimResults().splitToStream("80, bad, 443")
         .gather(MoreGatherers.mapIndexed((i, text) ->
                 new Item(i + 1, text, Try.of(() -> Integer.parseInt(text)))))
         .toList();
-// 第 1、3 项得到 80 和 443，第 2 项保留 "bad" 和 NumberFormatException。
+// Item 1 -> Success(80), Item 2 -> Failure(NumberFormatException), Item 3 -> Success(443)
 ```
 
-## 构建、测试与性能
+## Build, Testing & Performance
 
-| 任务 | 在仓库根目录执行 |
+| Task | Command (from repository root) |
 | --- | --- |
-| 构建并运行全部测试 | `mvn clean verify` |
-| 生成 JaCoCo 覆盖率报告 | `mvn -Pcoverage clean verify` |
-| 构建可执行的 JMH 基准包 | `mvn -Pbenchmarks -pl pcommon-benchmarks -am clean package` |
-| 列出基准方法 | `java -jar pcommon-benchmarks/target/benchmarks.jar -l` |
+| Build and run all tests | `mvn clean verify` |
+| Generate JaCoCo coverage reports | `mvn -Pcoverage clean verify` |
+| Build executable JMH benchmark JAR | `mvn -Pbenchmarks -pl pcommon-benchmarks -am clean package` |
+| List JMH benchmark methods | `java -jar pcommon-benchmarks/target/benchmarks.jar -l` |
 
-覆盖率汇总入口为 `pcommon-lib/target/site/jacoco-aggregate/index.html`，可直接在浏览器打开。每个功能模块另有 `target/site/jacoco/index.html`，同目录下有供工具读取的 XML 和 CSV 文件。
+- Aggregated coverage HTML entry point: `pcommon-lib/target/site/jacoco-aggregate/index.html` (per-module reports are under each module's `target/site/jacoco/`).
+- [GitHub Actions](.github/workflows/ci.yml) runs on pushes to `main`, pull requests, and manual dispatch—publishing module line/branch coverage summaries, test/HTML artifacts, JMH smoke checks, and unsigned release artifacts.
 
-[GitHub Actions](.github/workflows/ci.yml) 在提交到 `main`、发起或更新 PR 时执行，也支持手动运行。在任务摘要查看各模块行覆盖率和分支覆盖率，下载 `reports` 获取 HTML 和测试报告。CI 还会运行 JMH 快速检查并构建未签名的发布附件。
+## Documentation & License
 
-- [JMH 基准说明](pcommon-benchmarks/README.md) 介绍按键去重、Top K 的 JDK 对照组和测量参数。
-- [版本管理与 Maven Central 发布指南](RELEASING.md) 说明本地验证、签名与手动发布流程。
-- 项目采用 [Apache License 2.0](LICENSE)。
+- [JMH Benchmark Guide](pcommon-benchmarks/README.md) — baseline scenarios, parameters, and profiling commands.
+- [Changelog](CHANGELOG.md) — notable additions and migration notes.
+- [Releasing Guide](RELEASING.md) — local verification, GPG signing, and Maven Central publishing.
+- Licensed under the [Apache License 2.0](LICENSE).

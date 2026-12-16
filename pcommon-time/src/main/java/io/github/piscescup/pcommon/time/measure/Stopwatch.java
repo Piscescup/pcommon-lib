@@ -55,11 +55,15 @@ public final class Stopwatch {
          * @throws IllegalArgumentException if name is blank or elapsed is negative
          */
         public Lap {
-            requireNonNull(name, "name");
+            checkLapName(name);
             requireNonNull(elapsed, "elapsed");
-            requiresTrue(!name.isBlank(), "Lap name must not be blank");
             requiresTrue(!elapsed.isNegative(), "Lap duration must be non-negative");
         }
+    }
+
+    private static void checkLapName(String name) {
+        requireNonNull(name, "name");
+        requiresTrue(!name.isBlank(), "Lap name must not be blank");
     }
 
     /**
@@ -151,7 +155,8 @@ public final class Stopwatch {
 
     /**
      * Records the running time since the previous lap or, for the first lap,
-     * since the first start. Names may repeat.
+     * since the first start. Names may repeat. Invalid names are rejected
+     * before the ticker is read.
      *
      * @param name a non-blank label
      * @return the duration of this lap alone
@@ -161,6 +166,7 @@ public final class Stopwatch {
      */
     public Duration lap(String name) {
         checkState(running, "Stopwatch is stopped");
+        checkLapName(name);
         Duration now = elapsed();
         var lap = new Lap(name, now.minus(lastLapAt));
         laps.add(lap);

@@ -57,6 +57,29 @@ class DurationUtilsTest {
     }
 
     @Test
+    void distinguishesCarryIntoTheLastSecondFromOneNanosecondOfOverflow() {
+        String prefix = "9223372036854775806s1999ms999us";
+        assertEquals(Duration.ofSeconds(Long.MAX_VALUE, 999_999_999),
+                DurationUtils.parse(prefix + "999ns"));
+        assertEquals(Duration.ofSeconds(Long.MIN_VALUE), DurationUtils.parse("-" + prefix + "1000ns"));
+        for (String value : new String[] {prefix + "1000ns", "-" + prefix + "1001ns"}) {
+            var failure = assertThrows(DateTimeParseException.class, () -> DurationUtils.parse(value));
+            assertInstanceOf(ArithmeticException.class, failure.getCause());
+        }
+    }
+
+    @Test
+    void keepsPrecisionAndErrorPositionsAfterThousandsOfDigits() {
+        String seconds = "0".repeat(4096) + "1.000000001" + "0".repeat(4096) + "s";
+        assertEquals(Duration.ofSeconds(1, 1), DurationUtils.parse(seconds));
+        var invalid = assertThrows(DateTimeParseException.class, () -> DurationUtils.parse(seconds + "12ux"));
+        assertEquals(seconds.length() + 2, invalid.getErrorIndex());
+        var overflow = assertThrows(DateTimeParseException.class,
+                () -> DurationUtils.parse("9".repeat(4096) + "d"));
+        assertInstanceOf(ArithmeticException.class, overflow.getCause());
+    }
+
+    @Test
     void reportsTheFirstUnrecognizedComponent() {
         var error = assertThrows(DateTimeParseException.class, () -> DurationUtils.parse("1h 30m bad"));
         assertEquals(7, error.getErrorIndex());

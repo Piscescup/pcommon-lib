@@ -13,6 +13,7 @@ import io.github.piscescup.pcommon.lang.validation.NullValidation;
  * @version 1.0.0
  * @since 1.0.0
  */
+@FunctionalInterface
 public interface CharConsumer {
 
     /**

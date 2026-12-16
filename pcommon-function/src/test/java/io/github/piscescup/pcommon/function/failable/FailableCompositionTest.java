@@ -55,13 +55,13 @@ class FailableCompositionTest {
     void composesConsumersInOrderUntilOneFails() {
         var calls = new ArrayList<String>();
         IOException failure = new IOException();
-        FailableBinConsumer<String, String, IOException> first = (a, b) -> calls.add(a);
-        var composed = first.andThen((a, b) -> calls.add(b))
+        FailableBinConsumer<String, String, IOException> first = (a, b) -> calls.add("first:" + a + b);
+        var composed = first.andThen((a, b) -> calls.add("next:" + a + b))
                 .andThenTry((a, b) -> { throw failure; })
                 .andThen((a, b) -> fail("Unexpected fourth step"));
 
         assertSame(failure, assertThrows(IOException.class, () -> composed.acceptOrThrow("a", "b")));
-        assertEquals(List.of("a", "b"), calls);
+        assertEquals(List.of("first:ab", "next:ab"), calls);
         assertThrows(NullPointerException.class, () -> first.andThen(null));
         assertThrows(NullPointerException.class, () -> first.andThenTry(null));
     }
@@ -73,13 +73,17 @@ class FailableCompositionTest {
         FailableQuadConsumer<String, String, String, String, IOException> four = FailableQuadConsumer.empty();
         FailableQuinConsumer<String, String, String, String, String, IOException> five = FailableQuinConsumer.empty();
 
-        three.andThen((a, b, c) -> calls.add(a)).andThenTry((a, b, c) -> calls.add(c))
+        three.andThen((a, b, c) -> calls.add("ordinary:" + a + b + c))
+                .andThenTry((a, b, c) -> calls.add("checked:" + a + b + c))
                 .acceptOrThrow("a", "b", "c");
-        four.andThen((a, b, c, d) -> calls.add(a)).andThenTry((a, b, c, d) -> calls.add(d))
+        four.andThen((a, b, c, d) -> calls.add("ordinary:" + a + b + c + d))
+                .andThenTry((a, b, c, d) -> calls.add("checked:" + a + b + c + d))
                 .acceptOrThrow("a", "b", "c", "d");
-        five.andThen((a, b, c, d, e) -> calls.add(a)).andThenTry((a, b, c, d, e) -> calls.add(e))
+        five.andThen((a, b, c, d, e) -> calls.add("ordinary:" + a + b + c + d + e))
+                .andThenTry((a, b, c, d, e) -> calls.add("checked:" + a + b + c + d + e))
                 .acceptOrThrow("a", "b", "c", "d", "e");
 
-        assertEquals(List.of("a", "c", "a", "d", "a", "e"), calls);
+        assertEquals(List.of("ordinary:abc", "checked:abc", "ordinary:abcd", "checked:abcd",
+                "ordinary:abcde", "checked:abcde"), calls);
     }
 }

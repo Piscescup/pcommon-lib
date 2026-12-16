@@ -7,6 +7,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class StringFormatterTest {
     @Test
+    void incompleteFieldsAndTrailingEscapesDoNotConsumeArguments() {
+        assertEquals("{12", format("{12"));
+        assertEquals("{", format("{"));
+        assertEquals("{-1} value\\", format("{-1} {}\\", "value"));
+    }
+
+    @Test
     void supportsSequentialAndRepeatedIndexedArguments() {
         assertEquals("Hello, Java! 25", format("Hello, {}! {}", "Java", 25));
         assertEquals("b/a/b", format("{1}/{0}/{1}", "a", "b"));

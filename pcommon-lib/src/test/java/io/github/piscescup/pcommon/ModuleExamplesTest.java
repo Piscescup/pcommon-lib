@@ -2,12 +2,26 @@ package io.github.piscescup.pcommon;
 
 import io.github.piscescup.pcommon.collect.ListUtils;
 import io.github.piscescup.pcommon.contract.Builder;
+import io.github.piscescup.pcommon.contract.ChangeSet;
+import io.github.piscescup.pcommon.contract.Snapshotable;
+import io.github.piscescup.pcommon.contract.StatisticsProvider;
 import io.github.piscescup.pcommon.function.failable.FailableFunction;
+import io.github.piscescup.pcommon.io.FileUtils;
+import io.github.piscescup.pcommon.io.file.FileInfo;
+import io.github.piscescup.pcommon.io.file.FileQuery;
+import io.github.piscescup.pcommon.io.file.FileStatistics;
+import io.github.piscescup.pcommon.io.size.DataSize;
+import io.github.piscescup.pcommon.io.sync.DirectoryComparison;
+import io.github.piscescup.pcommon.io.sync.DirectorySynchronizer;
+import io.github.piscescup.pcommon.io.sync.SyncOptions;
+import io.github.piscescup.pcommon.io.watch.DirectorySnapshot;
 import io.github.piscescup.pcommon.lang.range.Range;
 import io.github.piscescup.pcommon.stream.MoreCollectors;
 import io.github.piscescup.pcommon.stream.MoreGatherers;
+import io.github.piscescup.pcommon.text.match.WildcardMatcher;
 import io.github.piscescup.pcommon.text.split.Splitter;
 import io.github.piscescup.pcommon.text.unicode.UnicodeUtils;
+import io.github.piscescup.pcommon.time.range.DateTimeRanges;
 import io.github.piscescup.pcommon.util.result.Try;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -15,7 +29,12 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -58,6 +77,71 @@ class ModuleExamplesTest {
     @Test
     void keepJoinedEmojiIntact() {
         assertEquals("👩‍💻", UnicodeUtils.substringByGraphemes("A👩‍💻B", 1, 2));
+    }
+
+    @Test
+    void replaceConfigurationAndBoundTheRead(@TempDir Path directory) throws IOException {
+        Path config = directory.resolve("config/app.properties");
+        FileUtils.writeAtomically(config, "port=8080");
+        String text = FileUtils.readUtf8(config, DataSize.ofKibibytes(4));
+
+        assertEquals("port=8080", text);
+        assertEquals(DataSize.ofBytes(1536), DataSize.parse("1.5 KiB"));
+        assertEquals(DataSize.ofBytes(1500), DataSize.parse("1.5 KB"));
+    }
+
+    @Test
+    void compareConfigurationSnapshots(@TempDir Path directory) throws IOException {
+        var configs = FileQuery.from(directory).recursive()
+                .excludeDirectory("target").filesOnly().extension("yaml");
+        Snapshotable<DirectorySnapshot, IOException> source = configs;
+        var before = source.snapshot();
+        FileUtils.writeAtomically(configs.root().resolve("app.yaml"), "port: 8080");
+        ChangeSet<Path> changes = before.diff(configs.snapshot());
+        assertEquals(Set.of(Path.of("app.yaml")), changes.created());
+        assertEquals(1, changes.size());
+    }
+
+    @Test
+    void summarizeAndPreviewConfigurationBackups(@TempDir Path directory) throws IOException {
+        var source = directory.resolve("config");
+        var backup = directory.resolve("backup");
+        FileUtils.writeUtf8(source.resolve("app.yaml"), "port: 8080");
+        var configs = FileQuery.from(source).recursive().filesOnly().extension("yaml");
+        StatisticsProvider<FileStatistics, IOException> live = configs;
+        StatisticsProvider<FileStatistics, RuntimeException> captured = configs.snapshot();
+        assertEquals(live.statistics(), captured.statistics());
+        assertEquals(DataSize.ofBytes(10), configs.statisticsByExtension().get("yaml").totalSize());
+
+        var options = SyncOptions.builder().dryRun(true).build();
+        var preview = DirectorySynchronizer.sync(source, backup, options);
+        assertFalse(Files.exists(backup));
+        var result = DirectorySynchronizer.sync(source, backup);
+        assertEquals(preview.changes(), result.changes());
+        assertTrue(DirectoryComparison.compare(source, backup).isIdentical());
+    }
+
+    @Test
+    void findTheLargestLogsModifiedOnALocalDay(@TempDir Path directory) throws IOException {
+        var day = DateTimeRanges.dayOf(LocalDate.of(2026, 12, 15), ZoneId.of("Asia/Shanghai"));
+        assertTrue(day.contains(Instant.parse("2026-12-14T16:00:00Z")));
+        assertFalse(day.contains(Instant.parse("2026-12-15T16:00:00Z")));
+
+        for (String name : List.of("app.log", "api/access.log", "notes.txt", "target/debug.log")) {
+            FileUtils.touch(FileUtils.writeUtf8(directory.resolve(name), name), day.getLowerEndpoint());
+        }
+        FileUtils.touch(directory.resolve("tomorrow.log"), day.getUpperEndpoint());
+
+        var logs = FileQuery.from(directory)
+                .recursive()
+                .excludeDirectory("target")
+                .filesOnly()
+                .filterName(WildcardMatcher.compile("*.log"))
+                .modifiedBetween(day);
+        try (var files = logs.stream()) {
+            var largest = files.collect(MoreCollectors.topK(10, Comparator.comparing(FileInfo::size)));
+            assertEquals(List.of("access.log", "app.log"), largest.stream().map(FileInfo::name).toList());
+        }
     }
 
     @Test

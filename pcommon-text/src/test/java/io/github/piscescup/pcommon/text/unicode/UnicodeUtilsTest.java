@@ -7,6 +7,19 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class UnicodeUtilsTest {
     @Test
+    void keepsThousandsOfCombiningMarksAndJoinedEmojiInTheirOwnGraphemes() {
+        String accented = "e" + "\u0301".repeat(4096);
+        String emoji = "👩🏽‍💻";
+        String input = accented + emoji + "\r\n";
+        assertEquals(3, graphemeCount(input));
+        assertEquals(accented, substringByGraphemes(input, 0, 1));
+        assertEquals(emoji, substringByGraphemes(input, 1, 2));
+        assertEquals("\r\n", substringByGraphemes(input, 2, 3));
+        assertEquals(input, normalizeNFD(normalizeNFC(input)));
+        assertThrows(IndexOutOfBoundsException.class, () -> substringByGraphemes(input, 3, 4));
+    }
+
+    @Test
     void indexesCodePointsAcrossSurrogatePairs() {
         String input = "A😀中";
         assertEquals(3, codePointCount(input));

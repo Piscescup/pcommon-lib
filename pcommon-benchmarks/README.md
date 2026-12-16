@@ -1,36 +1,62 @@
-# 集合和 Stream 性能基准
+# pcommon-benchmarks
 
-这个模块通过 Maven 的 `benchmarks` profile 启用。JMH 只用于本地测量，业务项目无需引入这个模块。模块不参与发布。
+JMH microbenchmark suite comparing `pcommon-collection` and `pcommon-stream` operations against standard JDK baselines on Java 25.
 
-## 构建与快速验证
+> This module is enabled only via the Maven `benchmarks` profile and is **excluded from publication** (`maven.deploy.skip=true`). Application projects should not depend on it.
 
-在仓库根目录执行以下命令。确保 `java -version` 和 `mvn -version` 都显示 JDK 25。
+## Features
+
+- **JDK baseline comparisons**: Measures `pcommon` implementations directly against idiomatic JDK counterparts on identical deterministically seeded inputs.
+- **Built-in result verification**: Before each benchmark trial, `@Setup` generates the batch using a fixed random seed and asserts element-by-element equality between the `pcommon` outputs and the JDK baseline (excluded from timed measurement).
+- **Executable shaded JAR**: Produces a self-contained `pcommon-benchmarks/target/benchmarks.jar` runnable with standard JMH CLI flags and profilers (such as `-prof gc`).
+
+## Build & Quick Start
+
+Run from the repository root with **JDK 25** and **Maven 3.9+** (verify both `java -version` and `mvn -version` point to JDK 25):
 
 ```shell
 mvn -Pbenchmarks -pl pcommon-benchmarks -am clean package
 java -jar pcommon-benchmarks/target/benchmarks.jar -l
-java -jar pcommon-benchmarks/target/benchmarks.jar -p size=1000 -p distinctPercent=10 -p k=10 -wi 0 -i 1 -r 100ms -f 0 -foe true
 ```
 
-列表中应有 5 个方法。快速验证在同一 JVM 内执行，每个方法测量一次，不预热。它用于检查方法发现和结果一致性，耗时数据不能用于性能判断。
-
-## 对比场景
-
-每种实现都处理一整批输入，返回按相同规则排列的只读列表。所有方法使用顺序遍历。每轮试验开始前，`@Setup` 用固定随机种子生成输入，并将库方法的完整结果与 JDK 实现逐项比较。生成数据和校验结果的时间不计入测量。
-
-| 场景 | JDK 对照组 | pcommon 实现 | 默认参数 |
-| --- | --- | --- | --- |
-| 按用户 ID 保留首条事件，并保持这些事件的出现顺序 | `LinkedHashMap.putIfAbsent` 后复制为列表 | `ListUtils.distinctBy`、`MoreGatherers.distinctBy` | `size` 为 1 千或 10 万，独立用户占比 `distinctPercent` 为 10 或 100 |
-| 选出分数最高的 K 名玩家，同分时保留先出现的玩家 | `Stream.sorted(...).limit(k)` | `MoreCollectors.topK` | `size` 为 1 千或 10 万，`k` 为 10 或 1000 |
-
-## 正式测量
-
-默认每组参数启动两个独立 JVM。每个 JVM 预热 3 轮，测量 5 轮，每轮 1 秒。以下命令分别运行全部基准、限定去重场景，以及观察不同 K 值对排行榜计算的影响。
+Run a fast smoke test (in-process, 1 short iteration, no warmup — verifies discovery and correctness only; **do not** use its timings for performance conclusions):
 
 ```shell
-java -jar pcommon-benchmarks/target/benchmarks.jar -foe true -rf json -rff pcommon-benchmarks/target/results.json
-java -jar pcommon-benchmarks/target/benchmarks.jar DistinctByBenchmark -p size=100000 -p distinctPercent=10,100 -prof gc
-java -jar pcommon-benchmarks/target/benchmarks.jar TopKBenchmark -p size=100000 -p k=10,1000,50000 -prof gc
+java -jar pcommon-benchmarks/target/benchmarks.jar \
+  -p size=1000 -p distinctPercent=10 -p k=10 \
+  -wi 0 -i 1 -r 100ms -f 0 -foe true
 ```
 
-在相同机器、JDK、JVM 参数和输入规模下比较同一场景。主结果 `us/op` 表示处理一批输入的平均微秒数，`gc.alloc.rate.norm` 表示每批分配的字节数。比较耗时时也要检查误差范围。若结果接近，可以增加测量轮数再判断。
+## Dependencies
+
+- **Project modules**: `pcommon-collection`, `pcommon-stream` (plus their transitive `pcommon-*` modules).
+- **Benchmark harness**: `org.openjdk.jmh:jmh-core:1.37` and `jmh-generator-annprocess:1.37`.
+
+## Benchmark Scenarios
+
+Every benchmark processes an entire input batch sequentially and returns an unmodifiable list in the same canonical order. The suite exposes **5 benchmark methods** across 2 classes:
+
+| Scenario | JDK Baseline | `pcommon` Implementation | Default `@Param` Values |
+| --- | --- | --- | --- |
+| Keep the first event per user ID in encounter order (`DistinctByBenchmark`) | `LinkedHashMap.putIfAbsent` copied to a list | `ListUtils.distinctBy`, `MoreGatherers.distinctBy` | `size`: `1000`, `100000`; `distinctPercent`: `10`, `100` |
+| Select the top `K` highest-scoring players, keeping earlier players on ties (`TopKBenchmark`) | `Stream.sorted(...).limit(k)` | `MoreCollectors.topK` | `size`: `1000`, `100000`; `k`: `10`, `1000` |
+
+## Running Full Measurements
+
+By default, each parameter combination runs with **2 forks**, **3 warmup iterations** (1s each), and **5 measurement iterations** (1s each), reporting average time per batch (`us/op`).
+
+```shell
+# Run the full suite and export JSON results
+java -jar pcommon-benchmarks/target/benchmarks.jar \
+  -foe true -rf json -rff pcommon-benchmarks/target/results.json
+
+# Profile deduplication throughput and allocation rate
+java -jar pcommon-benchmarks/target/benchmarks.jar DistinctByBenchmark \
+  -p size=100000 -p distinctPercent=10,100 -prof gc
+
+# Observe Top-K scaling across small, medium, and large K values
+java -jar pcommon-benchmarks/target/benchmarks.jar TopKBenchmark \
+  -p size=100000 -p k=10,1000,50000 -prof gc
+```
+
+Compare results only on the same machine, JDK, JVM flags, and input size. Check both `us/op` (average microseconds per batch), error margins, and `gc.alloc.rate.norm` (bytes allocated per batch); increase measurement iterations when results are close.

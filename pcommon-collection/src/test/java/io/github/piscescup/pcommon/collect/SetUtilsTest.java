@@ -106,6 +106,43 @@ class SetUtilsTest {
     }
 
     @Test
+    void filtersAgainstLargePowerSetsWithoutGeneratingUnrelatedSubsets() {
+        class FirstElement {
+            boolean frozen;
+
+            @Override
+            public int hashCode() {
+                if (frozen) fail("An unrelated subset was materialized");
+                return 0;
+            }
+        }
+        var first = new FirstElement();
+        var elements = new LinkedHashSet<Object>();
+        elements.add(first);
+        IntStream.range(1, 30).forEach(elements::add);
+        var subsets = SetUtils.powerSet(elements);
+        first.frozen = true;
+
+        var candidates = new LinkedHashSet<>(Arrays.asList(Set.of(29), Set.of(30), null, Set.of(2, 29)));
+        assertEquals(List.of(Set.of(29), Set.of(2, 29)), new ArrayList<>(SetUtils.intersection(candidates, subsets)));
+        assertEquals(Arrays.asList(Set.of(30), null), new ArrayList<>(SetUtils.difference(candidates, subsets)));
+    }
+
+    @Test
+    void powerSetRejectsEvenNoOpMutations() {
+        var subsets = SetUtils.powerSet(Set.of(1));
+        assertThrows(UnsupportedOperationException.class, () -> subsets.add(Set.of(1)));
+        assertThrows(UnsupportedOperationException.class, () -> subsets.addAll(Set.of()));
+        assertThrows(UnsupportedOperationException.class, () -> subsets.remove(Set.of(2)));
+        assertThrows(UnsupportedOperationException.class, () -> subsets.removeAll(Set.of()));
+        assertThrows(UnsupportedOperationException.class, () -> subsets.retainAll(subsets));
+        assertThrows(UnsupportedOperationException.class, () -> subsets.removeIf(set -> false));
+        var iterator = subsets.iterator();
+        iterator.next();
+        assertThrows(UnsupportedOperationException.class, iterator::remove);
+    }
+
+    @Test
     void rejectsMissingInputsEvenWhenTheOtherSetIsEmpty() {
         assertThrows(NullPointerException.class, () -> SetUtils.union(null, Set.of()));
         assertThrows(NullPointerException.class, () -> SetUtils.union(Set.of(), null));

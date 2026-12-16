@@ -1,10 +1,13 @@
 package io.github.piscescup.pcommon.function;
 
 /**
- * Defines a contract for objects that can be memorized, implying the ability to
- * store or recall state or information. Implementations of this interface are
- * expected to provide mechanisms for caching or retrieving data, which can be
- * useful in scenarios requiring optimization through memoization.
+ * Marks a function or predicate that already caches its results.
+ * Calling {@code memorized()} again returns the same instance.
+ *
+ * <p>The built-in implementations use a thread-safe cache keyed by the
+ * arguments. Null reference arguments are supported. A null return value
+ * or an exception leaves the key uncached, so a later call can retry.
+ * A computation must not recursively invoke the same memoized instance.
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  *                Name: <b>Yuantong Ren</b>

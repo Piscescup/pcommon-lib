@@ -22,9 +22,9 @@ public interface Entry extends Serializable {
     int arity();
 
     /**
-     * Converts the current entry into a list containing its elements.
+     * Lists the components in declaration order, preserving null components.
      *
-     * @return a List containing the elements of this entry.
+     * @return an unmodifiable list of the components
      */
     List<?> toList();
 }

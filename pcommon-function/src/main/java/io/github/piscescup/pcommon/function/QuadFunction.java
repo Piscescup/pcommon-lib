@@ -186,12 +186,12 @@ public interface QuadFunction<X1, X2, X3, X4, Y> {
     }
 
     /**
-     * Returns a memorized version of this function. If the function is already
-     * memorized, it returns the current instance. Otherwise, it creates a new
-     * function that caches results for the given input arguments to avoid redundant
-     * computations.
+     * Caches non-null results by argument values, including null reference arguments.
+     * Failed calls and null results can be retried. Recursive calls to the
+     * same memoized function are unsupported.
      *
      * @return a memorized version of this {@code QuadFunction}
+     * @see Memorized
      */
     default QuadFunction<X1, X2, X3, X4, Y> memorized() {
         if (isMemorized()) return this;
@@ -226,9 +226,11 @@ public interface QuadFunction<X1, X2, X3, X4, Y> {
      * @param <Y>  the type of the result of the function
      * @param constant the constant value to be returned by the function
      * @return a {@code QuadFunction} that always returns the specified constant value
+     * @throws NullPointerException if {@code constant} is {@code null}
      */
     @Contract(pure = true)
     static <X1, X2, X3, X4, Y> @NotNull QuadFunction<X1, X2, X3, X4, Y> constant(Y constant) {
+        NullValidation.requireNonNull(constant);
         return (x1, x2, x3, x4) -> constant;
     }
 

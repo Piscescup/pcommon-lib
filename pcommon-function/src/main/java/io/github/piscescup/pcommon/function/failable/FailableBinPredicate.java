@@ -18,6 +18,9 @@ import java.util.function.Function;
  * This interface is similar to {@link java.util.function.BiPredicate},
  * but allows the predicate evaluation to throw a specified exception type.
  *
+ * <p>Use {@link #and} and {@link #or} for ordinary predicates, or
+ * {@link #andTry} and {@link #orTry} for predicates that may throw {@code E}.
+ *
  * @param <X1> the type of the first argument to the predicate
  * @param <X2> the type of the second argument to the predicate
  * @param <E>  the type of exception that may be thrown by this predicate
@@ -82,7 +85,7 @@ public interface FailableBinPredicate<X1, X2, E extends Throwable> {
      *         short-circuiting logical AND of this predicate and the {@code other}
      * @throws NullPointerException if {@code other} is {@code null}
      */
-    default FailableBinPredicate<X1, X2, E> and(
+    default FailableBinPredicate<X1, X2, E> andTry(
         FailableBinPredicate<? super X1, ? super X2, E> other
     ) {
         NullValidation.requireNonNull(other);
@@ -126,7 +129,7 @@ public interface FailableBinPredicate<X1, X2, E extends Throwable> {
      *         short-circuiting logical OR of this predicate and the {@code other}
      * @throws NullPointerException if {@code other} is {@code null}
      */
-    default FailableBinPredicate<X1, X2, E> or(
+    default FailableBinPredicate<X1, X2, E> orTry(
         FailableBinPredicate<? super X1, ? super X2, E> other
     ) {
         NullValidation.requireNonNull(other);

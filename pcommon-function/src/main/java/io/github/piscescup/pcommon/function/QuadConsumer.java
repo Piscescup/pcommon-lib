@@ -5,6 +5,7 @@ import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -225,7 +226,8 @@ public interface QuadConsumer<X1, X2, X3, X4> {
     }
 
     /**
-     * Schedules a collection of {@code QuadConsumer} instances to be executed in sequence.
+     * Takes a snapshot of the consumers in iteration order. Each invocation
+     * calls the same consumer instances, even if the original collection changes.
      *
      * @param <X1> the type of the first argument to the operation
      * @param <X2> the type of the second argument to the operation
@@ -236,12 +238,12 @@ public interface QuadConsumer<X1, X2, X3, X4> {
      * @throws NullPointerException if any of the provided consumers or the collection is {@code null}
      */
     static <X1, X2, X3, X4> @NotNull QuadConsumer<X1, X2, X3, X4> schedule(final Collection<? extends QuadConsumer<? super X1, ? super X2, ? super X3, ? super X4>> consumers) {
-        NullValidation.requireAllNonNull(consumers);
-        if (consumers.isEmpty()) return empty();
+        var snapshot = List.copyOf(consumers);
+        if (snapshot.isEmpty()) return empty();
 
         return (x1, x2, x3, x4) -> {
-            for (QuadConsumer<? super X1, ? super X2, ? super X3, ? super X4> quadConsumer : consumers) {
-                quadConsumer.accept(x1, x2, x3, x4);
+            for (var consumer : snapshot) {
+                consumer.accept(x1, x2, x3, x4);
             }
         };
     }

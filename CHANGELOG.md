@@ -2,10 +2,39 @@
 
 ## 1.0.0（开发中）
 
+### 新增功能
+
+- `pcommon-contract` 新增 `Snapshotable<S, E>`、`Diffable<T, D>`、`ChangeSet<K>` 和 `StatisticsProvider<S, E>`，分别表示快照采集、定向比较、按键分类的变化和统计能力。
+- 新增 [pcommon-io](pcommon-io/README.md)，支持限量读写、流装饰器、临时存储、可取消的文件复制、文本正读与倒读、日志跟踪、目录快照和文件监听。`pcommon-lib` 已包含该模块。
+- `pcommon-io` 支持复制时计算和校验摘要、范围复制、文件分片与合并、签名过滤、查询与快照统计、跨目录比较及单向同步。同步支持只读预览，默认保留目标目录独有的条目。
+- `pcommon-io` 增加字符与字节流适配器、字符分流及输入流观察者，支持跨缓冲区的严格编解码。
+- `pcommon-function` 补齐 `Int`、`Long`、`Double` 的 `BinConsumer` 和 `BinPredicate`，支持参数转换、顺序调用和短路判断。
+- `CompareBuilder.compareObjectArray` 支持引用数组的自然顺序与自定义元素比较器。
+
+### 问题修复
+
+- Windows 目录联接（junction）按特殊条目处理。递归删除只移除联接，查询和大小统计不进入联接目标。递归复制和目录同步会拒绝树内的联接。
+- `FileTailer.startAtEnd()` 保留 UTF-16 和 UTF-32 文件的字节序，并正确处理跨越起始位置的 CRLF。正读、倒读和追读都保留文件签名之后的正文字符 `U+FEFF`。
+- `TeeInputStream` 和 `TeeOutputStream` 支持重复关闭。刷新和关闭分流时会尝试两端，并保留首次异常。
+- `ArrayUtils.insert` 在待插入元素为空时仍校验非空目标数组的下标。`indexesOf` 只比较指定区间内的元素。
+- 交集和差集会直接查询右侧惰性幂集中的候选子集，避免按顺序生成全部子集。`zipStrict` 在比较长度前校验所有非空参数。
+- `IOUtils.copyRange` 能区分正常读到末尾和底层抛出的 `EOFException`。目录同步会解析祖先目录链接，继续拒绝根目录本身和树内的符号链接，并按真实路径检查重叠。
+- `Entry.toList()` 保留空组件。注解查找覆盖实际存在的重复注解及其容器。`NullValidation.requireAllNonNull` 在容器为 `null` 时也使用调用方的消息。
+- `CommonComparators.NUMBER` 支持浮点累加器的 NaN 和无穷值。`StringUtils.isAllUpper` 按 Unicode 码点检查字母，空引用仍返回 `false`。
+- `Stopwatch.lap` 在读取时钟前拒绝非法名称。`UnaryOperator.memorized()` 支持空键，空结果和异常仍不缓存。
+
 ### 迁移说明
 
 - 开发版坐标由 `1.0-SNAPSHOT` 调整为 `1.0.0-SNAPSHOT`。从本地仓库使用时，重新执行 `mvn clean install`，同步更新应用里的依赖版本。
 - 一至五元的 `Failable*Function` 和二至五元的 `Failable*Consumer` 将接收可抛异常回调的重载改名为 `andThenTry`。使用这些旧重载的调用方需改名并重新编译。普通回调继续用 `andThen`，原本只有一个重载的一元 `FailableConsumer.andThen` 保持不变。
+- `LongBinFunction.applyAsLong` 改为 `apply`。一至五元 `Failable*Predicate` 的可抛异常组合改为 `andTry`、`orTry`，普通谓词用 `and`、`or`。
+- `FailableFunctions.unchecked` 按回调类型拆为 `uncheckedFunction`、`uncheckedConsumer`、`uncheckedSupplier` 和 `uncheckedRunnable`，另增 `uncheckedPredicate`。
+- `schedule` 在创建时按迭代顺序复制回调集合。`QuadFunction.constant`、`QuinFunction.constant` 现在与一至三元的常量工厂一样拒绝 `null`。
+- `ClassUtils.getClass` 和 `getComponentType` 返回 `Class<? extends T>`。`EnumUtils` 要求枚举声明类型，常量有独立类体时请用 `constant.getDeclaringClass()`。无效类型抛出 `IllegalArgumentException`。
+- `CompareBuilder.compare(a, b, comparator)` 允许没有自然顺序的类型。泛型擦除后的方法签名已改变，请重新编译调用方。
+- 引用数组的 `ArrayUtils.addAll` 现在接收两个数组。追加多个元素请改用 `ArrayUtils.append(array, a, b)`，起始数组不能为 `null`，可传 `new String[0]` 等具体类型的空数组。基本类型数组的可变参数重载保持不变。
+- `ArrayUtils.arraycopy` 的长度分配器现在接收 `destPos + length`。原先手动增加偏移量的分配器应去掉这一步。
+- `AtomicCounter.subtractAndGet` 在溢出时按 `long` 语义回绕，和其他计数操作一致。
 - `ArrayUtils` 按值查找和删除 `float`、`double` 元素时遵循对应包装类型的相等规则。不同位模式的 `NaN` 可以互相匹配，`+0.0` 和 `-0.0` 分别匹配。
 
 ```java

@@ -4,6 +4,7 @@ import io.github.piscescup.pcommon.lang.validation.NullValidation;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -113,22 +114,21 @@ public interface BinConsumer<X1, X2> extends BiConsumer<X1, X2> {
     }
 
     /**
-     * Schedules a collection of {@code BinConsumer} instances to be executed in sequence.
+     * Takes a snapshot of the consumers in iteration order. Each invocation
+     * calls the same consumer instances, even if the original collection changes.
      *
      * @param <X1> the type of the first argument to the operation
      * @param <X2> the type of the second argument to the operation
      * @param consumers a collection of {@code BinConsumer} instances that will be scheduled, must not be null
-     * @return a new {@code BinConsumer} that, when its {@link #accept(Object, Object)} method is called, will invoke the accept method of each consumer in the provided collection in
-     *  sequence
+     * @return a consumer that executes the snapshot in sequence
      * @throws NullPointerException if the provided collection or any of its elements is null
      */
     static <X1, X2> @NotNull BinConsumer<X1, X2> schedule(final Collection<? extends BinConsumer<? super X1, ? super X2>> consumers) {
-        NullValidation.requireAllNonNull(consumers);
-
-        if (consumers.isEmpty()) return empty();
+        var snapshot = List.copyOf(consumers);
+        if (snapshot.isEmpty()) return empty();
 
         return (x1, x2) -> {
-            for (BinConsumer<? super X1, ? super X2> consumer : consumers) {
+            for (var consumer : snapshot) {
                 consumer.accept(x1, x2);
             }
         };

@@ -2,6 +2,8 @@ package io.github.piscescup.pcommon.lang.entry;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -31,6 +33,6 @@ public record TriEntry<X1, X2, X3>(X1 x1, X2 x2, X3 x3) implements Entry, Serial
 
     @Override
     public List<?> toList() {
-        return List.of(x1, x2, x3);
+        return Collections.unmodifiableList(Arrays.asList(x1, x2, x3));
     }
 }

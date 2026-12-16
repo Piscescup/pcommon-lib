@@ -83,9 +83,12 @@ public interface ObjBooleanToObjFunction<X, Y> {
     }
 
     /**
-     * Returns a memoized version of this function.
+     * Caches non-null results by argument values, including null reference arguments.
+     * Failed calls and null results can be retried. Recursive calls to the
+     * same memoized function are unsupported.
      *
      * @return a memoized function
+     * @see Memorized
      */
     default ObjBooleanToObjFunction<X, Y> memorized() {
         if (isMemorized()) return this;

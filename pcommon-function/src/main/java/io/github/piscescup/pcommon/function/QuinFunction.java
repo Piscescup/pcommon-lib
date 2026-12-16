@@ -227,9 +227,12 @@ public interface QuinFunction<X1, X2, X3, X4, X5, Y> {
     }
 
     /**
-     * Returns a memorized version of this function.
+     * Caches non-null results by argument values, including null reference arguments.
+     * Failed calls and null results can be retried. Recursive calls to the
+     * same memoized function are unsupported.
      *
      * @return a memorized version of this {@code QuinFunction}
+     * @see Memorized
      */
     default QuinFunction<X1, X2, X3, X4, X5, Y> memorized() {
         if (isMemorized()) return this;
@@ -262,9 +265,11 @@ public interface QuinFunction<X1, X2, X3, X4, X5, Y> {
      * @param <X5> the type of the fifth argument to the function
      * @param <Y>  the type of the result of the function
      * @return a {@code QuinFunction} that always returns the specified constant
+     * @throws NullPointerException if {@code constant} is {@code null}
      */
     @Contract(pure = true)
     static <X1, X2, X3, X4, X5, Y> @NotNull QuinFunction<X1, X2, X3, X4, X5, Y> constant(Y constant) {
+        NullValidation.requireNonNull(constant);
         return (x1, x2, x3, x4, x5) -> constant;
     }
 

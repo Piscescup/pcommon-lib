@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import java.util.AbstractMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -13,6 +14,68 @@ import java.util.function.BiFunction;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PairTest {
+    @Test
+    void mutableEntryFactoriesCopyValuesWithoutSharingLaterUpdates() {
+        var entry = new AbstractMap.SimpleEntry<>("key", 1);
+        var copied = MutablePair.of(entry);
+        var checked = MutablePair.ofAllNonNull(entry);
+        var immutable = ImmutablePair.ofAllNonNull("key", 1);
+        assertEquals(immutable, MutablePair.ofAllNonNull("key", 1));
+        assertEquals(copied, checked);
+        assertEquals(checked, checked);
+        assertNotEquals(checked, Map.entry("key", 1));
+        entry.setValue(null);
+        copied.setRight(2);
+        assertEquals(immutable, checked);
+        assertNotEquals(checked, copied);
+        assertEquals(MutablePair.left("key"), MutablePair.of(entry));
+        assertThrows(NullPointerException.class, () -> MutablePair.ofAllNonNull(entry));
+        assertThrows(NullPointerException.class, () -> MutablePair.ofAllNonNull(new AbstractMap.SimpleEntry<>(null, 2)));
+        assertThrows(NullPointerException.class, () -> MutablePair.ofAllNonNull(null, 2));
+        assertThrows(NullPointerException.class, () -> MutablePair.ofAllNonNull("key", null));
+        assertThrows(NullPointerException.class, () -> MutablePair.of(null));
+    }
+
+    @Test
+    void transformationsProduceIndependentSnapshots() {
+        var pair = MutablePair.of("abc", 4);
+        var left = pair.mappedLeft(String::length);
+        var right = pair.mappedRight(Object::toString);
+        var both = pair.mapped(String::length, value -> value * 2);
+        assertEquals(3, pair.applyLeft(String::length));
+        assertEquals("4", pair.applyRight(Object::toString));
+        pair.setLeft("changed");
+        pair.setRight(7);
+        assertEquals(Pair.of(3, 4), left);
+        assertEquals(Pair.of("abc", "4"), right);
+        assertEquals(Pair.of(3, 8), both);
+    }
+
+    @Test
+    void validatesBothCallbacksBeforeRunningTheFirst() {
+        var pair = Pair.of("a", "b");
+        var order = new StringBuilder();
+        assertThrows(NullPointerException.class, () -> pair.peek(order::append, null));
+        assertThrows(NullPointerException.class, () -> pair.mapped(order::append, null));
+        assertTrue(order.isEmpty());
+        assertSame(pair, pair.peek(order::append, order::append));
+        assertEquals("ab", order.toString());
+    }
+
+    @Test
+    void entryFactoriesSnapshotBothComponentsAndEnforceNullPolicy() {
+        var entry = new AbstractMap.SimpleEntry<>("key", "value");
+        var snapshot = Pair.of(entry);
+        assertEquals(snapshot, ImmutablePair.ofAllNonNull(entry));
+        entry.setValue(null);
+        assertEquals("value", snapshot.getRight());
+        assertEquals(ImmutablePair.left("key"), Pair.of(entry));
+        assertEquals(Pair.of(null, "value"), ImmutablePair.right("value"));
+        assertThrows(NullPointerException.class, () -> ImmutablePair.ofAllNonNull(entry));
+        assertThrows(NullPointerException.class, () -> ImmutablePair.ofAllNonNull(null, "value"));
+        assertThrows(NullPointerException.class, () -> ImmutablePair.ofAllNonNull("key", null));
+    }
+
     @Test
     void acceptsJdkCallbacks() {
         Pair<String, Integer> pair = Pair.of("k", 3);

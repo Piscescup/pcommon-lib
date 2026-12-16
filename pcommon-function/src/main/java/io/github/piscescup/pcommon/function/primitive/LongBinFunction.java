@@ -4,12 +4,12 @@ import io.github.piscescup.pcommon.function.BinFunction;
 import io.github.piscescup.pcommon.lang.validation.NullValidation;
 
 /**
- * Represents a function that accepts two char-valued arguments and produces a
- * result. This is the {@code char}-consuming primitive specialization for
+ * Represents a function that accepts two long-valued arguments and produces a
+ * result. This is the {@code long}-consuming primitive specialization for
  * {@link BinFunction}.
  *
  * <p>This is a <a href="package-summary.html">functional interface</a>
- * whose functional method is {@link #applyAsLong}.
+ * whose functional method is {@link #apply(long, long)}.
  *
  * @param <R> the type of the result of the function
  *
@@ -30,7 +30,7 @@ public interface LongBinFunction<R> {
      * @param x2 the second argument
      * @return the result of the function
      */
-    R applyAsLong(long x1, long x2);
+    R apply(long x1, long x2);
 
     /**
      * Transforms the first argument before invoking this function.
@@ -41,7 +41,7 @@ public interface LongBinFunction<R> {
      */
     default LongBinFunction<R> composeX1(LongUnaryOperator before) {
         NullValidation.requireNonNull(before);
-        return (x1, x2) -> applyAsLong(before.applyAsLong(x1), x2);
+        return (x1, x2) -> apply(before.applyAsLong(x1), x2);
     }
 
     /**
@@ -53,6 +53,6 @@ public interface LongBinFunction<R> {
      */
     default LongBinFunction<R> composeX2(LongUnaryOperator before) {
         NullValidation.requireNonNull(before);
-        return (x1, x2) -> applyAsLong(x1, before.applyAsLong(x2));
+        return (x1, x2) -> apply(x1, before.applyAsLong(x2));
     }
 }

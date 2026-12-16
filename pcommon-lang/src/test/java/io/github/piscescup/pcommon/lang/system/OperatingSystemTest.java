@@ -15,8 +15,13 @@ class OperatingSystemTest {
             "Mac OS X, MACOS",
             "macOS, MACOS",
             "LINUX, LINUX",
+            "GNU/Linux 6, LINUX",
             "FreeBSD, BSD",
+            "OpenBSD 7, BSD",
+            "nEtBSD, BSD",
+            "DragonFly BSD, BSD",
             "SunOS, SOLARIS",
+            "Solaris 11, SOLARIS",
             "AIX, AIX",
             "unrecognized, UNKNOWN"
     })

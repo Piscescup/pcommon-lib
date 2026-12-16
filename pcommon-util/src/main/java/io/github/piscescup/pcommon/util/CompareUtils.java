@@ -65,7 +65,8 @@ public class CompareUtils {
      *         <li>The first differing element determines the result</li>
      *         <li>If all elements are equal, the shorter array is considered smaller</li>
      *       </ul>
-     *       This applies to both primitive arrays and object arrays.</li>
+     *       Use the primitive array methods or {@code compareObjectArray}
+     *       for reference arrays.</li>
      *
      *   <li><b>Object comparison</b><br>
      *       For object comparisons:
@@ -86,6 +87,7 @@ public class CompareUtils {
      *     .compareInt(id1, id2)
      *     .compare(name1, name2)
      *     .compare(age1, age2)
+     *     .compareObjectArray(tags1, tags2)
      *     .buildAsInt();
      * }</pre>
      *
@@ -358,6 +360,44 @@ public class CompareUtils {
         }
 
         /**
+         * Compares reference arrays lexicographically using natural element order.
+         * Null arrays and null elements precede non-null values.
+         *
+         * @param <T> the element type
+         * @param self the first array
+         * @param other the second array
+         * @return this builder instance for method chaining
+         */
+        public <T extends Comparable<? super T>>
+        @NotNull CompareBuilder compareObjectArray(final T[] self, final T[] other) {
+            if (comparison == 0) {
+                comparison = Arrays.compare(self, other);
+            }
+            return this;
+        }
+
+        /**
+         * Compares reference arrays lexicographically using an element comparator.
+         * Null arrays precede non-null arrays. The comparator determines how
+         * null elements are handled.
+         *
+         * @param <T> the element type
+         * @param self the first array
+         * @param other the second array
+         * @param comparator the non-null element comparator
+         * @return this builder instance for method chaining
+         * @throws NullPointerException if comparison is needed and the comparator is null
+         */
+        public <T> @NotNull CompareBuilder compareObjectArray(
+            final T[] self, final T[] other, final Comparator<? super T> comparator
+        ) {
+            if (comparison == 0) {
+                comparison = Arrays.compare(self, other, comparator);
+            }
+            return this;
+        }
+
+        /**
          * Compares two objects using the specified comparator or natural ordering.
          *
          * <p>If {@code comparator} is {@code null}, natural ordering is used and the
@@ -368,9 +408,10 @@ public class CompareUtils {
          * @param other      the second object
          * @param comparator the comparator to use, or {@code null}
          * @return this builder instance for method chaining
+         * @throws IllegalArgumentException if natural ordering requires a missing Comparable implementation
+         * @throws ClassCastException if the natural orderings are incompatible
          */
-        public <T extends Comparable<? super T>>
-        @NotNull CompareBuilder compare(final T self, final T other, final Comparator<? super T> comparator) {
+        public <T> @NotNull CompareBuilder compare(final T self, final T other, final Comparator<? super T> comparator) {
             return tryCompare(self, other, comparator);
         }
 
@@ -390,8 +431,8 @@ public class CompareUtils {
         /**
          * Attempts to compare two objects using a comparator or natural ordering.
          *
-         * <p>This method performs runtime checks and is more permissive than
-         * {@link #compare}.</p>
+         * <p>Equivalent to {@link #compare(Object, Object, Comparator)}.
+         * Natural ordering is checked at runtime for distinct non-null values.</p>
          *
          * @param <T>        the type of objects being compared
          * @param self       the first object

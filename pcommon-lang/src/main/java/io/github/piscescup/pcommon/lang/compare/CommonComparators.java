@@ -3,6 +3,8 @@ package io.github.piscescup.pcommon.lang.compare;
 import io.github.piscescup.pcommon.lang.number.NumberUtils;
 
 import java.util.Comparator;
+import java.util.concurrent.atomic.DoubleAccumulator;
+import java.util.concurrent.atomic.DoubleAdder;
 
 /**
  * Ready-to-use orders for strings and numbers. All constants sort null first.
@@ -41,15 +43,28 @@ public final class CommonComparators {
     /**
      * Compares mixed numeric types by their {@linkplain NumberUtils#toBigDecimal(Number) decimal values}.
      * Negative infinity precedes finite numbers, followed by positive infinity and NaN.
-     * Signed zeros compare as equal. Custom number classes must supply a decimal string.
+     * Signed zeros compare as equal. The current value of a {@link DoubleAdder} or
+     * {@link DoubleAccumulator} is read once per comparison. Keep values stable
+     * while sorting. Custom number classes must supply a decimal string.
      */
     public static final Comparator<Number> NUMBER = Comparator.nullsFirst(CommonComparators::compareNumbers);
 
     private static int compareNumbers(Number left, Number right) {
+        if (left == right) return 0;
+        left = snapshot(left);
+        right = snapshot(right);
         int a = numberRank(left);
         int b = numberRank(right);
         if (a != 0 || b != 0) return Integer.compare(a, b);
         return NumberUtils.toBigDecimal(left).compareTo(NumberUtils.toBigDecimal(right));
+    }
+
+    private static Number snapshot(Number value) {
+        return switch (value) {
+            case DoubleAdder adder -> adder.sum();
+            case DoubleAccumulator accumulator -> accumulator.get();
+            default -> value;
+        };
     }
 
     private static int numberRank(Number value) {

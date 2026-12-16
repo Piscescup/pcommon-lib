@@ -5,6 +5,7 @@ import io.github.piscescup.pcommon.util.counter.AtomicCounter;
 import io.github.piscescup.pcommon.util.counter.Counter;
 
 import java.lang.reflect.Array;
+import java.util.Arrays;
 import java.util.BitSet;
 import java.util.HashMap;
 import java.util.Map;
@@ -510,7 +511,7 @@ public final class ArrayUtils {
      * @param <T>   the array type.
      * @return the component type.
      */
-    private static <T> Class<T> getComponentType(final T[] array) {
+    private static <T> Class<? extends T> getComponentType(final T[] array) {
         return ClassUtils.getComponentType(
             ClassUtils.getClass(array)
         );
@@ -1253,35 +1254,32 @@ public final class ArrayUtils {
     }
 
     /**
-     * Adds all the elements of the given arrays into a new array.
-     * <p>
-     * The new array contains all the elements from {@code array1} followed by
-     * all the elements from {@code array2}. When an array is {@code null}, it is
-     * treated as an empty array. The first array determines the new array's component type.
-     * </p>
+     * Concatenates two reference arrays into a new array. The first non-null
+     * array determines the runtime component type. If exactly one array is
+     * null, the other array is cloned.
+     *
      * <pre>{@code
-     * ArrayUtils.addAll({"a"}, {"b", "c"})   = {"a", "b", "c"}
-     * ArrayUtils.addAll({"a", "b"}, {"c"})   = {"a", "b", "c"}
-     * ArrayUtils.addAll(null, {"a", "b"})    = {"a", "b"}
-     * ArrayUtils.addAll({"a", "b"}, null)    = {"a", "b"}
-     * ArrayUtils.addAll(null, null)          = null
+     * ArrayUtils.addAll(new String[]{"a"}, new String[]{"b", "c"});
+     * ArrayUtils.addAll(null, new String[]{"a", "b"});
      * }</pre>
      *
-     * @param array1 the first array, may be {@code null}. Its component type determines the type of the new array.
-     * @param array2 the second array, may be {@code null}.
-     * @param <T>    the component type of the arrays.
-     * @return The new array, or {@code null} if both arrays are {@code null}.
+     * @param array1 the first array, possibly null
+     * @param array2 the second array, possibly null
+     * @param <T> the component type
+     * @return a new array, or null if both arrays are null
+     * @throws IllegalArgumentException if an element of the second array
+     *         cannot be stored in an array of the first array's component type
+     * @see #append(Object[], Object[])
      * @since 1.0.0
      */
-    @SafeVarargs
-    public static <T> T[] addAll(final T[] array1, final T... array2) {
+    public static <T> T[] addAll(final T[] array1, final T[] array2) {
         if (array1 == null) {
             return clone(array2);
         }
         if (array2 == null) {
             return clone(array1);
         }
-        final Class<T> type1 = getComponentType(array1);
+        final Class<? extends T> type1 = getComponentType(array1);
         final int totalLength = array1.length + array2.length;
         final T[] resultArray = arraycopy(
             array1,
@@ -1301,6 +1299,38 @@ public final class ArrayUtils {
             throw ase;
         }
         return resultArray;
+    }
+
+    /**
+     * Appends elements to a copy of a reference array. The original array
+     * supplies the runtime component type even when called from generic code.
+     * An empty or null elements array produces a shallow copy.
+     *
+     * <pre>{@code
+     * String[] names = ArrayUtils.append(new String[0], "alice", "bob");
+     * }</pre>
+     *
+     * @param array the source array, possibly empty
+     * @param elements the elements to append
+     * @param <T> the component type
+     * @return a new array with the same runtime type as the source
+     * @throws NullPointerException if the source array is null
+     * @throws ArrayStoreException if an element cannot be stored in the result
+     * @throws ArithmeticException if the combined length overflows an int
+     * @see #addAll(Object[], Object[])
+     * @since 1.0.0
+     */
+    @SafeVarargs
+    public static <T> T[] append(final T[] array, final T... elements) {
+        Objects.requireNonNull(array, "array");
+        if (elements == null || elements.length == 0) return array.clone();
+
+        final T[] result = Arrays.copyOf(array, Math.addExact(array.length, elements.length));
+        int index = array.length;
+        for (T element : elements) {
+            result[index++] = element;
+        }
+        return result;
     }
 
     /**
@@ -1520,9 +1550,8 @@ public final class ArrayUtils {
      */
     public static byte[] insert(byte[] target, int index, byte... elements) {
         if (target == null) return null;
+        Objects.checkFromIndexSize(index, 0, target.length);
         if (isEmpty(elements)) return target.clone();
-        if (index < 0 || index > target.length)
-            throw new IndexOutOfBoundsException("Index: " + index + ", Length: " + target.length);
 
         final byte[] result = new byte[target.length + elements.length];
         System.arraycopy(elements, 0, result, index, elements.length);
@@ -1556,9 +1585,8 @@ public final class ArrayUtils {
      */
     public static short[] insert(short[] target, int index, short... elements) {
         if (target == null) return null;
+        Objects.checkFromIndexSize(index, 0, target.length);
         if (isEmpty(elements)) return target.clone();
-        if (index < 0 || index > target.length)
-            throw new IndexOutOfBoundsException("Index: " + index + ", Length: " + target.length);
 
         final short[] result = new short[target.length + elements.length];
         System.arraycopy(elements, 0, result, index, elements.length);
@@ -1592,9 +1620,8 @@ public final class ArrayUtils {
      */
     public static int[] insert(int[] target, int index, int... elements) {
         if (target == null) return null;
+        Objects.checkFromIndexSize(index, 0, target.length);
         if (isEmpty(elements)) return target.clone();
-        if (index < 0 || index > target.length)
-            throw new IndexOutOfBoundsException("Index: " + index + ", Length: " + target.length);
 
         final int[] result = new int[target.length + elements.length];
         System.arraycopy(elements, 0, result, index, elements.length);
@@ -1628,9 +1655,8 @@ public final class ArrayUtils {
      */
     public static long[] insert(long[] target, int index, long... elements) {
         if (target == null) return null;
+        Objects.checkFromIndexSize(index, 0, target.length);
         if (isEmpty(elements)) return target.clone();
-        if (index < 0 || index > target.length)
-            throw new IndexOutOfBoundsException("Index: " + index + ", Length: " + target.length);
 
         final long[] result = new long[target.length + elements.length];
         System.arraycopy(elements, 0, result, index, elements.length);
@@ -1664,9 +1690,8 @@ public final class ArrayUtils {
      */
     public static float[] insert(float[] target, int index, float... elements) {
         if (target == null) return null;
+        Objects.checkFromIndexSize(index, 0, target.length);
         if (isEmpty(elements)) return target.clone();
-        if (index < 0 || index > target.length)
-            throw new IndexOutOfBoundsException("Index: " + index + ", Length: " + target.length);
 
         final float[] result = new float[target.length + elements.length];
         System.arraycopy(elements, 0, result, index, elements.length);
@@ -1701,9 +1726,8 @@ public final class ArrayUtils {
      */
     public static double[] insert(double[] target, int index, double... elements) {
         if (target == null) return null;
+        Objects.checkFromIndexSize(index, 0, target.length);
         if (isEmpty(elements)) return target.clone();
-        if (index < 0 || index > target.length)
-            throw new IndexOutOfBoundsException("Index: " + index + ", Length: " + target.length);
 
         final double[] result = new double[target.length + elements.length];
         System.arraycopy(elements, 0, result, index, elements.length);
@@ -1737,9 +1761,8 @@ public final class ArrayUtils {
      */
     public static char[] insert(char[] target, int index, char... elements) {
         if (target == null) return null;
+        Objects.checkFromIndexSize(index, 0, target.length);
         if (isEmpty(elements)) return target.clone();
-        if (index < 0 || index > target.length)
-            throw new IndexOutOfBoundsException("Index: " + index + ", Length: " + target.length);
 
         final char[] result = new char[target.length + elements.length];
         System.arraycopy(elements, 0, result, index, elements.length);
@@ -1773,9 +1796,8 @@ public final class ArrayUtils {
      */
     public static boolean[] insert(boolean[] target, int index, boolean... elements) {
         if (target == null) return null;
+        Objects.checkFromIndexSize(index, 0, target.length);
         if (isEmpty(elements)) return target.clone();
-        if (index < 0 || index > target.length)
-            throw new IndexOutOfBoundsException("Index: " + index + ", Length: " + target.length);
 
         final boolean[] result = new boolean[target.length + elements.length];
         System.arraycopy(elements, 0, result, index, elements.length);
@@ -1805,22 +1827,23 @@ public final class ArrayUtils {
      * @param index    the position in the array to insert at.
      * @param elements the elements to insert.
      * @param <T>      the component type of the array.
-     * @return A new array with the elements inserted.
+     * @return A new array with the elements inserted, or null for a null target.
      * @throws IndexOutOfBoundsException if {@code index} is out of bounds (less than 0 or greater than target.length).
      * @since 1.0.0
      */
     @SafeVarargs
     public static <T> T[] insert(T[] target, int index, T... elements) {
         if (target == null) return null;
-        if (isEmpty(elements)) return target.clone();
-        if (index < 0 || index > target.length)
-            throw new IndexOutOfBoundsException("Index: " + index + ", Length: " + target.length);
+        Objects.checkFromIndexSize(index, 0, target.length);
+        if (elements == null || elements.length == 0) return target.clone();
 
-        Class<T> componentType = getComponentType(target);
+        Class<? extends T> componentType = getComponentType(target);
         int totalLength = target.length + elements.length;
         final T[] result = newInstance(componentType, totalLength);
 
-        System.arraycopy(elements, 0, result, index, elements.length);
+        for (int i = 0; i < elements.length; i++) {
+            result[index + i] = elements[i];
+        }
         if (index > 0) {
             System.arraycopy(target, 0, result, 0, index);
         }
@@ -2309,10 +2332,8 @@ public final class ArrayUtils {
         int start = Math.max(startIndexInclusive, 0);
         int end = Math.min(endIndexExclusive, array.length);
 
-        int found;
-        while ((found = indexOf(array, target, start)) != INDEX_NOT_FOUND && found < end) {
-            indexes.set(found);
-            start = found + 1;
+        for (int i = start; i < end; i++) {
+            if (array[i] == target) indexes.set(i);
         }
         return indexes;
     }
@@ -2349,10 +2370,8 @@ public final class ArrayUtils {
         int start = Math.max(startIndexInclusive, 0);
         int end = Math.min(endIndexExclusive, array.length);
 
-        int found;
-        while ((found = indexOf(array, target, start)) != INDEX_NOT_FOUND && found < end) {
-            indexes.set(found);
-            start = found + 1;
+        for (int i = start; i < end; i++) {
+            if (array[i] == target) indexes.set(i);
         }
         return indexes;
     }
@@ -2389,10 +2408,8 @@ public final class ArrayUtils {
         int start = Math.max(startIndexInclusive, 0);
         int end = Math.min(endIndexExclusive, array.length);
 
-        int found;
-        while ((found = indexOf(array, target, start)) != INDEX_NOT_FOUND && found < end) {
-            indexes.set(found);
-            start = found + 1;
+        for (int i = start; i < end; i++) {
+            if (array[i] == target) indexes.set(i);
         }
         return indexes;
     }
@@ -2429,10 +2446,8 @@ public final class ArrayUtils {
         int start = Math.max(startIndexInclusive, 0);
         int end = Math.min(endIndexExclusive, array.length);
 
-        int found;
-        while ((found = indexOf(array, target, start)) != INDEX_NOT_FOUND && found < end) {
-            indexes.set(found);
-            start = found + 1;
+        for (int i = start; i < end; i++) {
+            if (array[i] == target) indexes.set(i);
         }
         return indexes;
     }
@@ -2469,10 +2484,8 @@ public final class ArrayUtils {
         int start = Math.max(startIndexInclusive, 0);
         int end = Math.min(endIndexExclusive, array.length);
 
-        int found;
-        while ((found = indexOf(array, target, start)) != INDEX_NOT_FOUND && found < end) {
-            indexes.set(found);
-            start = found + 1;
+        for (int i = start; i < end; i++) {
+            if (array[i] == target) indexes.set(i);
         }
         return indexes;
     }
@@ -2509,10 +2522,8 @@ public final class ArrayUtils {
         int start = Math.max(startIndexInclusive, 0);
         int end = Math.min(endIndexExclusive, array.length);
 
-        int found;
-        while ((found = indexOf(array, target, start)) != INDEX_NOT_FOUND && found < end) {
-            indexes.set(found);
-            start = found + 1;
+        for (int i = start; i < end; i++) {
+            if (Float.compare(array[i], target) == 0) indexes.set(i);
         }
         return indexes;
     }
@@ -2549,10 +2560,8 @@ public final class ArrayUtils {
         int start = Math.max(startIndexInclusive, 0);
         int end = Math.min(endIndexExclusive, array.length);
 
-        int found;
-        while ((found = indexOf(array, target, start)) != INDEX_NOT_FOUND && found < end) {
-            indexes.set(found);
-            start = found + 1;
+        for (int i = start; i < end; i++) {
+            if (Double.compare(array[i], target) == 0) indexes.set(i);
         }
         return indexes;
     }
@@ -2589,10 +2598,8 @@ public final class ArrayUtils {
         int start = Math.max(startIndexInclusive, 0);
         int end = Math.min(endIndexExclusive, array.length);
 
-        int found;
-        while ((found = indexOf(array, target, start)) != INDEX_NOT_FOUND && found < end) {
-            indexes.set(found);
-            start = found + 1;
+        for (int i = start; i < end; i++) {
+            if (array[i] == target) indexes.set(i);
         }
         return indexes;
     }
@@ -2631,10 +2638,8 @@ public final class ArrayUtils {
         int start = Math.max(startIndexInclusive, 0);
         int end = Math.min(endIndexExclusive, array.length);
 
-        int found;
-        while ((found = indexOf(array, target, start)) != INDEX_NOT_FOUND && found < end) {
-            indexes.set(found);
-            start = found + 1;
+        for (int i = start; i < end; i++) {
+            if (Objects.equals(target, array[i])) indexes.set(i);
         }
         return indexes;
     }
@@ -3987,7 +3992,7 @@ public final class ArrayUtils {
      */
     @SafeVarargs
     public static <T> T[] removeElements(final T[] array, final T... targets) {
-        if (isEmpty(array) || isEmpty(targets)) return clone(array);
+        if (isEmpty(array) || targets == null || targets.length == 0) return clone(array);
         final Map<T, Counter> times = new HashMap<>(2);
 
         for (T target : targets) {
@@ -4187,23 +4192,34 @@ public final class ArrayUtils {
     }
 
     /**
-     * A fluent version of {@link System#arraycopy(Object, int, Object, int, int)} that returns the destination array.
+     * Copies a range into a newly allocated array. The allocator receives
+     * the minimum destination length, {@code destPos + length}, including
+     * any space before the copied range. Both ranges are checked first.
      *
-     * @param <T>       the type.
-     * @param source    the source array.
-     * @param sourcePos starting position in the source array.
-     * @param destPos   starting position in the destination data.
-     * @param length    the number of array elements to be copied.
-     * @param allocator allocates the array to populate and return.
-     * @return dest
-     * @throws IndexOutOfBoundsException if copying causes access of data outside array bounds.
-     * @throws ArrayStoreException       if an element in the {@code src} array could not be stored into the {@code dest} array because of a type
-     *                                   mismatch.
-     * @throws NullPointerException      if either {@code src} or {@code dest} is {@code null}.
+     * <pre>{@code
+     * int[] result = ArrayUtils.arraycopy(new int[]{1, 2}, 0, 1, 2, int[]::new);
+     * // result is [0, 1, 2]
+     * }</pre>
+     *
+     * @param <T> the array type
+     * @param source the source array
+     * @param sourcePos the first index to copy
+     * @param destPos the first index to populate
+     * @param length the number of elements to copy
+     * @param allocator a function allocating at least the requested number of elements
+     * @return the populated array
+     * @throws IndexOutOfBoundsException if either range is invalid or its end overflows
+     * @throws ArrayStoreException if the source or destination is not an array or the types are incompatible
+     * @throws NullPointerException if the source, allocator or allocated array is null
      * @since 1.0.0
      */
-    public static <T> T arraycopy(final T source, final int sourcePos, final int destPos, final int length, final Function<Integer, T> allocator) {
-        return arraycopy(source, sourcePos, allocator.apply(length), destPos, length);
+    public static <T> T arraycopy(final T source, final int sourcePos, final int destPos, final int length,
+                                  final Function<Integer, T> allocator) {
+        Objects.requireNonNull(allocator, "allocator");
+        if (!source.getClass().isArray()) throw new ArrayStoreException("Source must be an array");
+        Objects.checkFromIndexSize(sourcePos, length, Array.getLength(source));
+        Objects.checkFromIndexSize(destPos, length, Integer.MAX_VALUE);
+        return arraycopy(source, sourcePos, allocator.apply(destPos + length), destPos, length);
     }
 
     /**

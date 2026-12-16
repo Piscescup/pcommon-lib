@@ -39,7 +39,7 @@ public final class NullValidation {
      * Returns {@code true} if the given object reference is {@code null}.
      *
      * <pre>{@code
-     * if (NullCheck.isNull(value)) {
+     * if (NullValidation.isNull(value)) {
      *     // handle null
      * }
      * }</pre>
@@ -55,7 +55,7 @@ public final class NullValidation {
      * Returns {@code true} if the given object reference is not {@code null}.
      *
      * <pre>{@code
-     * if (NullCheck.nonNull(config)) {
+     * if (NullValidation.nonNull(config)) {
      *     use(config);
      * }
      * }</pre>
@@ -77,7 +77,7 @@ public final class NullValidation {
      * </p>
      *
      * <pre>{@code
-     * this.id = NullCheck.requireNonNull(id);
+     * this.id = NullValidation.requireNonNull(id);
      * }</pre>
      *
      * @param obj the object reference to check
@@ -97,7 +97,7 @@ public final class NullValidation {
      * the provided message for the thrown exception.
      *
      * <pre>{@code
-     * NullCheck.requireNonNull(settings, "Item settings must not be null");
+     * NullValidation.requireNonNull(settings, "Item settings must not be null");
      * }</pre>
      *
      * @param obj the object reference to check
@@ -125,7 +125,7 @@ public final class NullValidation {
      * </p>
      *
      * <pre>{@code
-     * NullCheck.requireNonNull(
+     * NullValidation.requireNonNull(
      *     provider,
      *     () -> "DataGen provider '" + id + "' must not be null"
      * );
@@ -157,7 +157,7 @@ public final class NullValidation {
      * Returns the given object if non-null; otherwise returns {@code defaultObj}.
      *
      * <pre>{@code
-     * Identifier id = NullCheck.requireNonNullOrElse(
+     * Identifier id = NullValidation.requireNonNullOrElse(
      *     providedId,
      *     DEFAULT_ID
      * );
@@ -177,7 +177,7 @@ public final class NullValidation {
      * supplied by {@code defaultSupplier}.
      *
      * <pre>{@code
-     * Item.Settings settings = NullCheck.requireNonNullOrElseGet(
+     * Item.Settings settings = NullValidation.requireNonNullOrElseGet(
      *     providedSettings,
      *     Item.Settings::new
      * );
@@ -204,7 +204,7 @@ public final class NullValidation {
      * {@link RuntimeException} supplied by {@code exceptionSupplier}.
      *
      * <pre>{@code
-     * RegistryEntry<?> entry = NullCheck.requireNonNullOrThrow(
+     * RegistryEntry<?> entry = NullValidation.requireNonNullOrThrow(
      *     lookup(id),
      *     () -> new IllegalStateException("Registry entry not found: " + id)
      * );
@@ -234,7 +234,7 @@ public final class NullValidation {
      * or contains at least one {@code null} element.
      *
      * <pre>{@code
-     * if (NullCheck.isNullOrContainsNull(entries)) {
+     * if (NullValidation.isNullOrContainsNull(entries)) {
      *     throw new IllegalArgumentException("Invalid entries");
      * }
      * }</pre>
@@ -254,7 +254,7 @@ public final class NullValidation {
      * Ensures that the given iterable and all of its elements are non-null.
      *
      * <pre>{@code
-     * NullCheck.requireAllNonNull(entries);
+     * NullValidation.requireAllNonNull(entries);
      * }</pre>
      *
      * @param iterable the iterable to validate
@@ -274,14 +274,15 @@ public final class NullValidation {
      * using the provided message.
      *
      * <pre>{@code
-     * NullCheck.requireAllNonNull(
+     * NullValidation.requireAllNonNull(
      *     providers,
      *     "DataGen providers must not contain null"
      * );
      * }</pre>
      *
      * @param iterable the iterable to validate
-     * @param message the exception message to use
+     * @param message the message for a missing container or element, or
+     *                {@code null} to use the default message
      * @param <T> the element type
      * @return the validated iterable
      * @throws NullPointerException if validation fails
@@ -290,13 +291,10 @@ public final class NullValidation {
         Iterable<T> iterable,
         String message
     ) {
-        requireNonNull(iterable);
-        for (T obj : iterable) {
-            if (obj == null) {
-                throw new NullPointerException(
-                    message != null ? message : DEFAULT_ITERABLE_NULL_MESSAGE
-                );
-            }
+        String error = message != null ? message : DEFAULT_ITERABLE_NULL_MESSAGE;
+        requireNonNull(iterable, error);
+        for (T element : iterable) {
+            requireNonNull(element, error);
         }
         return iterable;
     }
@@ -306,7 +304,7 @@ public final class NullValidation {
      * Ensures that the given array and all of its elements are non-null.
      *
      * <pre>{@code
-     * NullCheck.requireAllNonNull(arguments);
+     * NullValidation.requireAllNonNull(arguments);
      * }</pre>
      *
      * @param array the array to validate
@@ -326,26 +324,24 @@ public final class NullValidation {
      * using the provided message.
      *
      * <pre>{@code
-     * NullCheck.requireAllNonNull(
+     * NullValidation.requireAllNonNull(
      *     values,
      *     "Command arguments must not contain null"
      * );
      * }</pre>
      *
      * @param array the array to validate
-     * @param message the exception message to use
+     * @param message the message for a missing container or element, or
+     *                {@code null} to use the default message
      * @param <T> the element type
      * @return the validated array
      * @throws NullPointerException if validation fails
      */
     public static <T> T[] requireAllNonNull(T[] array, String message) {
-        requireNonNull(array);
-        for (T obj : array) {
-            if (obj == null) {
-                throw new NullPointerException(
-                    message != null ? message : DEFAULT_ARRAY_NULL_MESSAGE
-                );
-            }
+        String error = message != null ? message : DEFAULT_ARRAY_NULL_MESSAGE;
+        requireNonNull(array, error);
+        for (T element : array) {
+            requireNonNull(element, error);
         }
         return array;
     }

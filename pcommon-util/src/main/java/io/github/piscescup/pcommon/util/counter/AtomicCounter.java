@@ -129,24 +129,14 @@ public class AtomicCounter
     }
 
     /**
-     * Atomically subtracts the given value from the current value.
-     * This implementation is robust against integer overflow issues (e.g., Long.MIN_VALUE).
-     * @param delta the value to subtract.
-     * @return the updated value.
+     * Atomically subtracts the given value using wrapping {@code long} arithmetic.
+     *
+     * @param delta the value to subtract
+     * @return the updated value
      */
+    @Override
     public long subtractAndGet(long delta) {
-        long current, next;
-        do {
-            current = this.value.get();
-            // Use Math.subtractExact to be safe, or just `current - delta` if you trust the input
-            try {
-                next = Math.subtractExact(current, delta);
-            } catch (ArithmeticException e) {
-                // Or handle the overflow case as needed
-                throw new IllegalStateException("Long overflow during subtraction.", e);
-            }
-        } while (!this.value.compareAndSet(current, next));
-        return next;
+        return this.value.addAndGet(-delta);
     }
 
     /**

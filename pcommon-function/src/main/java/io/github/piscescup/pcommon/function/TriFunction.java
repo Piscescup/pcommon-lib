@@ -167,12 +167,12 @@ public interface TriFunction<X1, X2, X3, Y> {
     }
 
     /**
-     * Returns a memorized version of this function. If the function is already
-     * memorized, it returns the current instance. Otherwise, it creates a new
-     * function that caches the results of previous invocations using a
-     * {@link ConcurrentHashMap} to store the computed values.
+     * Caches non-null results by argument values, including null reference arguments.
+     * Failed calls and null results can be retried. Recursive calls to the
+     * same memoized function are unsupported.
      *
      * @return a memorized version of this function
+     * @see Memorized
      */
     default TriFunction<X1, X2, X3, Y> memorized() {
         if (isMemorized()) return this;

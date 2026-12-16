@@ -18,6 +18,20 @@ class WildcardMatcherTest {
     }
 
     @Test
+    void handlesLongWildcardRunsAndBacktracksAtCodePointBoundaries() {
+        var matcher = WildcardMatcher.compile("*".repeat(8192) + "😀?\\*\\?");
+        String prefix = "😀中*!".repeat(4096);
+        assertTrue(matcher.matches(prefix + "😀🦊*?"));
+        assertFalse(matcher.matches(prefix + "😀🦊*!"));
+
+        var singles = WildcardMatcher.compile("?".repeat(8192));
+        String exact = "😀".repeat(8192);
+        assertTrue(singles.matches(exact));
+        assertFalse(singles.matches(exact.substring(2)));
+        assertFalse(singles.matches(exact + "a"));
+    }
+
+    @Test
     void singleWildcardConsumesOneCodePoint() {
         assertTrue(matches("User?.java", "User😀.java"));
         assertFalse(matches("User?.java", "User12.java"));

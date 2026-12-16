@@ -42,6 +42,7 @@ class CaseFormatTest {
             "v2HTTPServer, v2_http_server",
             "HTTP2Server, http2_server",
             "userID, user_id",
+            "version.ID, version.id",
             "aB, a_b",
             "123, 123",
             "already_snake, already_snake"

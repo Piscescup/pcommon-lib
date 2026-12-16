@@ -56,6 +56,11 @@
             <artifactId>pcommon-stream</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <dependency>
+            <groupId>io.github.piscescup</groupId>
+            <artifactId>pcommon-io</artifactId>
+            <version>${project.version}</version>
+        </dependency>
     </dependencies>
 
     <profiles>

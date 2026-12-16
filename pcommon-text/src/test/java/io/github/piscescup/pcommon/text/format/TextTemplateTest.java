@@ -9,6 +9,26 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class TextTemplateTest {
     @Test
+    void keepsUnrecognizedEscapesAndTrailingBackslashesLiteral() {
+        var template = TextTemplate.of("C:\\logs\\file-${id}\\");
+        assertEquals("C:\\logs\\file-42\\", template.render(Map.of("id", 42)));
+        assertThrows(IllegalArgumentException.class, () -> TextTemplate.builder().prefix("\\{"));
+    }
+
+    @Test
+    void canReuseThousandsOfAdjacentPlaceholdersAfterALateResolverFailure() {
+        var template = TextTemplate.of("${value}".repeat(8192));
+        var calls = new AtomicInteger();
+        var failure = new IllegalStateException("resolver failed");
+        assertSame(failure, assertThrows(IllegalStateException.class, () -> template.render(key -> {
+            if (calls.incrementAndGet() == 8191) throw failure;
+            return "old";
+        })));
+        assertEquals(8191, calls.get());
+        assertEquals("${other}".repeat(8192), template.render(Map.of("value", "${other}")));
+    }
+
+    @Test
     void rendersACompiledTemplateWithDifferentInputs() {
         var template = TextTemplate.of("Hello, ${ name :Guest}! v${version}");
         assertEquals("Hello, Java! v25", template.render(Map.of("name", "Java", "version", 25)));

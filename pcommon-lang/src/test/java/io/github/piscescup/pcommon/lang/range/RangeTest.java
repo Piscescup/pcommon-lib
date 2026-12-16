@@ -14,6 +14,38 @@ import static io.github.piscescup.pcommon.lang.range.BoundType.OPEN;
 import static org.junit.jupiter.api.Assertions.*;
 
 class RangeTest {
+    @Test
+    void openBoundsRespectTheRepresentableLimitsOfEveryIntegralType() {
+        checkOpenBounds(Byte.MIN_VALUE, (byte) 0, Byte.MAX_VALUE);
+        checkOpenBounds(Short.MIN_VALUE, (short) 0, Short.MAX_VALUE);
+        checkOpenBounds(Integer.MIN_VALUE, 0, Integer.MAX_VALUE);
+        checkOpenBounds(Long.MIN_VALUE, 0L, Long.MAX_VALUE);
+        checkOpenBounds(Character.MIN_VALUE, 'a', Character.MAX_VALUE);
+        assertTrue(Range.lessThan(BigInteger.ZERO).contains(BigInteger.ONE.negate()));
+        assertTrue(Range.greaterThan(BigInteger.ZERO).contains(BigInteger.ONE));
+    }
+
+    private static <T extends Comparable<? super T>> void checkOpenBounds(T min, T middle, T max) {
+        assertTrue(Range.lessThan(min).isEmpty());
+        assertTrue(Range.greaterThan(max).isEmpty());
+        assertTrue(Range.greaterThan(middle).contains(max));
+        assertTrue(Range.lessThan(middle).contains(min));
+        var interior = Range.open(min, max);
+        assertTrue(interior.contains(middle));
+        assertFalse(interior.contains(min));
+        assertFalse(interior.contains(max));
+    }
+
+    @Test
+    void equalEndpointsRequireEqualOrderingAndBoundTypesForEquality() {
+        var range = Range.closed(1, 3);
+        assertNotEquals(range, range.toString());
+        assertNotEquals(range, Range.closed(1, 4));
+        assertNotEquals(range, Range.closedOpen(1, 3));
+        assertNotEquals(range, Range.closed(1, 3, Integer::compare));
+        assertEquals(range, Range.closed(1, 3, Comparator.naturalOrder()));
+    }
+
     @ParameterizedTest
     @CsvSource({
             "CLOSED, CLOSED, true, true",

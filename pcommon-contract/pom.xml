@@ -11,7 +11,7 @@
 
     <artifactId>pcommon-contract</artifactId>
     <name>pcommon-contract</name>
-    <description>Builder contracts for objects and primitive values.</description>
+    <description>Builder, snapshot, comparison and statistics contracts.</description>
 
     <dependencies>
         <dependency>
