@@ -3,11 +3,11 @@
 [![CI](https://github.com/Piscescup/pcommon-lib/actions/workflows/ci.yml/badge.svg)](https://github.com/Piscescup/pcommon-lib/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
-A modular Java 25 utility library with zero third-party runtime dependencies. Depend on individual modules (such as `pcommon-text` or `pcommon-stream`) for a minimal footprint, or add `pcommon-lib` to bring in all 10 feature modules at once.
+A modular Java 25 utility library with zero third-party runtime dependencies. Depend on individual modules (such as `pcommon-text` or `pcommon-stream`) for a minimal footprint, or add `pcommon-lib` to bring in all feature modules at once.
 
 ## Features
 
-- **Modular dependencies** let you choose from three standalone modules (`pcommon-lang`, `pcommon-contract`, `pcommon-text`) and seven higher-level modules (`pcommon-function`, `pcommon-util`, `pcommon-time`, `pcommon-collection`, `pcommon-diff`, `pcommon-stream`, `pcommon-io`).
+- **Modular dependencies** let you use `pcommon-lang`, `pcommon-contract`, `pcommon-text` and `pcommon-config` independently. See the table below for dependencies of higher-level modules.
 - **Modern Java 25 APIs**: Leverages records, sealed hierarchies (`Try<T>`), Java 25 `Stream.gather(...)` (`MoreGatherers`), and strict `java.time` / NIO.2 semantics.
 - **Zero third-party runtime dependencies**: Every published functional module relies solely on the JDK 25 standard library (`org.jetbrains:annotations` is `provided` scope only).
 - **Predictable contracts**: Encounter-order-preserving unmodifiable snapshots, explicit null semantics, bounded I/O limits, atomic file staging, and JMH benchmarks verifying performance against JDK baselines.
@@ -26,7 +26,9 @@ A modular Java 25 utility library with zero third-party runtime dependencies. De
 | [pcommon-diff](pcommon-diff/README.md) | `MapDiff`, `CollectionDiff`, `SetDiff`, `ObjectDiffer`, `MapSnapshot`, `CollectionSnapshot`, `MapPatch` | `pcommon-contract`, `pcommon-collection` |
 | [pcommon-stream](pcommon-stream/README.md) | `StreamUtils`, `MoreGatherers`, `MoreCollectors` | `pcommon-lang`, `pcommon-function`, `pcommon-collection` |
 | [pcommon-io](pcommon-io/README.md) | `FileUtils`, `FileQuery`, `FileStatistics`, `FileWatcher`, `DirectorySynchronizer`, `DataSize` | `pcommon-lang`, `pcommon-contract`, `pcommon-function` |
-| [pcommon-lib](pcommon-lib/README.md) | Aggregate dependency pulling in all 10 feature modules | All 10 modules above |
+| [pcommon-dump](pcommon-dump/) | `Dump`, `DumpName`, `DumpIgnore` | `pcommon-lang`, `pcommon-text` |
+| [pcommon-config](pcommon-config/README.md) | `Config`, `ConfigDefinition`, `ConfigResolution`, `ConfigSource`, `ConfigProperty`, `ConfigOrigin` | None |
+| [pcommon-lib](pcommon-lib/README.md) | Aggregate dependency pulling in all feature modules | All modules above |
 | [pcommon-benchmarks](pcommon-benchmarks/README.md) | Local JMH benchmarks (optional `-Pbenchmarks` profile, not published) | `pcommon-collection`, `pcommon-stream`, JMH |
 
 ## Installation
@@ -40,7 +42,7 @@ mvn clean install
 
 ### Maven
 
-Add the aggregate module to pull in all 10 feature JARs transitively, or replace `pcommon-lib` with any single module name from the table above.
+Add the aggregate module to pull in all feature JARs transitively, or replace `pcommon-lib` with any single module name from the table above.
 
 ```xml
 <dependency>
@@ -95,6 +97,30 @@ Builder<Integer> port = () -> 8080;
 var endpoint = host.zip(port, (h, p) -> h + ":" + p);
 endpoint.build();  // "localhost:8080"
 ```
+
+### `pcommon-config` — Read and Validate a Port
+
+Handle or declare `IOException` for `build()`. Each build loads one snapshot.
+
+```java
+import io.github.piscescup.pcommon.config.Config;
+import io.github.piscescup.pcommon.config.ConfigDefinition;
+import java.util.Map;
+
+var port = ConfigDefinition.integer("server.port")
+    .withDefault(8080)
+    .validate(p -> p >= 1 && p <= 65535, "expected a port in 1..65535");
+var config = Config.builder()
+    .map("local", Map.of(port.key(), "9090"))
+    .build();
+
+int value = config.get(port);                    // 9090
+config.trace(port.key()).origin().sourceName(); // "local"
+```
+
+Use `config.resolve(port)` to inspect a missing or invalid value without throwing.
+See [Load a key from several sources](pcommon-config/README.md#load-a-key-from-several-sources)
+to combine properties files, classpath resources, environment variables and JVM properties.
 
 ### `pcommon-function` — Chain Checked and Ordinary Functions
 

@@ -1,6 +1,13 @@
 package io.github.piscescup.pcommon;
 
 import io.github.piscescup.pcommon.collect.ListUtils;
+import io.github.piscescup.pcommon.config.Config;
+import io.github.piscescup.pcommon.config.ConfigDefinition;
+import io.github.piscescup.pcommon.config.ConfigEntry;
+import io.github.piscescup.pcommon.config.ConfigOrigin;
+import io.github.piscescup.pcommon.config.ConfigProperty;
+import io.github.piscescup.pcommon.config.ConfigResolution;
+import io.github.piscescup.pcommon.config.source.MapConfigSource;
 import io.github.piscescup.pcommon.contract.Builder;
 import io.github.piscescup.pcommon.contract.Snapshotable;
 import io.github.piscescup.pcommon.contract.StatisticsProvider;
@@ -36,8 +43,10 @@ import java.nio.file.Path;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 
@@ -47,6 +56,71 @@ import static org.junit.jupiter.api.Assertions.*;
  * Executable examples for the README, compiled against the aggregate dependency.
  */
 class ModuleExamplesTest {
+    @Test
+    void loadConfigurationFromSeveralSources(@TempDir Path directory) throws IOException {
+        String key = "server.port";
+        Path file = Files.writeString(directory.resolve("application.properties"), "server.port=8082\n");
+        var config = Config.builder()
+            .defaults(Map.of(key, "8080"))
+            .classpath("application.properties")
+            .properties(file)
+            .environment(Map.of("SERVER_PORT", key))
+            .systemProperties(Set.of(key))
+            .build();
+        var port = config.trace(key);
+        var expected = new ArrayList<>(List.of("8080", "8081", "8082"));
+        String environment = System.getenv("SERVER_PORT");
+        if (environment != null) {
+            expected.add(environment);
+            assertEquals("SERVER_PORT", port.entries().get(3).origin().originalKey());
+        }
+        String jvm = System.getProperty(key);
+        if (jvm != null) expected.add(jvm);
+        assertEquals(expected, port.entries().stream().map(ConfigEntry::value).toList());
+        assertEquals(expected.getLast(), port.value());
+        assertEquals(expected.getLast(), config.get(ConfigDefinition.string(key)));
+        assertEquals(expected.size() - 1, port.overrideCount());
+    }
+
+    @Test
+    void readAndDiagnoseATypedConfigurationKey() throws IOException {
+        var port = ConfigDefinition.integer("server.port")
+            .withDefault(8080)
+            .validate(p -> p >= 1 && p <= 65535, "expected a port in 1..65535");
+        var builder = Config.builder().map("local", Map.of(port.key(), "9090"));
+        var config = builder.build();
+        assertEquals(9090, config.get(port));
+        assertEquals("local", config.trace(port.key()).origin().sourceName());
+
+        var invalid = builder.map("deployment", Map.of(port.key(), "70000")).build();
+        var result = invalid.resolve(port);
+        String summary = switch (result) {
+            case ConfigResolution.Success<Integer> success -> success.origin().sourceName();
+            case ConfigResolution.Missing<Integer> missing -> missing.key();
+            case ConfigResolution.Failure<Integer> failure -> failure.stage() + " in " + failure.origin().sourceName();
+        };
+        assertEquals("VALIDATION in deployment", summary);
+        assertEquals("9090", invalid.trace(port.key()).overridden().getFirst().value());
+        assertEquals(8080, Config.builder().build().get(port));
+    }
+
+    @Test
+    void distinguishMappedKeysFromDefinitionDefaults() {
+        var defaults = new MapConfigSource("Defaults", Map.of("server.port", "8080"));
+        var env = new ConfigEntry("9090", ConfigOrigin.source("Environment", "SERVER_PORT"));
+        var port = new ConfigProperty("server.port", List.of(defaults.load().get("server.port"), env));
+        assertEquals("9090", port.value());
+        assertEquals("Environment", port.origin().sourceName());
+        assertEquals("8080", port.overridden().getFirst().value());
+        assertEquals(defaults.name(), port.overridden().getFirst().origin().sourceName());
+        ConfigOrigin fallback = new ConfigOrigin.Definition("server.port");
+        var keys = Stream.of(port.origin(), fallback).map(origin -> switch (origin) {
+            case ConfigOrigin.Source entry -> entry.originalKey();
+            case ConfigOrigin.Definition definition -> definition.definitionName();
+        }).toList();
+        assertEquals(List.of("SERVER_PORT", "server.port"), keys);
+    }
+
     @Test
     void mergeOverlappingBookings() {
         var morning = Range.closedOpen(9, 12);

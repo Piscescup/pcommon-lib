@@ -46,6 +46,7 @@
         <module>pcommon-diff</module>
         <module>pcommon-stream</module>
         <module>pcommon-io</module>
+        <module>pcommon-config</module>
         <module>pcommon-lib</module>
     </modules>
 

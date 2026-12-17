@@ -71,6 +71,11 @@
             <artifactId>pcommon-io</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <dependency>
+            <groupId>io.github.piscescup</groupId>
+            <artifactId>pcommon-config</artifactId>
+            <version>${project.version}</version>
+        </dependency>
     </dependencies>
 
     <profiles>
