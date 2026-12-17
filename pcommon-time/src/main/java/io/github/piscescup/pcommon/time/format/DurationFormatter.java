@@ -17,12 +17,12 @@ import java.util.StringJoiner;
  * }</pre>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
 public final class DurationFormatter {
-    private enum Style { COMPACT, CHINESE, CLOCK }
+    private enum Style {COMPACT, CHINESE, CLOCK}
 
     private static final DurationFormatter COMPACT = new DurationFormatter(Style.COMPACT);
     private static final DurationFormatter CHINESE = new DurationFormatter(Style.CHINESE);

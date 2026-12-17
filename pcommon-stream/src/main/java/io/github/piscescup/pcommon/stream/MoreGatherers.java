@@ -2,16 +2,8 @@ package io.github.piscescup.pcommon.stream;
 
 import io.github.piscescup.pcommon.lang.pair.Pair;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Objects;
-import java.util.function.BiFunction;
-import java.util.function.BiPredicate;
-import java.util.function.BinaryOperator;
-import java.util.function.Function;
-import java.util.function.Predicate;
+import java.util.*;
+import java.util.function.*;
 import java.util.stream.Gatherer;
 
 import static io.github.piscescup.pcommon.lang.validation.NullValidation.requireNonNull;
@@ -31,12 +23,13 @@ import static io.github.piscescup.pcommon.lang.validation.NullValidation.require
  * }</pre>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
 public final class MoreGatherers {
-    private MoreGatherers() {}
+    private MoreGatherers() {
+    }
 
     private static final class Previous<T> {
         boolean present;
@@ -57,15 +50,15 @@ public final class MoreGatherers {
      * one key per distinct value for the duration of the evaluation.
      *
      * @param keyExtractor the function that computes each element's key
-     * @param <T> the element type
-     * @param <K> the key type
+     * @param <T>          the element type
+     * @param <K>          the key type
      * @return a gatherer that keeps the first occurrence of each key
      * @throws NullPointerException if the key extractor is null
      */
     public static <T, K> Gatherer<T, ?, T> distinctBy(Function<? super T, ? extends K> keyExtractor) {
         requireNonNull(keyExtractor, "keyExtractor");
         return Gatherer.ofSequential(HashSet<K>::new, (seen, element, downstream) ->
-                !seen.add(keyExtractor.apply(element)) || downstream.push(element));
+            !seen.add(keyExtractor.apply(element)) || downstream.push(element));
     }
 
     /**
@@ -84,8 +77,8 @@ public final class MoreGatherers {
      * key is retained. Keys are compared with {@link Objects#equals}.
      *
      * @param keyExtractor the function that computes each element's key
-     * @param <T> the element type
-     * @param <K> the key type
+     * @param <T>          the element type
+     * @param <K>          the key type
      * @return a gatherer that skips consecutive elements with the same key
      * @throws NullPointerException if the key extractor is null
      */
@@ -116,8 +109,8 @@ public final class MoreGatherers {
      * {@code [3, 5]}. The mapper may return null.
      *
      * @param mapper the function combining the previous and current elements
-     * @param <T> the element type
-     * @param <R> the result type
+     * @param <T>    the element type
+     * @param <R>    the result type
      * @return a gatherer of mapped adjacent pairs
      * @throws NullPointerException if the mapper is null
      */
@@ -144,15 +137,15 @@ public final class MoreGatherers {
      * Maps each element with its zero-based index. The mapper may return null.
      *
      * @param mapper the function receiving the index followed by the element
-     * @param <T> the element type
-     * @param <R> the result type
+     * @param <T>    the element type
+     * @param <R>    the result type
      * @return a gatherer of mapped values
      * @throws NullPointerException if the mapper is null
      */
     public static <T, R> Gatherer<T, ?, R> mapIndexed(BiFunction<? super Long, ? super T, ? extends R> mapper) {
         requireNonNull(mapper, "mapper");
         return Gatherer.ofSequential(Index::new, (index, element, downstream) ->
-                downstream.push(mapper.apply(index.next++, element)));
+            downstream.push(mapper.apply(index.next++, element)));
     }
 
     /**
@@ -160,14 +153,14 @@ public final class MoreGatherers {
      * and value. Skipped elements count toward the index.
      *
      * @param predicate the condition receiving the index followed by the element
-     * @param <T> the element type
+     * @param <T>       the element type
      * @return a gatherer of matching elements
      * @throws NullPointerException if the predicate is null
      */
     public static <T> Gatherer<T, ?, T> filterIndexed(BiPredicate<? super Long, ? super T> predicate) {
         requireNonNull(predicate, "predicate");
         return Gatherer.ofSequential(Index::new, (index, element, downstream) ->
-                !predicate.test(index.next++, element) || downstream.push(element));
+            !predicate.test(index.next++, element) || downstream.push(element));
     }
 
     /**
@@ -181,8 +174,8 @@ public final class MoreGatherers {
      * }</pre>
      *
      * @param keyExtractor the function that computes each element's key
-     * @param <T> the element type
-     * @param <K> the key type
+     * @param <T>          the element type
+     * @param <K>          the key type
      * @return a gatherer of nonempty chunks in encounter order
      * @throws NullPointerException if the key extractor is null
      */
@@ -217,7 +210,7 @@ public final class MoreGatherers {
      * If nothing matches, all elements are emitted.
      *
      * @param predicate the condition that ends the stream
-     * @param <T> the element type
+     * @param <T>       the element type
      * @return a gatherer of the inclusive prefix
      * @throws NullPointerException if the predicate is null
      */
@@ -234,7 +227,7 @@ public final class MoreGatherers {
      * trailing separator. Empty and single-element inputs pass through unchanged.
      *
      * @param separator the element to insert, possibly null
-     * @param <T> the element type
+     * @param <T>       the element type
      * @return a gatherer that alternates input elements and separators
      */
     public static <T> Gatherer<T, ?, T> intersperse(T separator) {
@@ -260,8 +253,8 @@ public final class MoreGatherers {
      * }</pre>
      *
      * @param canMerge the condition receiving the accumulated value and the next element
-     * @param merger the function combining the same two arguments
-     * @param <T> the element type
+     * @param merger   the function combining the same two arguments
+     * @param <T>      the element type
      * @return a gatherer of accumulated values in encounter order
      * @throws NullPointerException if either callback is null
      */

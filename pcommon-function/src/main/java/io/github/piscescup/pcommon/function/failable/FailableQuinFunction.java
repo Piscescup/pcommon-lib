@@ -20,9 +20,8 @@ import java.util.function.Function;
  * @param <X5> the type of the fifth argument to the function
  * @param <Y>  the type of the result of the function
  * @param <E>  the type of exception that may be thrown by this function
- *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -33,7 +32,7 @@ public interface FailableQuinFunction<X1, X2, X3, X4, X5, Y, E extends Throwable
      * Transforms the first argument before invoking this function.
      *
      * @param before the transformation to apply to the first argument
-     * @param <V> the new first argument type
+     * @param <V>    the new first argument type
      * @return the composed function
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -46,7 +45,7 @@ public interface FailableQuinFunction<X1, X2, X3, X4, X5, Y, E extends Throwable
      * Transforms the second argument before invoking this function.
      *
      * @param before the transformation to apply to the second argument
-     * @param <V> the new second argument type
+     * @param <V>    the new second argument type
      * @return the composed function
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -59,7 +58,7 @@ public interface FailableQuinFunction<X1, X2, X3, X4, X5, Y, E extends Throwable
      * Transforms the third argument before invoking this function.
      *
      * @param before the transformation to apply to the third argument
-     * @param <V> the new third argument type
+     * @param <V>    the new third argument type
      * @return the composed function
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -72,7 +71,7 @@ public interface FailableQuinFunction<X1, X2, X3, X4, X5, Y, E extends Throwable
      * Transforms the fourth argument before invoking this function.
      *
      * @param before the transformation to apply to the fourth argument
-     * @param <V> the new fourth argument type
+     * @param <V>    the new fourth argument type
      * @return the composed function
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -85,7 +84,7 @@ public interface FailableQuinFunction<X1, X2, X3, X4, X5, Y, E extends Throwable
      * Transforms the fifth argument before invoking this function.
      *
      * @param before the transformation to apply to the fifth argument
-     * @param <V> the new fifth argument type
+     * @param <V>    the new fifth argument type
      * @return the composed function
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -115,9 +114,9 @@ public interface FailableQuinFunction<X1, X2, X3, X4, X5, Y, E extends Throwable
      * caller of the composed function.
      *
      * @param after a function that may throw {@code E} when processing the result
-     * @param <V> the type of output of the {@code after} function, and of the composed function
+     * @param <V>   the type of output of the {@code after} function, and of the composed function
      * @return a composed {@code FailableQuinFunction} that first applies this function
-     *         and then applies the {@code after} function
+     * and then applies the {@code after} function
      * @throws NullPointerException if {@code after} is {@code null}
      * @see #andThen(Function)
      */
@@ -137,9 +136,9 @@ public interface FailableQuinFunction<X1, X2, X3, X4, X5, Y, E extends Throwable
      * caller of the composed function.
      *
      * @param after the function to apply to the result
-     * @param <V> the type of output of the {@code after} function, and of the composed function
+     * @param <V>   the type of output of the {@code after} function, and of the composed function
      * @return a composed {@code FailableQuinFunction} that first applies this function
-     *         and then applies the {@code after} function
+     * and then applies the {@code after} function
      * @throws NullPointerException if {@code after} is {@code null}
      * @see #andThenTry(FailableFunction)
      */
@@ -155,13 +154,13 @@ public interface FailableQuinFunction<X1, X2, X3, X4, X5, Y, E extends Throwable
      * Returns a {@code FailableQuinFunction} that always returns the given constant value.
      *
      * @param constant the constant value to return
-     * @param <X1> the type of the first argument to the function
-     * @param <X2> the type of the second argument to the function
-     * @param <X3> the type of the third argument to the function
-     * @param <X4> the type of the fourth argument to the function
-     * @param <X5> the type of the fifth argument to the function
-     * @param <Y>  the type of the constant and the result of the function
-     * @param <E>  the type of exception that may be thrown by the function
+     * @param <X1>     the type of the first argument to the function
+     * @param <X2>     the type of the second argument to the function
+     * @param <X3>     the type of the third argument to the function
+     * @param <X4>     the type of the fourth argument to the function
+     * @param <X5>     the type of the fifth argument to the function
+     * @param <Y>      the type of the constant and the result of the function
+     * @param <E>      the type of exception that may be thrown by the function
      * @return a function that always returns {@code constant}
      * @throws NullPointerException if {@code constant} is {@code null}
      */
@@ -175,13 +174,13 @@ public interface FailableQuinFunction<X1, X2, X3, X4, X5, Y, E extends Throwable
      * Returns the given function.
      *
      * @param function the function to return
-     * @param <X1> the type of the first argument to the function
-     * @param <X2> the type of the second argument to the function
-     * @param <X3> the type of the third argument to the function
-     * @param <X4> the type of the fourth argument to the function
-     * @param <X5> the type of the fifth argument to the function
-     * @param <Y>  the type of the result of the function
-     * @param <E>  the type of exception that may be thrown by the function
+     * @param <X1>     the type of the first argument to the function
+     * @param <X2>     the type of the second argument to the function
+     * @param <X3>     the type of the third argument to the function
+     * @param <X4>     the type of the fourth argument to the function
+     * @param <X5>     the type of the fifth argument to the function
+     * @param <Y>      the type of the result of the function
+     * @param <E>      the type of exception that may be thrown by the function
      * @return {@code function}
      * @throws NullPointerException if {@code function} is {@code null}
      */
@@ -197,13 +196,13 @@ public interface FailableQuinFunction<X1, X2, X3, X4, X5, Y, E extends Throwable
      * Returns the same function with narrower input types and wider result and exception types.
      *
      * @param function the function to be narrowed
-     * @param <X1> the type of the first argument to the function
-     * @param <X2> the type of the second argument to the function
-     * @param <X3> the type of the third argument to the function
-     * @param <X4> the type of the fourth argument to the function
-     * @param <X5> the type of the fifth argument to the function
-     * @param <Y>  the type of the result of the function
-     * @param <E>  the type of exception that may be thrown by the function
+     * @param <X1>     the type of the first argument to the function
+     * @param <X2>     the type of the second argument to the function
+     * @param <X3>     the type of the third argument to the function
+     * @param <X4>     the type of the fourth argument to the function
+     * @param <X5>     the type of the fifth argument to the function
+     * @param <Y>      the type of the result of the function
+     * @param <E>      the type of exception that may be thrown by the function
      * @return the given function with the requested types
      * @throws NullPointerException if {@code function} is {@code null}
      */

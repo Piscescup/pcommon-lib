@@ -10,7 +10,7 @@ package io.github.piscescup.pcommon.function.primitive;
  * {@link #applyAsShort}.
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -18,6 +18,7 @@ package io.github.piscescup.pcommon.function.primitive;
 public interface ShortQuinOperator {
     /**
      * Applies this function to the given arguments.
+     *
      * @param a the first operand
      * @param b the second operand
      * @param c the third operand

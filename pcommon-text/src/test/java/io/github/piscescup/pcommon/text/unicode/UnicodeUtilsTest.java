@@ -3,7 +3,8 @@ package io.github.piscescup.pcommon.text.unicode;
 import org.junit.jupiter.api.Test;
 
 import static io.github.piscescup.pcommon.text.unicode.UnicodeUtils.*;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class UnicodeUtilsTest {
     @Test

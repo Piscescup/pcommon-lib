@@ -11,51 +11,68 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class AnnotationUtilsTest {
     @Retention(RUNTIME)
-    @interface TagInfo {}
+    @interface TagInfo {
+    }
 
     @Retention(RUNTIME)
-    @interface ContainerInfo {}
+    @interface ContainerInfo {
+    }
 
     @Retention(RUNTIME)
     @TagInfo
     @Repeatable(Tags.class)
     @Inherited
-    @interface Tag { String value(); }
+    @interface Tag {
+        String value();
+    }
 
     @Retention(RUNTIME)
     @ContainerInfo
     @Inherited
-    @interface Tags { Tag[] value(); }
+    @interface Tags {
+        Tag[] value();
+    }
 
     @Retention(RUNTIME)
-    @interface OtherTags { Tag[] value(); }
+    @interface OtherTags {
+        Tag[] value();
+    }
 
     @Retention(RUNTIME)
-    @interface Labels { TagInfo[] value(); }
+    @interface Labels {
+        TagInfo[] value();
+    }
 
     @Retention(RUNTIME)
-    @interface Named { String name(); }
+    @interface Named {
+        String name();
+    }
 
     @Retention(RUNTIME)
     @Tag("meta-one")
     @Tag("meta-two")
-    @interface Group {}
+    @interface Group {
+    }
 
     @Retention(RUNTIME)
     @Tag("near")
-    @interface Marked {}
+    @interface Marked {
+    }
 
     @Retention(RUNTIME)
     @Marked
-    @interface Nested {}
+    @interface Nested {
+    }
 
     @Retention(RUNTIME)
     @Other
-    @interface Cycle {}
+    @interface Cycle {
+    }
 
     @Retention(RUNTIME)
     @Cycle
-    @interface Other {}
+    @interface Other {
+    }
 
     @Nested
     @Tag("direct")
@@ -65,21 +82,30 @@ class AnnotationUtilsTest {
         String field;
 
         @Cycle
-        void run() {}
+        void run() {
+        }
     }
 
-    static class Child extends Sample {}
+    static class Child extends Sample {
+    }
 
     @Test
     void doesNotTreatOrdinaryAnnotationArraysAsRepeatableContainers() {
-        @Labels({@TagInfo}) @Named(name = "example") class Labelled {}
+        @Labels({@TagInfo})
+        @Named(name = "example")
+        class Labelled {
+        }
         assertTrue(AnnotationUtils.hasAnnotation(Labelled.class, Labels.class));
         assertFalse(AnnotationUtils.hasAnnotation(Labelled.class, TagInfo.class));
     }
 
     @Test
     void sharedRepeatableTypesDoNotChangeTheNearestMatchOrPreventTermination() {
-        @Group @Tag("first") @Tag("second") class Combined {}
+        @Group
+        @Tag("first")
+        @Tag("second")
+        class Combined {
+        }
         assertEquals("first", AnnotationUtils.findAnnotation(Combined.class, Tag.class).orElseThrow().value());
         assertFalse(AnnotationUtils.hasAnnotation(Combined.class, Cycle.class));
     }
@@ -102,10 +128,18 @@ class AnnotationUtilsTest {
 
     @Test
     void searchesTheRepeatedTypeAndTheContainerOnlyForPresentAnnotations() {
-        @Tag("one") @Tag("two") class Repeated {}
-        class InheritedTags extends Repeated {}
-        @Tags({}) class Empty {}
-        @OtherTags({@Tag("other")}) class OrdinaryArray {}
+        @Tag("one")
+        @Tag("two")
+        class Repeated {
+        }
+        class InheritedTags extends Repeated {
+        }
+        @Tags({})
+        class Empty {
+        }
+        @OtherTags({@Tag("other")})
+        class OrdinaryArray {
+        }
 
         assertTrue(AnnotationUtils.hasAnnotation(Repeated.class, TagInfo.class));
         assertTrue(AnnotationUtils.hasAnnotation(InheritedTags.class, TagInfo.class));

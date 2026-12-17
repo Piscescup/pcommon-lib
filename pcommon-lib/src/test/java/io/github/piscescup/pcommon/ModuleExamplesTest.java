@@ -2,9 +2,13 @@ package io.github.piscescup.pcommon;
 
 import io.github.piscescup.pcommon.collect.ListUtils;
 import io.github.piscescup.pcommon.contract.Builder;
-import io.github.piscescup.pcommon.contract.ChangeSet;
 import io.github.piscescup.pcommon.contract.Snapshotable;
 import io.github.piscescup.pcommon.contract.StatisticsProvider;
+import io.github.piscescup.pcommon.contract.diff.Difference;
+import io.github.piscescup.pcommon.diff.CollectionDiff;
+import io.github.piscescup.pcommon.diff.CollectionSnapshot;
+import io.github.piscescup.pcommon.diff.ObjectDiffer;
+import io.github.piscescup.pcommon.diff.patch.PatchConflictException;
 import io.github.piscescup.pcommon.function.failable.FailableFunction;
 import io.github.piscescup.pcommon.io.FileUtils;
 import io.github.piscescup.pcommon.io.file.FileInfo;
@@ -39,7 +43,9 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Executable examples for the README, compiled against the aggregate dependency. */
+/**
+ * Executable examples for the README, compiled against the aggregate dependency.
+ */
 class ModuleExamplesTest {
     @Test
     void mergeOverlappingBookings() {
@@ -48,8 +54,8 @@ class ModuleExamplesTest {
         assertFalse(morning.contains(12));
 
         var merged = Stream.of(morning, Range.closedOpen(11, 14), Range.closedOpen(15, 17))
-                .gather(MoreGatherers.collapse(Range::overlaps, Range::span))
-                .toList();
+            .gather(MoreGatherers.collapse(Range::overlaps, Range::span))
+            .toList();
         assertEquals(List.of(Range.closedOpen(9, 14), Range.closedOpen(15, 17)), merged);
     }
 
@@ -71,7 +77,7 @@ class ModuleExamplesTest {
         Try<Integer> port = Try.of(() -> read.applyOrThrow("port.txt")).map(Integer::parseInt);
         assertEquals(443, port.getOrElse(8080));
         assertEquals(8080, Try.of(() -> read.applyOrThrow("missing.txt"))
-                .map(Integer::parseInt).getOrElse(8080));
+            .map(Integer::parseInt).getOrElse(8080));
     }
 
     @Test
@@ -93,11 +99,12 @@ class ModuleExamplesTest {
     @Test
     void compareConfigurationSnapshots(@TempDir Path directory) throws IOException {
         var configs = FileQuery.from(directory).recursive()
-                .excludeDirectory("target").filesOnly().extension("yaml");
+            .excludeDirectory("target").filesOnly().extension("yaml");
         Snapshotable<DirectorySnapshot, IOException> source = configs;
         var before = source.snapshot();
         FileUtils.writeAtomically(configs.root().resolve("app.yaml"), "port: 8080");
-        ChangeSet<Path> changes = before.diff(configs.snapshot());
+        Difference<Path> changes = before.diff(configs.snapshot());
+        assertTrue(changes.hasChanges());
         assertEquals(Set.of(Path.of("app.yaml")), changes.created());
         assertEquals(1, changes.size());
     }
@@ -133,11 +140,11 @@ class ModuleExamplesTest {
         FileUtils.touch(directory.resolve("tomorrow.log"), day.getUpperEndpoint());
 
         var logs = FileQuery.from(directory)
-                .recursive()
-                .excludeDirectory("target")
-                .filesOnly()
-                .filterName(WildcardMatcher.compile("*.log"))
-                .modifiedBetween(day);
+            .recursive()
+            .excludeDirectory("target")
+            .filesOnly()
+            .filterName(WildcardMatcher.compile("*.log"))
+            .modifiedBetween(day);
         try (var files = logs.stream()) {
             var largest = files.collect(MoreCollectors.topK(10, Comparator.comparing(FileInfo::size)));
             assertEquals(List.of("access.log", "app.log"), largest.stream().map(FileInfo::name).toList());
@@ -146,27 +153,69 @@ class ModuleExamplesTest {
 
     @Test
     void keepTheFirstEventForEachUser() {
-        record Event(int userId, String action) {}
+        record Event(int userId, String action) {
+        }
         var events = List.of(new Event(7, "login"), new Event(5, "open"), new Event(7, "logout"));
         var first = ListUtils.distinctBy(events, Event::userId);
         assertEquals(List.of(events.get(0), events.get(1)), first);
     }
 
     @Test
+    void compareUsersById() {
+        record User(long id, String name) {
+        }
+        var before = List.of(new User(1, "Bob"), new User(2, "Tom"));
+        var after = List.of(new User(1, "Alice"), new User(3, "Sam"));
+
+        var diff = CollectionDiff.byKey(before, after, User::id);
+        assertIterableEquals(List.of(new User(3, "Sam")), diff.created().items());
+        var change = diff.modified().find(1L).orElseThrow();
+        assertEquals(new User(1, "Bob"), change.before());
+        assertEquals(new User(1, "Alice"), change.after());
+        assertIterableEquals(List.of(2L), diff.deleted().identifiers());
+        assertEquals(3L, diff.size());
+    }
+
+    @Test
+    void auditAndApplySelectedUserChanges() {
+        record User(long id, String name, int version) {
+        }
+        var before = CollectionSnapshot.capture(List.of(new User(1, "Bob", 1), new User(2, "Jo", 1)), User::id);
+        var after = CollectionSnapshot.capture(List.of(new User(1, "Alice", 2), new User(2, "Jo", 2),
+            new User(3, "Sam", 1)), User::id);
+        var names = ObjectDiffer.<User>builder().field("name", User::name).build();
+        var diff = before.diff(after, names::equivalent);
+        assertEquals(2L, diff.size());
+        var edit = diff.modified().find(1L).orElseThrow();
+        var fields = names.diff(edit.before(), edit.after());
+        assertEquals(Set.of("name"), fields.modifiedFields());
+        assertEquals("Bob", fields.find("name").orElseThrow().before());
+
+        var patch = diff.filterIdentifiers(id -> id == 1L).toPatch();
+        var updated = patch.applyTo(before.entries());
+        assertEquals(new User(1, "Alice", 2), updated.get(1L));
+        assertEquals(new User(2, "Jo", 1), updated.get(2L));
+        assertFalse(updated.containsKey(3L));
+        assertThrows(PatchConflictException.class, () -> patch.applyTo(updated));
+        assertEquals(before.entries(), patch.reverse().applyTo(updated));
+    }
+
+    @Test
     void findTheTwoLargestIncreases() {
         var gaps = Stream.of(10, 15, 23, 30)
-                .gather(MoreGatherers.pairwise((previous, current) -> current - previous))
-                .collect(MoreCollectors.topK(2));
+            .gather(MoreGatherers.pairwise((previous, current) -> current - previous))
+            .collect(MoreCollectors.topK(2));
         assertEquals(List.of(8, 7), gaps);
     }
 
     @Test
     void reportInvalidInputWithoutLosingLaterValues() throws Exception {
-        record Item(long position, String text, Try<Integer> result) {}
+        record Item(long position, String text, Try<Integer> result) {
+        }
         var items = Splitter.on(',').trimResults().splitToStream("80, bad, 443")
-                .gather(MoreGatherers.mapIndexed((i, text) ->
-                        new Item(i + 1, text, Try.of(() -> Integer.parseInt(text)))))
-                .toList();
+            .gather(MoreGatherers.mapIndexed((i, text) ->
+                new Item(i + 1, text, Try.of(() -> Integer.parseInt(text)))))
+            .toList();
         assertEquals(80, items.getFirst().result().getOrThrow());
         assertEquals(2, items.get(1).position());
         assertEquals("bad", items.get(1).text());

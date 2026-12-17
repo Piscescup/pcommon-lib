@@ -129,6 +129,11 @@ public final class LineReader implements Closeable {
 
     /**
      * Creates independent readers with the selected settings.
+     *
+     * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
+     * Name: <b>Yuantong Ren</b>
+     * @version 1.0.0
+     * @since 1.0.0
      */
     public static final class Builder {
         private Charset charset = UTF_8;

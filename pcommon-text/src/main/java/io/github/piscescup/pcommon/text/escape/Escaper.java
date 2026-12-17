@@ -17,7 +17,7 @@ import java.util.function.IntFunction;
  * }</pre>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -31,27 +31,37 @@ public interface Escaper {
      */
     String escape(String input);
 
-    /** {@return an escaper for HTML text nodes that encodes ampersands and angle brackets} */
+    /**
+     * {@return an escaper for HTML text nodes that encodes ampersands and angle brackets}
+     */
     static Escaper htmlText() {
         return input -> translate(input, cp -> htmlReplacement(cp, false));
     }
 
-    /** {@return an escaper for quoted HTML attribute text that also encodes both quote characters} */
+    /**
+     * {@return an escaper for quoted HTML attribute text that also encodes both quote characters}
+     */
     static Escaper htmlAttribute() {
         return input -> translate(input, cp -> htmlReplacement(cp, true));
     }
 
-    /** {@return an escaper for the contents of a double-quoted Java string literal} */
+    /**
+     * {@return an escaper for the contents of a double-quoted Java string literal}
+     */
     static Escaper javaString() {
         return input -> translate(input, cp -> stringReplacement(cp, true));
     }
 
-    /** {@return an escaper for the contents of a JSON string} */
+    /**
+     * {@return an escaper for the contents of a JSON string}
+     */
     static Escaper jsonString() {
         return input -> translate(input, cp -> stringReplacement(cp, false));
     }
 
-    /** {@return a new builder for custom code point replacements} */
+    /**
+     * {@return a new builder for custom code point replacements}
+     */
     static Builder builder() {
         return new Builder();
     }
@@ -107,19 +117,20 @@ public interface Escaper {
      * Collects custom escapes. Building an escaper takes an independent snapshot.
      *
      * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
-     *                Name: <b>Yuantong Ren</b>
+     * Name: <b>Yuantong Ren</b>
      * @version 1.0.0
      * @since 1.0.0
      */
     final class Builder {
         private final Map<Integer, String> replacements = new HashMap<>();
 
-        private Builder() {}
+        private Builder() {
+        }
 
         /**
          * Sets or replaces the rule for one code point.
          *
-         * @param codePoint the original code point
+         * @param codePoint   the original code point
          * @param replacement the literal replacement, possibly empty to remove matches
          * @return this builder
          * @throws IllegalArgumentException if the code point is invalid
@@ -132,7 +143,9 @@ public interface Escaper {
             return this;
         }
 
-        /** {@return an immutable escaper using the current rules} */
+        /**
+         * {@return an immutable escaper using the current rules}
+         */
         public Escaper build() {
             Map<Integer, String> snapshot = Map.copyOf(replacements);
             return input -> translate(input, snapshot::get);

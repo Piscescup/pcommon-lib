@@ -1,10 +1,6 @@
 package io.github.piscescup.pcommon.text.split;
 
-import java.util.Arrays;
-import java.util.Iterator;
-import java.util.Map;
-import java.util.Objects;
-import java.util.StringJoiner;
+import java.util.*;
 
 /**
  * Immutable rules for joining objects in encounter order. By default a null
@@ -16,7 +12,7 @@ import java.util.StringJoiner;
  * }</pre>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -163,7 +159,7 @@ public final class Joiner {
      * delimiter rules. Keys and values are written literally without encoding.
      *
      * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
-     *                Name: <b>Yuantong Ren</b>
+     * Name: <b>Yuantong Ren</b>
      * @version 1.0.0
      * @since 1.0.0
      */

@@ -28,7 +28,7 @@ import static java.util.Objects.requireNonNull;
  * daylight saving transitions. All arguments must be non-null.</p>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -61,7 +61,7 @@ public final class WorkSchedule {
      */
     public boolean isWorkingTime(LocalDateTime time) {
         return calendar.isBusinessDay(time.toLocalDate())
-                && periods.stream().anyMatch(period -> period.contains(time.toLocalTime()));
+            && periods.stream().anyMatch(period -> period.contains(time.toLocalTime()));
     }
 
     /**
@@ -69,7 +69,7 @@ public final class WorkSchedule {
      * non-business days. Swapping the endpoints negates the duration.
      *
      * @param start the inclusive start for a forward interval
-     * @param end the exclusive end for a forward interval
+     * @param end   the exclusive end for a forward interval
      * @return the signed duration of scheduled work
      */
     public Duration workingDurationBetween(LocalDateTime start, LocalDateTime end) {
@@ -94,7 +94,14 @@ public final class WorkSchedule {
         return total;
     }
 
-    /** Configures the daily working periods of a schedule. */
+    /**
+     * Configures the daily working periods of a schedule.
+     *
+     * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
+     * Name: <b>Yuantong Ren</b>
+     * @version 1.0.0
+     * @since 1.0.0
+     */
     public static final class Builder {
         private final BusinessCalendar calendar;
         private final List<Range<LocalTime>> periods = new ArrayList<>();
@@ -107,7 +114,7 @@ public final class WorkSchedule {
          * Adds a period on the same day. Periods may touch and can be added in any order.
          *
          * @param start the inclusive opening time
-         * @param end the exclusive closing time
+         * @param end   the exclusive closing time
          * @return this builder
          * @throws IllegalArgumentException if the period is empty, crosses midnight or overlaps another period
          */

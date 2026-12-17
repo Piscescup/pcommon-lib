@@ -18,15 +18,25 @@ import static java.util.Objects.requireNonNull;
  * @since 1.0.0
  */
 public final class FileSignature {
-    /** The eight-byte PNG signature. */
+    /**
+     * The eight-byte PNG signature.
+     */
     public static final FileSignature PNG = ofHex("89504E470D0A1A0A");
-    /** The JPEG start marker and following marker prefix. */
+    /**
+     * The JPEG start marker and following marker prefix.
+     */
     public static final FileSignature JPEG = ofHex("FFD8FF");
-    /** The PDF header prefix. */
+    /**
+     * The PDF header prefix.
+     */
     public static final FileSignature PDF = ofHex("255044462D");
-    /** The ZIP local file header, absent in an empty archive. */
+    /**
+     * The ZIP local file header, absent in an empty archive.
+     */
     public static final FileSignature ZIP = ofHex("504B0304");
-    /** The Java class file magic number. */
+    /**
+     * The Java class file magic number.
+     */
     public static final FileSignature JAVA_CLASS = ofHex("CAFEBABE");
 
     private final long offset;

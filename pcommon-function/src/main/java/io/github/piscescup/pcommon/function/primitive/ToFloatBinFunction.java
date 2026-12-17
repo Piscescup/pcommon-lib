@@ -14,12 +14,10 @@ import io.github.piscescup.pcommon.lang.validation.NullValidation;
  *
  * @param <X1> the type of the first argument to the function
  * @param <X2> the type of the second argument to the function
- *
- * @see BinFunction
- *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see BinFunction
  * @since 1.0.0
  */
 @FunctionalInterface

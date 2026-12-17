@@ -22,9 +22,8 @@ import java.util.function.Predicate;
  * @param <X3> the type of the third argument to the predicate
  * @param <X4> the type of the fourth argument to the predicate
  * @param <X5> the type of the fifth argument to the predicate
- *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -35,7 +34,7 @@ public interface QuinPredicate<X1, X2, X3, X4, X5> {
      * Transforms the first argument before invoking this predicate.
      *
      * @param before the transformation to apply to the first argument
-     * @param <V> the new first argument type
+     * @param <V>    the new first argument type
      * @return the composed predicate
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -48,7 +47,7 @@ public interface QuinPredicate<X1, X2, X3, X4, X5> {
      * Transforms the second argument before invoking this predicate.
      *
      * @param before the transformation to apply to the second argument
-     * @param <V> the new second argument type
+     * @param <V>    the new second argument type
      * @return the composed predicate
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -61,7 +60,7 @@ public interface QuinPredicate<X1, X2, X3, X4, X5> {
      * Transforms the third argument before invoking this predicate.
      *
      * @param before the transformation to apply to the third argument
-     * @param <V> the new third argument type
+     * @param <V>    the new third argument type
      * @return the composed predicate
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -74,7 +73,7 @@ public interface QuinPredicate<X1, X2, X3, X4, X5> {
      * Transforms the fourth argument before invoking this predicate.
      *
      * @param before the transformation to apply to the fourth argument
-     * @param <V> the new fourth argument type
+     * @param <V>    the new fourth argument type
      * @return the composed predicate
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -87,7 +86,7 @@ public interface QuinPredicate<X1, X2, X3, X4, X5> {
      * Transforms the fifth argument before invoking this predicate.
      *
      * @param before the transformation to apply to the fifth argument
-     * @param <V> the new fifth argument type
+     * @param <V>    the new fifth argument type
      * @return the composed predicate
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -262,7 +261,7 @@ public interface QuinPredicate<X1, X2, X3, X4, X5> {
 
         final Map<QuinEntry<X1, X2, X3, X4, X5>, Boolean> cache = new ConcurrentHashMap<>();
 
-        return ( QuinPredicate<X1, X2, X3, X4, X5> & Memorized) (x1, x2, x3, x4, x5) -> {
+        return (QuinPredicate<X1, X2, X3, X4, X5> & Memorized) (x1, x2, x3, x4, x5) -> {
             QuinEntry<X1, X2, X3, X4, X5> entry = new QuinEntry<>(x1, x2, x3, x4, x5);
             return cache.computeIfAbsent(entry, e -> this.test(e.x1(), e.x2(), e.x3(), e.x4(), e.x5()));
         };
@@ -301,11 +300,11 @@ public interface QuinPredicate<X1, X2, X3, X4, X5> {
     /**
      * Narrows the given quin predicate to a specific type.
      *
-     * @param <X1> the type of the first argument to the predicate
-     * @param <X2> the type of the second argument to the predicate
-     * @param <X3> the type of the third argument to the predicate
-     * @param <X4> the type of the fourth argument to the predicate
-     * @param <X5> the type of the fifth argument to the predicate
+     * @param <X1>          the type of the first argument to the predicate
+     * @param <X2>          the type of the second argument to the predicate
+     * @param <X3>          the type of the third argument to the predicate
+     * @param <X4>          the type of the fourth argument to the predicate
+     * @param <X5>          the type of the fifth argument to the predicate
      * @param quinPredicate the quin predicate to narrow, must not be null
      * @return a narrowed quin predicate
      * @throws NullPointerException if the provided quinPredicate is null

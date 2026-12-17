@@ -53,7 +53,7 @@ class DateRangesTest {
 
         var parts = DateRanges.splitByMonth(Range.closedOpen(start, end));
         assertEquals(List.of(Range.closedOpen(start, feb), Range.closedOpen(feb, mar),
-                Range.closedOpen(mar, apr), Range.closedOpen(apr, end)), parts);
+            Range.closedOpen(mar, apr), Range.closedOpen(apr, end)), parts);
         assertThrows(UnsupportedOperationException.class, parts::clear);
     }
 
@@ -85,7 +85,7 @@ class DateRangesTest {
                 var expected = candidates.stream().filter(range::contains).toList();
                 assertEquals(expected, DateRanges.dates(range).toList());
                 for (var parts : List.of(DateRanges.splitByWeek(range), DateRanges.splitByMonth(range),
-                        DateRanges.splitByQuarter(range), DateRanges.splitByYear(range))) {
+                    DateRanges.splitByQuarter(range), DateRanges.splitByYear(range))) {
                     assertEquals(expected, parts.stream().flatMap(DateRanges::dates).toList());
                 }
             }
@@ -117,7 +117,7 @@ class DateRangesTest {
         assertEquals(List.of(finalDay), DateRanges.splitByWeek(finalDay));
         assertEquals(List.of(finalDay), DateRanges.splitByMonth(finalDay));
         for (var range : List.of(DateRanges.weekOf(max), DateRanges.monthOf(max),
-                DateRanges.quarterOf(max), DateRanges.yearOf(max))) {
+            DateRanges.quarterOf(max), DateRanges.yearOf(max))) {
             assertTrue(range.contains(max));
             assertEquals(BoundType.CLOSED, range.getUpperBoundType());
         }

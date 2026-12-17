@@ -41,7 +41,9 @@ class FileQueryTest {
             var iterator = entries.spliterator();
             assertNull(iterator.trySplit());
             assertSame(failure, assertThrows(IllegalStateException.class, () ->
-                iterator.tryAdvance(info -> { throw failure; })));
+                iterator.tryAdvance(info -> {
+                    throw failure;
+                })));
             assertFalse(iterator.tryAdvance(info -> fail("traversal should have closed")));
         }
         assertEquals(2, query.list().size());

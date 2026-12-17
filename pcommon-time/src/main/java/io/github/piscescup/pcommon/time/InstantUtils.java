@@ -9,19 +9,20 @@ import java.time.ZoneId;
  * timestamps stored as signed microseconds since the Unix epoch.
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
 public final class InstantUtils {
-    private InstantUtils() {}
+    private InstantUtils() {
+    }
 
     /**
      * {@return whether both instants fall on the same local date}
      *
-     * @param first the first instant
+     * @param first  the first instant
      * @param second the second instant
-     * @param zone the zone in which to compare dates
+     * @param zone   the zone in which to compare dates
      */
     public static boolean isSameDay(Instant first, Instant second, ZoneId zone) {
         return LocalDate.ofInstant(first, zone).equals(LocalDate.ofInstant(second, zone));

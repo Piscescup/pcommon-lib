@@ -14,7 +14,10 @@ import java.nio.charset.Charset;
 import java.nio.charset.CharsetDecoder;
 import java.nio.charset.CharsetEncoder;
 import java.nio.charset.CoderResult;
-import java.nio.file.*;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.OpenOption;
+import java.nio.file.Path;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.FileAttribute;
 import java.nio.file.attribute.FileTime;
@@ -103,21 +106,48 @@ class FileTailerFailureTest {
 
             @Override
             public SeekableByteChannel newByteChannel(Path path, Set<? extends OpenOption> options,
-                                                       FileAttribute<?>... attrs) {
+                                                      FileAttribute<?>... attrs) {
                 return new SeekableByteChannel() {
                     int reads;
 
-                    @Override public int read(ByteBuffer buffer) {
+                    @Override
+                    public int read(ByteBuffer buffer) {
                         assertEquals(1, ++reads, "a stalled read must not be retried in a loop");
                         return 0;
                     }
-                    @Override public long size() { return 5; }
-                    @Override public long position() { return 0; }
-                    @Override public SeekableByteChannel position(long next) { return this; }
-                    @Override public int write(ByteBuffer buffer) { return fail("unexpected write"); }
-                    @Override public SeekableByteChannel truncate(long size) { return fail("unexpected truncate"); }
-                    @Override public boolean isOpen() { return closes == 0; }
-                    @Override public void close() throws IOException {
+
+                    @Override
+                    public long size() {
+                        return 5;
+                    }
+
+                    @Override
+                    public long position() {
+                        return 0;
+                    }
+
+                    @Override
+                    public SeekableByteChannel position(long next) {
+                        return this;
+                    }
+
+                    @Override
+                    public int write(ByteBuffer buffer) {
+                        return fail("unexpected write");
+                    }
+
+                    @Override
+                    public SeekableByteChannel truncate(long size) {
+                        return fail("unexpected truncate");
+                    }
+
+                    @Override
+                    public boolean isOpen() {
+                        return closes == 0;
+                    }
+
+                    @Override
+                    public void close() throws IOException {
                         closes++;
                         throw closing;
                     }
@@ -141,22 +171,64 @@ class FileTailerFailureTest {
     }
 
     private record Generation(BasicFileAttributes source, Integer fileKey) implements BasicFileAttributes {
-        @Override public FileTime lastModifiedTime() { return source.lastModifiedTime(); }
-        @Override public FileTime lastAccessTime() { return source.lastAccessTime(); }
-        @Override public FileTime creationTime() { return source.creationTime(); }
-        @Override public boolean isRegularFile() { return source.isRegularFile(); }
-        @Override public boolean isDirectory() { return source.isDirectory(); }
-        @Override public boolean isSymbolicLink() { return source.isSymbolicLink(); }
-        @Override public boolean isOther() { return source.isOther(); }
-        @Override public long size() { return source.size(); }
+        @Override
+        public FileTime lastModifiedTime() {
+            return source.lastModifiedTime();
+        }
+
+        @Override
+        public FileTime lastAccessTime() {
+            return source.lastAccessTime();
+        }
+
+        @Override
+        public FileTime creationTime() {
+            return source.creationTime();
+        }
+
+        @Override
+        public boolean isRegularFile() {
+            return source.isRegularFile();
+        }
+
+        @Override
+        public boolean isDirectory() {
+            return source.isDirectory();
+        }
+
+        @Override
+        public boolean isSymbolicLink() {
+            return source.isSymbolicLink();
+        }
+
+        @Override
+        public boolean isOther() {
+            return source.isOther();
+        }
+
+        @Override
+        public long size() {
+            return source.size();
+        }
     }
 
-    /** Expands a full byte buffer to twice as many characters, including a line break after each byte. */
+    /**
+     * Expands a full byte buffer to twice as many characters, including a line break after each byte.
+     */
     private static final class OneLinePerByte extends Charset {
-        OneLinePerByte() { super("X-Line-Per-Byte", null); }
+        OneLinePerByte() {
+            super("X-Line-Per-Byte", null);
+        }
 
-        @Override public boolean contains(Charset other) { return other == this; }
-        @Override public CharsetEncoder newEncoder() { throw new UnsupportedOperationException(); }
+        @Override
+        public boolean contains(Charset other) {
+            return other == this;
+        }
+
+        @Override
+        public CharsetEncoder newEncoder() {
+            throw new UnsupportedOperationException();
+        }
 
         @Override
         public CharsetDecoder newDecoder() {

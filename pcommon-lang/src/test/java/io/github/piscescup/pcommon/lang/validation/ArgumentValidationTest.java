@@ -108,7 +108,7 @@ class ArgumentValidationTest {
         assertThrows(IllegalArgumentException.class, () -> ArgumentValidation.requiresNotBlank(null));
         assertThrows(IllegalArgumentException.class, () -> ArgumentValidation.requiresNotBlank(""));
         var failure = assertThrows(IllegalArgumentException.class,
-                () -> ArgumentValidation.requiresNotBlank("\t\u2003", () -> "blank"));
+            () -> ArgumentValidation.requiresNotBlank("\t\u2003", () -> "blank"));
         assertEquals("blank", failure.getMessage());
     }
 
@@ -120,7 +120,7 @@ class ArgumentValidationTest {
         requiresInRange(end.minusDays(1), month, "outside");
         ArgumentValidation.requiresInRange(start, month, () -> fail("message evaluated"));
         var failure = assertThrows(IllegalArgumentException.class,
-                () -> ArgumentValidation.requiresInRange(end, month, "outside"));
+            () -> ArgumentValidation.requiresInRange(end, month, "outside"));
         assertEquals("outside", failure.getMessage());
         ArgumentValidation.requiresInRange(2, Range.closed(4, 1, Comparator.reverseOrder()));
         assertThrows(IllegalArgumentException.class, () -> ArgumentValidation.requiresInRange(null, month));

@@ -16,9 +16,8 @@ import java.util.function.Function;
  * whose functional method is {@link #test(Object, double)}.
  *
  * @param <X> the type of the object argument
- *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -28,7 +27,7 @@ public interface ObjDoublePredicate<X> {
     /**
      * Evaluates this predicate on the given arguments.
      *
-     * @param x the object argument
+     * @param x     the object argument
      * @param value the {@code double}-valued argument
      * @return {@code true} if the arguments match the predicate
      */
@@ -83,7 +82,7 @@ public interface ObjDoublePredicate<X> {
      * Returns the curried form of this predicate.
      *
      * @return a function that accepts the object argument and returns a
-     *         predicate accepting the primitive argument
+     * predicate accepting the primitive argument
      */
     default Function<X, DoublePredicate> curried() {
         return x -> value -> test(x, value);
@@ -142,7 +141,7 @@ public interface ObjDoublePredicate<X> {
      * Narrows the given predicate to a specific object argument type.
      *
      * @param predicate the predicate to narrow
-     * @param <X> the target object argument type
+     * @param <X>       the target object argument type
      * @return the narrowed predicate
      * @throws NullPointerException if {@code predicate} is {@code null}
      */

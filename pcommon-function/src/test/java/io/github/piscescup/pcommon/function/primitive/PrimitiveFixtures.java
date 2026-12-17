@@ -6,7 +6,8 @@ import java.util.List;
 import java.util.function.Function;
 
 final class PrimitiveFixtures {
-    private PrimitiveFixtures() {}
+    private PrimitiveFixtures() {
+    }
 
     static final List<String> ARITIES = List.of("", "Bin", "Tri", "Quad", "Quin");
 

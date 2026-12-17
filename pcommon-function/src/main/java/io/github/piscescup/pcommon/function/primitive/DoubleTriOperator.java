@@ -10,7 +10,7 @@ package io.github.piscescup.pcommon.function.primitive;
  * {@link #applyAsDouble}.
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -19,6 +19,7 @@ public interface DoubleTriOperator {
 
     /**
      * Applies this function to the given arguments.
+     *
      * @param a the first argument
      * @param b the second argument
      * @param c the third argument

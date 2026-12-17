@@ -17,7 +17,7 @@ import java.util.function.Predicate;
  * }</pre>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -64,7 +64,7 @@ public final class WildcardMatcher implements Predicate<String> {
      * Checks a single input using the given wildcard expression.
      *
      * @param pattern the wildcard expression
-     * @param input the text to match
+     * @param input   the text to match
      * @return whether the whole input matches
      */
     public static boolean matches(String pattern, String input) {

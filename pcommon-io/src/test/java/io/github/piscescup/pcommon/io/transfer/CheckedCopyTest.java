@@ -8,11 +8,7 @@ import io.github.piscescup.pcommon.io.size.DataSize;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.EOFException;
-import java.io.IOException;
-import java.io.InputStream;
+import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -68,14 +64,16 @@ class CheckedCopyTest {
     @Test
     void retainsTheOriginalConstructorsAndValidatesDigestSettingsBeforeCopying() throws IOException {
         var size = DataSize.ofBytes(3);
-        var options = new CopyOptions(size, size, _ -> {}, () -> false);
+        var options = new CopyOptions(size, size, _ -> {
+        }, () -> false);
         var input = new ByteArrayInputStream("abc".getBytes(UTF_8));
         var result = IOUtils.copy(input, new ByteArrayOutputStream(), options);
         assertTrue(result.digest().isEmpty());
         assertTrue(options.newDigest().isEmpty());
         assertEquals(3, new CopyResult(size, Duration.ofSeconds(1)).bytesPerSecond());
         assertThrows(IllegalArgumentException.class, () -> CopyOptions.builder().digest("missing-digest").build());
-        assertThrows(IllegalArgumentException.class, () -> new CopyOptions(size, size, _ -> {}, () -> false,
+        assertThrows(IllegalArgumentException.class, () -> new CopyOptions(size, size, _ -> {
+        }, () -> false,
             Optional.empty(), Optional.of(SHA256)));
     }
 

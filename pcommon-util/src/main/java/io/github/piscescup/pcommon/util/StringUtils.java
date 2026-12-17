@@ -8,13 +8,14 @@ package io.github.piscescup.pcommon.util;
  * </p>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
 public final class StringUtils {
 
-    private StringUtils() {}
+    private StringUtils() {
+    }
 
     /**
      * An empty string constant: {@code ""}.
@@ -77,7 +78,7 @@ public final class StringUtils {
      *
      * @param string the string to check
      * @return {@code true} if the string is {@code null} or empty,
-     *         {@code false} otherwise
+     * {@code false} otherwise
      */
     public static boolean isEmpty(final String string) {
         return string == null || string.isEmpty();
@@ -88,7 +89,7 @@ public final class StringUtils {
      *
      * @param string the string to check
      * @return {@code true} if the string is not empty,
-     *         {@code false} otherwise
+     * {@code false} otherwise
      */
     public static boolean isNotEmpty(final String string) {
         return !isEmpty(string);
@@ -123,7 +124,7 @@ public final class StringUtils {
      *
      * @param string the string to check
      * @return {@code true} if the string is blank,
-     *         {@code false} otherwise
+     * {@code false} otherwise
      */
     public static boolean isBlank(final String string) {
         if (string == null) return true;
@@ -142,7 +143,7 @@ public final class StringUtils {
      *
      * @param string the string to check
      * @return {@code true} if the string is not blank,
-     *         {@code false} otherwise
+     * {@code false} otherwise
      */
     public static boolean isNotBlank(final String string) {
         return !isBlank(string);
@@ -162,7 +163,7 @@ public final class StringUtils {
      * Trims the given string or returns the specified default value
      * if the string is {@code null}.
      *
-     * @param string the string to trim
+     * @param string       the string to trim
      * @param defaultValue the value to return if the string is {@code null}
      * @return the trimmed string, or the default value if the string is {@code null}
      */
@@ -226,7 +227,7 @@ public final class StringUtils {
      *
      * @param s the input string, possibly null
      * @return {@code true} if at least one letter occurs and all letters are
-     *         uppercase, or {@code false} for null or empty input
+     * uppercase, or {@code false} for null or empty input
      */
     public static boolean isAllUpper(String s) {
         if (isEmpty(s)) return false;

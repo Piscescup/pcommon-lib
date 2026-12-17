@@ -60,9 +60,9 @@ class DurationUtilsTest {
     void distinguishesCarryIntoTheLastSecondFromOneNanosecondOfOverflow() {
         String prefix = "9223372036854775806s1999ms999us";
         assertEquals(Duration.ofSeconds(Long.MAX_VALUE, 999_999_999),
-                DurationUtils.parse(prefix + "999ns"));
+            DurationUtils.parse(prefix + "999ns"));
         assertEquals(Duration.ofSeconds(Long.MIN_VALUE), DurationUtils.parse("-" + prefix + "1000ns"));
-        for (String value : new String[] {prefix + "1000ns", "-" + prefix + "1001ns"}) {
+        for (String value : new String[]{prefix + "1000ns", "-" + prefix + "1001ns"}) {
             var failure = assertThrows(DateTimeParseException.class, () -> DurationUtils.parse(value));
             assertInstanceOf(ArithmeticException.class, failure.getCause());
         }
@@ -75,7 +75,7 @@ class DurationUtilsTest {
         var invalid = assertThrows(DateTimeParseException.class, () -> DurationUtils.parse(seconds + "12ux"));
         assertEquals(seconds.length() + 2, invalid.getErrorIndex());
         var overflow = assertThrows(DateTimeParseException.class,
-                () -> DurationUtils.parse("9".repeat(4096) + "d"));
+            () -> DurationUtils.parse("9".repeat(4096) + "d"));
         assertInstanceOf(ArithmeticException.class, overflow.getCause());
     }
 

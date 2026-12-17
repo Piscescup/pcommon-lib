@@ -22,9 +22,8 @@ import java.util.function.Function;
  * @param <X4> the type of the fourth argument to the function
  * @param <X5> the type of the fifth argument to the function
  * @param <Y>  the type of the result of the function
- *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -35,7 +34,7 @@ public interface QuinFunction<X1, X2, X3, X4, X5, Y> {
      * Transforms the first argument before invoking this function.
      *
      * @param before the transformation to apply to the first argument
-     * @param <V> the new first argument type
+     * @param <V>    the new first argument type
      * @return the composed function
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -48,7 +47,7 @@ public interface QuinFunction<X1, X2, X3, X4, X5, Y> {
      * Transforms the second argument before invoking this function.
      *
      * @param before the transformation to apply to the second argument
-     * @param <V> the new second argument type
+     * @param <V>    the new second argument type
      * @return the composed function
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -61,7 +60,7 @@ public interface QuinFunction<X1, X2, X3, X4, X5, Y> {
      * Transforms the third argument before invoking this function.
      *
      * @param before the transformation to apply to the third argument
-     * @param <V> the new third argument type
+     * @param <V>    the new third argument type
      * @return the composed function
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -74,7 +73,7 @@ public interface QuinFunction<X1, X2, X3, X4, X5, Y> {
      * Transforms the fourth argument before invoking this function.
      *
      * @param before the transformation to apply to the fourth argument
-     * @param <V> the new fourth argument type
+     * @param <V>    the new fourth argument type
      * @return the composed function
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -87,7 +86,7 @@ public interface QuinFunction<X1, X2, X3, X4, X5, Y> {
      * Transforms the fifth argument before invoking this function.
      *
      * @param before the transformation to apply to the fifth argument
-     * @param <V> the new fifth argument type
+     * @param <V>    the new fifth argument type
      * @return the composed function
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -197,7 +196,7 @@ public interface QuinFunction<X1, X2, X3, X4, X5, Y> {
      * Returns a composed function that first applies this function to
      * its input, and then applies the {@code after} function to the result.
      *
-     * @param <V> the type of output of the {@code after} function
+     * @param <V>   the type of output of the {@code after} function
      * @param after the function to apply after this function is applied
      * @return a composed function that first applies this function and then
      * applies the {@code after} function
@@ -258,12 +257,12 @@ public interface QuinFunction<X1, X2, X3, X4, X5, Y> {
      * Returns a {@code QuinFunction} that always returns the given constant value.
      *
      * @param constant the constant value to be returned
-     * @param <X1> the type of the first argument to the function
-     * @param <X2> the type of the second argument to the function
-     * @param <X3> the type of the third argument to the function
-     * @param <X4> the type of the fourth argument to the function
-     * @param <X5> the type of the fifth argument to the function
-     * @param <Y>  the type of the result of the function
+     * @param <X1>     the type of the first argument to the function
+     * @param <X2>     the type of the second argument to the function
+     * @param <X3>     the type of the third argument to the function
+     * @param <X4>     the type of the fourth argument to the function
+     * @param <X5>     the type of the fifth argument to the function
+     * @param <Y>      the type of the result of the function
      * @return a {@code QuinFunction} that always returns the specified constant
      * @throws NullPointerException if {@code constant} is {@code null}
      */
@@ -277,12 +276,12 @@ public interface QuinFunction<X1, X2, X3, X4, X5, Y> {
      * Returns a {@code QuinFunction} that is a reference to the provided function.
      *
      * @param function the quin-function to be returned; must not be {@code null}
-     * @param <X1> the type of the first argument to the function
-     * @param <X2> the type of the second argument to the function
-     * @param <X3> the type of the third argument to the function
-     * @param <X4> the type of the fourth argument to the function
-     * @param <X5> the type of the fifth argument to the function
-     * @param <Y>  the type of the result of the function
+     * @param <X1>     the type of the first argument to the function
+     * @param <X2>     the type of the second argument to the function
+     * @param <X3>     the type of the third argument to the function
+     * @param <X4>     the type of the fourth argument to the function
+     * @param <X5>     the type of the fifth argument to the function
+     * @param <Y>      the type of the result of the function
      * @return the non-null quin-function
      * @throws NullPointerException if the provided function is {@code null}
      */
@@ -294,12 +293,12 @@ public interface QuinFunction<X1, X2, X3, X4, X5, Y> {
     /**
      * Returns the same function with narrower input types and a wider result type.
      *
-     * @param <X1> the type of the first argument to the function
-     * @param <X2> the type of the second argument to the function
-     * @param <X3> the type of the third argument to the function
-     * @param <X4> the type of the fourth argument to the function
-     * @param <X5> the type of the fifth argument to the function
-     * @param <Y>  the type of the result of the function
+     * @param <X1>     the type of the first argument to the function
+     * @param <X2>     the type of the second argument to the function
+     * @param <X3>     the type of the third argument to the function
+     * @param <X4>     the type of the fourth argument to the function
+     * @param <X5>     the type of the fifth argument to the function
+     * @param <Y>      the type of the result of the function
      * @param function the quin-function to narrow
      * @return the given function with the requested types
      * @throws NullPointerException if the provided function is {@code null}

@@ -12,12 +12,10 @@ import io.github.piscescup.pcommon.lang.validation.NullValidation;
  * whose functional method is {@link #apply(short, short, short)}.
  *
  * @param <R> the type of the result of the function
- *
- * @see TriFunction
- *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see TriFunction
  * @since 1.0.0
  */
 @FunctionalInterface

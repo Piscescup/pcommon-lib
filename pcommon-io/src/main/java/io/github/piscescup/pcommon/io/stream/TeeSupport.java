@@ -4,7 +4,14 @@ import io.github.piscescup.pcommon.function.failable.FailableRunnable;
 
 import java.io.IOException;
 
-/** Flushes or closes both sides of a tee, retaining the first failure. */
+/**
+ * Flushes or closes both sides of a tee, retaining the first failure.
+ *
+ * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
+ * Name: <b>Yuantong Ren</b>
+ * @version 1.0.0
+ * @since 1.0.0
+ */
 final class TeeSupport {
     private TeeSupport() {
     }

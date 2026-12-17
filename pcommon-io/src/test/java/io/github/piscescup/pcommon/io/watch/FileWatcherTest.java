@@ -14,11 +14,7 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.BlockingQueue;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.FutureTask;
-import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static io.github.piscescup.pcommon.io.watch.FileChangeType.*;
@@ -224,7 +220,9 @@ class FileWatcherTest {
     void awaitRethrowsTheOriginalListenerError() throws Exception {
         var error = new AssertionError("listener");
         try (var watcher = FileQuery.from(root).watch().debounce(Duration.ZERO)
-            .onChanges(changes -> { throw error; }).start()) {
+            .onChanges(changes -> {
+                throw error;
+            }).start()) {
             Files.createFile(root.resolve("error"));
             assertSame(error, assertThrows(AssertionError.class, watcher::await));
             assertSame(error, watcher.failure().orElseThrow());
@@ -235,10 +233,10 @@ class FileWatcherTest {
     void permitsClosingFromAListenerAndDoesNotJoinItself() throws Exception {
         var reference = new AtomicReference<FileWatcher>();
         try (var watcher = FileQuery.from(root).watch().onChange(_ -> {
-            var current = reference.get();
-            assertThrows(IllegalStateException.class, current::await);
-            current.close();
-        }).onChange(_ -> fail("Later listener called after close"))
+                var current = reference.get();
+                assertThrows(IllegalStateException.class, current::await);
+                current.close();
+            }).onChange(_ -> fail("Later listener called after close"))
             .onChanges(_ -> fail("Already closed")).start()) {
             reference.set(watcher);
             Files.createFile(root.resolve("item"));

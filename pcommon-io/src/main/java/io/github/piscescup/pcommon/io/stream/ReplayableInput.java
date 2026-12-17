@@ -77,6 +77,11 @@ public final class ReplayableInput implements Closeable {
 
     /**
      * Configures independent captures of caller-owned inputs.
+     *
+     * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
+     * Name: <b>Yuantong Ren</b>
+     * @version 1.0.0
+     * @since 1.0.0
      */
     public static final class Builder {
         private DataSize threshold = DataSize.ofMebibytes(8);

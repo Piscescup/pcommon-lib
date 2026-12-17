@@ -28,7 +28,7 @@ import java.util.function.Supplier;
  * }</pre>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -53,7 +53,7 @@ public final class ArgumentValidation {
     /**
      * Requires non-blank text with a custom failure message.
      *
-     * @param value the text to check
+     * @param value   the text to check
      * @param message the failure message
      * @throws IllegalArgumentException if the text is null, empty or blank
      */
@@ -64,7 +64,7 @@ public final class ArgumentValidation {
     /**
      * Requires non-blank text and builds the message only on failure.
      *
-     * @param value the text to check
+     * @param value    the text to check
      * @param supplier the failure message supplier
      * @throws IllegalArgumentException if the text is null, empty or blank
      */
@@ -77,7 +77,7 @@ public final class ArgumentValidation {
      *
      * @param value the argument to check
      * @param range the permitted range
-     * @param <T> the argument type
+     * @param <T>   the argument type
      * @throws IllegalArgumentException if the value is null or outside the range
      */
     public static <T> void requiresInRange(T value, Range<? super T> range) {
@@ -87,10 +87,10 @@ public final class ArgumentValidation {
     /**
      * Requires a value in the given range with a custom failure message.
      *
-     * @param value the argument to check
-     * @param range the permitted range
+     * @param value   the argument to check
+     * @param range   the permitted range
      * @param message the failure message
-     * @param <T> the argument type
+     * @param <T>     the argument type
      * @throws IllegalArgumentException if the value is null or outside the range
      */
     public static <T> void requiresInRange(T value, Range<? super T> range, String message) {
@@ -100,10 +100,10 @@ public final class ArgumentValidation {
     /**
      * Requires a value in the given range and builds the message only on failure.
      *
-     * @param value the argument to check
-     * @param range the permitted range
+     * @param value    the argument to check
+     * @param range    the permitted range
      * @param supplier the failure message supplier
-     * @param <T> the argument type
+     * @param <T>      the argument type
      * @throws IllegalArgumentException if the value is null or outside the range
      */
     public static <T> void requiresInRange(T value, Range<? super T> range, Supplier<String> supplier) {
@@ -126,7 +126,7 @@ public final class ArgumentValidation {
      * Ensures that the given expression is {@code true}.
      *
      * @param expression the expression to validate
-     * @param message custom error message
+     * @param message    custom error message
      * @throws IllegalArgumentException if {@code expression} is {@code false}
      */
     public static void requiresTrue(boolean expression, String message) {
@@ -142,7 +142,7 @@ public final class ArgumentValidation {
      * The message supplier is only invoked if validation fails.
      *
      * @param expression the expression to validate
-     * @param supplier supplies the error message lazily
+     * @param supplier   supplies the error message lazily
      * @throws IllegalArgumentException if {@code expression} is {@code false}
      */
     public static void requiresTrue(boolean expression, Supplier<String> supplier) {
@@ -167,7 +167,7 @@ public final class ArgumentValidation {
      * Ensures that the given expression is {@code false}.
      *
      * @param expression the expression to validate
-     * @param message custom error message
+     * @param message    custom error message
      * @throws IllegalArgumentException if {@code expression} is {@code true}
      */
     public static void requiresFalse(boolean expression, String message) {
@@ -183,7 +183,7 @@ public final class ArgumentValidation {
      * The message supplier is evaluated only when validation fails.
      *
      * @param expression the expression to validate
-     * @param supplier supplies the error message lazily
+     * @param supplier   supplies the error message lazily
      * @throws IllegalArgumentException if {@code expression} is {@code true}
      */
     public static void requiresFalse(boolean expression, Supplier<String> supplier) {
@@ -206,7 +206,7 @@ public final class ArgumentValidation {
     /**
      * Ensures that the given integer is strictly positive ({@code > 0}).
      *
-     * @param number the value to validate
+     * @param number  the value to validate
      * @param message custom error message
      * @throws IllegalArgumentException if {@code number <= 0}
      */
@@ -220,7 +220,7 @@ public final class ArgumentValidation {
      * <p>
      * The message supplier is invoked only if validation fails.
      *
-     * @param number the value to validate
+     * @param number   the value to validate
      * @param supplier supplies the error message lazily
      * @throws IllegalArgumentException if {@code number <= 0}
      */
@@ -241,7 +241,7 @@ public final class ArgumentValidation {
     /**
      * Ensures that the given value is strictly positive ({@code > 0}).
      *
-     * @param number the value to validate
+     * @param number  the value to validate
      * @param message custom error message
      * @throws IllegalArgumentException if {@code number <= 0}
      */
@@ -254,7 +254,7 @@ public final class ArgumentValidation {
      *
      * <p>The message supplier is evaluated only when validation fails.
      *
-     * @param number the value to validate
+     * @param number   the value to validate
      * @param supplier supplies the error message lazily
      * @throws IllegalArgumentException if {@code number <= 0}
      */
@@ -276,7 +276,7 @@ public final class ArgumentValidation {
     /**
      * Ensures that the given integer is strictly negative ({@code < 0}).
      *
-     * @param number the value to validate
+     * @param number  the value to validate
      * @param message custom error message
      * @throws IllegalArgumentException if {@code number >= 0}
      */
@@ -287,7 +287,7 @@ public final class ArgumentValidation {
     /**
      * Ensures that the given integer is strictly negative ({@code < 0}).
      *
-     * @param number the value to validate
+     * @param number   the value to validate
      * @param supplier supplies the error message lazily
      * @throws IllegalArgumentException if {@code number >= 0}
      */
@@ -308,7 +308,7 @@ public final class ArgumentValidation {
     /**
      * Ensures that the given value is strictly negative ({@code < 0}).
      *
-     * @param number the value to validate
+     * @param number  the value to validate
      * @param message custom error message
      * @throws IllegalArgumentException if {@code number >= 0}
      */
@@ -321,7 +321,7 @@ public final class ArgumentValidation {
      *
      * <p>The message supplier is evaluated only when validation fails.
      *
-     * @param number the value to validate
+     * @param number   the value to validate
      * @param supplier supplies the error message lazily
      * @throws IllegalArgumentException if {@code number >= 0}
      */
@@ -373,11 +373,11 @@ public final class ArgumentValidation {
     /**
      * Ensures that the value is in the half-open range {@code [minInclusive, maxExclusive)}.
      *
-     * @param value the value to validate
+     * @param value        the value to validate
      * @param minInclusive the inclusive lower bound
      * @param maxExclusive the exclusive upper bound
      * @throws IllegalArgumentException if the value is outside the range or
-     *         {@code minInclusive >= maxExclusive}
+     *                                  {@code minInclusive >= maxExclusive}
      */
     public static void requiresInRange(int value, int minInclusive, int maxExclusive) {
         requiresInRange((long) value, minInclusive, maxExclusive);
@@ -386,12 +386,12 @@ public final class ArgumentValidation {
     /**
      * Ensures that the value is in the half-open range {@code [minInclusive, maxExclusive)}.
      *
-     * @param value the value to validate
+     * @param value        the value to validate
      * @param minInclusive the inclusive lower bound
      * @param maxExclusive the exclusive upper bound
-     * @param message custom error message
+     * @param message      custom error message
      * @throws IllegalArgumentException if the value is outside the range or
-     *         {@code minInclusive >= maxExclusive}
+     *                                  {@code minInclusive >= maxExclusive}
      */
     public static void requiresInRange(int value, int minInclusive, int maxExclusive, String message) {
         requiresInRange((long) value, minInclusive, maxExclusive, message);
@@ -402,12 +402,12 @@ public final class ArgumentValidation {
      *
      * <p>The message supplier is evaluated only when validation fails.
      *
-     * @param value the value to validate
+     * @param value        the value to validate
      * @param minInclusive the inclusive lower bound
      * @param maxExclusive the exclusive upper bound
-     * @param supplier supplies the error message lazily
+     * @param supplier     supplies the error message lazily
      * @throws IllegalArgumentException if the value is outside the range or
-     *         {@code minInclusive >= maxExclusive}
+     *                                  {@code minInclusive >= maxExclusive}
      */
     public static void requiresInRange(int value, int minInclusive, int maxExclusive, Supplier<String> supplier) {
         requiresInRange((long) value, minInclusive, maxExclusive, supplier);
@@ -416,11 +416,11 @@ public final class ArgumentValidation {
     /**
      * Ensures that the value is in the half-open range {@code [minInclusive, maxExclusive)}.
      *
-     * @param value the value to validate
+     * @param value        the value to validate
      * @param minInclusive the inclusive lower bound
      * @param maxExclusive the exclusive upper bound
      * @throws IllegalArgumentException if the value is outside the range or
-     *         {@code minInclusive >= maxExclusive}
+     *                                  {@code minInclusive >= maxExclusive}
      */
     public static void requiresInRange(long value, long minInclusive, long maxExclusive) {
         if (!isInRange(value, minInclusive, maxExclusive)) {
@@ -433,12 +433,12 @@ public final class ArgumentValidation {
     /**
      * Ensures that the value is in the half-open range {@code [minInclusive, maxExclusive)}.
      *
-     * @param value the value to validate
+     * @param value        the value to validate
      * @param minInclusive the inclusive lower bound
      * @param maxExclusive the exclusive upper bound
-     * @param message custom error message
+     * @param message      custom error message
      * @throws IllegalArgumentException if the value is outside the range or
-     *         {@code minInclusive >= maxExclusive}
+     *                                  {@code minInclusive >= maxExclusive}
      */
     public static void requiresInRange(long value, long minInclusive, long maxExclusive, String message) {
         requiresTrue(isInRange(value, minInclusive, maxExclusive), message);
@@ -449,12 +449,12 @@ public final class ArgumentValidation {
      *
      * <p>The message supplier is evaluated only when validation fails.
      *
-     * @param value the value to validate
+     * @param value        the value to validate
      * @param minInclusive the inclusive lower bound
      * @param maxExclusive the exclusive upper bound
-     * @param supplier supplies the error message lazily
+     * @param supplier     supplies the error message lazily
      * @throws IllegalArgumentException if the value is outside the range or
-     *         {@code minInclusive >= maxExclusive}
+     *                                  {@code minInclusive >= maxExclusive}
      */
     public static void requiresInRange(long value, long minInclusive, long maxExclusive, Supplier<String> supplier) {
         requiresTrue(isInRange(value, minInclusive, maxExclusive), supplier);
@@ -467,11 +467,11 @@ public final class ArgumentValidation {
     /**
      * Ensures that the value is in the closed range {@code [minInclusive, maxInclusive]}.
      *
-     * @param value the value to validate
+     * @param value        the value to validate
      * @param minInclusive the inclusive lower bound
      * @param maxInclusive the inclusive upper bound
      * @throws IllegalArgumentException if the value is outside the range or
-     *         {@code minInclusive > maxInclusive}
+     *                                  {@code minInclusive > maxInclusive}
      */
     public static void requiresInClosedRange(int value, int minInclusive, int maxInclusive) {
         requiresInClosedRange((long) value, minInclusive, maxInclusive);
@@ -480,12 +480,12 @@ public final class ArgumentValidation {
     /**
      * Ensures that the value is in the closed range {@code [minInclusive, maxInclusive]}.
      *
-     * @param value the value to validate
+     * @param value        the value to validate
      * @param minInclusive the inclusive lower bound
      * @param maxInclusive the inclusive upper bound
-     * @param message custom error message
+     * @param message      custom error message
      * @throws IllegalArgumentException if the value is outside the range or
-     *         {@code minInclusive > maxInclusive}
+     *                                  {@code minInclusive > maxInclusive}
      */
     public static void requiresInClosedRange(int value, int minInclusive, int maxInclusive, String message) {
         requiresInClosedRange((long) value, minInclusive, maxInclusive, message);
@@ -496,12 +496,12 @@ public final class ArgumentValidation {
      *
      * <p>The message supplier is evaluated only when validation fails.
      *
-     * @param value the value to validate
+     * @param value        the value to validate
      * @param minInclusive the inclusive lower bound
      * @param maxInclusive the inclusive upper bound
-     * @param supplier supplies the error message lazily
+     * @param supplier     supplies the error message lazily
      * @throws IllegalArgumentException if the value is outside the range or
-     *         {@code minInclusive > maxInclusive}
+     *                                  {@code minInclusive > maxInclusive}
      */
     public static void requiresInClosedRange(int value, int minInclusive, int maxInclusive, Supplier<String> supplier) {
         requiresInClosedRange((long) value, minInclusive, maxInclusive, supplier);
@@ -510,11 +510,11 @@ public final class ArgumentValidation {
     /**
      * Ensures that the value is in the closed range {@code [minInclusive, maxInclusive]}.
      *
-     * @param value the value to validate
+     * @param value        the value to validate
      * @param minInclusive the inclusive lower bound
      * @param maxInclusive the inclusive upper bound
      * @throws IllegalArgumentException if the value is outside the range or
-     *         {@code minInclusive > maxInclusive}
+     *                                  {@code minInclusive > maxInclusive}
      */
     public static void requiresInClosedRange(long value, long minInclusive, long maxInclusive) {
         if (!isInClosedRange(value, minInclusive, maxInclusive)) {
@@ -527,12 +527,12 @@ public final class ArgumentValidation {
     /**
      * Ensures that the value is in the closed range {@code [minInclusive, maxInclusive]}.
      *
-     * @param value the value to validate
+     * @param value        the value to validate
      * @param minInclusive the inclusive lower bound
      * @param maxInclusive the inclusive upper bound
-     * @param message custom error message
+     * @param message      custom error message
      * @throws IllegalArgumentException if the value is outside the range or
-     *         {@code minInclusive > maxInclusive}
+     *                                  {@code minInclusive > maxInclusive}
      */
     public static void requiresInClosedRange(long value, long minInclusive, long maxInclusive, String message) {
         requiresTrue(isInClosedRange(value, minInclusive, maxInclusive), message);
@@ -543,12 +543,12 @@ public final class ArgumentValidation {
      *
      * <p>The message supplier is evaluated only when validation fails.
      *
-     * @param value the value to validate
+     * @param value        the value to validate
      * @param minInclusive the inclusive lower bound
      * @param maxInclusive the inclusive upper bound
-     * @param supplier supplies the error message lazily
+     * @param supplier     supplies the error message lazily
      * @throws IllegalArgumentException if the value is outside the range or
-     *         {@code minInclusive > maxInclusive}
+     *                                  {@code minInclusive > maxInclusive}
      */
     public static void requiresInClosedRange(long value, long minInclusive, long maxInclusive, Supplier<String> supplier) {
         requiresTrue(isInClosedRange(value, minInclusive, maxInclusive), supplier);

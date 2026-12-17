@@ -17,10 +17,9 @@ import java.util.function.Function;
  *
  * @param <X1> the type of the first argument to the function
  * @param <X2> the type of the second argument to the function
- * @param <Y> the type of the result of the function
- *
+ * @param <Y>  the type of the result of the function
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -31,7 +30,7 @@ public interface BinFunction<X1, X2, Y> extends BiFunction<X1, X2, Y> {
      * Transforms the first argument before invoking this function.
      *
      * @param before the transformation to apply to the first argument
-     * @param <V> the new first argument type
+     * @param <V>    the new first argument type
      * @return the composed function
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -44,7 +43,7 @@ public interface BinFunction<X1, X2, Y> extends BiFunction<X1, X2, Y> {
      * Transforms the second argument before invoking this function.
      *
      * @param before the transformation to apply to the second argument
-     * @param <V> the new second argument type
+     * @param <V>    the new second argument type
      * @return the composed function
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -54,13 +53,17 @@ public interface BinFunction<X1, X2, Y> extends BiFunction<X1, X2, Y> {
     }
 
     /**
+     * Adapts this function to accept its arguments in a single {@link BinEntry}.
+     *
      * @return a unary function that applies this function to the entry components in order
      */
     default Function<BinEntry<X1, X2>, Y> tupled() {
         return entry -> apply(entry.x1(), entry.x2());
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     default <V> BinFunction<X1, X2, V> andThen(Function<? super Y, ? extends V> after) {
         NullValidation.requireNonNull(after);
@@ -71,13 +74,13 @@ public interface BinFunction<X1, X2, Y> extends BiFunction<X1, X2, Y> {
      * Converts nested unary functions into a single binary function.
      *
      * @param curried the curried function
-     * @param <X1> the first argument type
-     * @param <X2> the second argument type
-     * @param <Y> the result type
+     * @param <X1>    the first argument type
+     * @param <X2>    the second argument type
+     * @param <Y>     the result type
      * @return the uncurried function
      */
     static <X1, X2, Y> BinFunction<X1, X2, Y> fromCurried(
-            Function<? super X1, ? extends Function<? super X2, ? extends Y>> curried) {
+        Function<? super X1, ? extends Function<? super X2, ? extends Y>> curried) {
         NullValidation.requireNonNull(curried);
         return (x1, x2) -> curried.apply(x1).apply(x2);
     }
@@ -161,9 +164,9 @@ public interface BinFunction<X1, X2, Y> extends BiFunction<X1, X2, Y> {
      * The input arguments are ignored.
      *
      * @param constant the constant value to return
-     * @param <X1> the type of the first argument
-     * @param <X2> the type of the second argument
-     * @param <Y>  the type of the result
+     * @param <X1>     the type of the first argument
+     * @param <X2>     the type of the second argument
+     * @param <Y>      the type of the result
      * @return a constant binary function
      * @throws NullPointerException if {@code constant} is {@code null}
      */
@@ -179,9 +182,9 @@ public interface BinFunction<X1, X2, Y> extends BiFunction<X1, X2, Y> {
      * This method is primarily intended for API symmetry and readability.
      *
      * @param binFunc the binary function
-     * @param <X1> the type of the first argument
-     * @param <X2> the type of the second argument
-     * @param <Y>  the type of the result
+     * @param <X1>    the type of the first argument
+     * @param <X2>    the type of the second argument
+     * @param <Y>     the type of the result
      * @return the given function
      * @throws NullPointerException if {@code binFunc} is {@code null}
      */
@@ -194,9 +197,9 @@ public interface BinFunction<X1, X2, Y> extends BiFunction<X1, X2, Y> {
      * Returns the same function with narrower input types and a wider result type.
      *
      * @param binFunc the binary function to narrow
-     * @param <X1> the target first argument type
-     * @param <X2> the target second argument type
-     * @param <Y>  the target result type
+     * @param <X1>    the target first argument type
+     * @param <X2>    the target second argument type
+     * @param <Y>     the target result type
      * @return the given function with the requested types
      * @throws NullPointerException if {@code binFunc} is {@code null}
      */

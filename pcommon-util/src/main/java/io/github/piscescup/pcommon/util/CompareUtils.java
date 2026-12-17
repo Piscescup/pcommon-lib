@@ -12,15 +12,17 @@ import java.util.Comparator;
  * Utilities for building lexicographical comparisons.
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
 public class CompareUtils {
-    private CompareUtils() {}
+    private CompareUtils() {
+    }
 
     /**
      * Creates a new {@code CompareBuilder} instance.
+     *
      * @return a new {@code CompareBuilder}
      */
     @Contract(value = " -> new", pure = true)
@@ -96,7 +98,7 @@ public class CompareUtils {
      * a single comparison operation.
      *
      * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
-     *                Name: <b>Yuantong Ren</b>
+     * Name: <b>Yuantong Ren</b>
      * @version 1.0.0
      * @since 1.0.0
      */
@@ -104,7 +106,8 @@ public class CompareUtils {
 
         private int comparison;
 
-        private CompareBuilder() {}
+        private CompareBuilder() {
+        }
 
         /**
          * Creates a new {@code CompareBuilder} instance.
@@ -316,7 +319,7 @@ public class CompareUtils {
         /**
          * Compares two {@code double} arrays.
          *
-         * @param self the first array
+         * @param self  the first array
          * @param other the second array
          * @return this builder instance for method chaining
          */
@@ -347,7 +350,7 @@ public class CompareUtils {
         /**
          * Compares two {@code boolean} arrays.
          *
-         * @param self the first array
+         * @param self  the first array
          * @param other the second array
          * @return this builder instance for method chaining
          */
@@ -363,8 +366,8 @@ public class CompareUtils {
          * Compares reference arrays lexicographically using natural element order.
          * Null arrays and null elements precede non-null values.
          *
-         * @param <T> the element type
-         * @param self the first array
+         * @param <T>   the element type
+         * @param self  the first array
          * @param other the second array
          * @return this builder instance for method chaining
          */
@@ -381,9 +384,9 @@ public class CompareUtils {
          * Null arrays precede non-null arrays. The comparator determines how
          * null elements are handled.
          *
-         * @param <T> the element type
-         * @param self the first array
-         * @param other the second array
+         * @param <T>        the element type
+         * @param self       the first array
+         * @param other      the second array
          * @param comparator the non-null element comparator
          * @return this builder instance for method chaining
          * @throws NullPointerException if comparison is needed and the comparator is null
@@ -409,7 +412,7 @@ public class CompareUtils {
          * @param comparator the comparator to use, or {@code null}
          * @return this builder instance for method chaining
          * @throws IllegalArgumentException if natural ordering requires a missing Comparable implementation
-         * @throws ClassCastException if the natural orderings are incompatible
+         * @throws ClassCastException       if the natural orderings are incompatible
          */
         public <T> @NotNull CompareBuilder compare(final T self, final T other, final Comparator<? super T> comparator) {
             return tryCompare(self, other, comparator);
@@ -439,10 +442,9 @@ public class CompareUtils {
          * @param other      the second object
          * @param comparator the comparator to use, or {@code null}
          * @return this builder instance for method chaining
-         *
          * @throws IllegalArgumentException if natural ordering is required but the
          *                                  objects do not implement {@link Comparable}
-         * @throws ClassCastException if natural ordering fails at runtime
+         * @throws ClassCastException       if natural ordering fails at runtime
          */
         public <T> CompareBuilder tryCompare(final T self, final T other, final Comparator<? super T> comparator) throws ClassCastException {
             if (comparison == 0) {
@@ -460,7 +462,7 @@ public class CompareUtils {
          * @return this builder instance for method chaining
          * @throws IllegalArgumentException if natural ordering is required but the
          *                                  objects do not implement {@link Comparable}
-         * @throws ClassCastException if natural ordering fails at runtime
+         * @throws ClassCastException       if natural ordering fails at runtime
          */
         public <T> CompareBuilder tryCompare(final T self, final T other) {
             return tryCompare(self, other, null);
@@ -475,7 +477,9 @@ public class CompareUtils {
             return comparison;
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public int buildAsInt() {
             return executeCompare();

@@ -27,7 +27,7 @@ import static io.github.piscescup.pcommon.lang.validation.StateValidation.checkS
  * An injected ticker makes measurements deterministic in tests.
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -42,16 +42,20 @@ public final class Stopwatch {
     /**
      * A named interval of running time between consecutive lap boundaries.
      *
-     * @param name the lap label
+     * @param name    the lap label
      * @param elapsed the duration of this lap alone
+     * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
+     * Name: <b>Yuantong Ren</b>
+     * @version 1.0.0
+     * @since 1.0.0
      */
     public record Lap(String name, Duration elapsed) {
         /**
          * Creates a lap with a non-blank name and a non-negative duration.
          *
-         * @param name the lap label
+         * @param name    the lap label
          * @param elapsed the duration of this lap alone
-         * @throws NullPointerException if either argument is null
+         * @throws NullPointerException     if either argument is null
          * @throws IllegalArgumentException if name is blank or elapsed is negative
          */
         public Lap {
@@ -160,8 +164,8 @@ public final class Stopwatch {
      *
      * @param name a non-blank label
      * @return the duration of this lap alone
-     * @throws IllegalStateException if stopped or the ticker moved backwards
-     * @throws NullPointerException if name is null
+     * @throws IllegalStateException    if stopped or the ticker moved backwards
+     * @throws NullPointerException     if name is null
      * @throws IllegalArgumentException if name is blank
      */
     public Duration lap(String name) {
@@ -198,9 +202,9 @@ public final class Stopwatch {
      * Times one invocation using the given ticker. Task failures propagate unchanged.
      *
      * @param ticker the nanosecond source
-     * @param task the action to run
+     * @param task   the action to run
      * @return its elapsed duration
-     * @throws NullPointerException if either argument is null
+     * @throws NullPointerException  if either argument is null
      * @throws IllegalStateException if the ticker moved backwards
      */
     public static Duration measure(Ticker ticker, Runnable task) {
@@ -214,7 +218,7 @@ public final class Stopwatch {
      * Times one invocation using the system ticker. Task failures propagate unchanged.
      *
      * @param task the operation to run
-     * @param <T> the result type
+     * @param <T>  the result type
      * @return the result, possibly containing a null value, and its elapsed duration
      * @throws NullPointerException if task is null
      */
@@ -226,10 +230,10 @@ public final class Stopwatch {
      * Times one invocation using the given ticker. Task failures propagate unchanged.
      *
      * @param ticker the nanosecond source
-     * @param task the operation to run
-     * @param <T> the result type
+     * @param task   the operation to run
+     * @param <T>    the result type
      * @return the result, possibly containing a null value, and its elapsed duration
-     * @throws NullPointerException if either argument is null
+     * @throws NullPointerException  if either argument is null
      * @throws IllegalStateException if the ticker moved backwards
      */
     public static <T> TimedResult<T> measure(Ticker ticker, Supplier<? extends T> task) {

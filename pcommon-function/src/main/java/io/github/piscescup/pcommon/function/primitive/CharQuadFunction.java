@@ -12,12 +12,10 @@ import io.github.piscescup.pcommon.lang.validation.NullValidation;
  * whose functional method is {@link #apply(char, char, char, char)}.
  *
  * @param <R> the type of the result of the function
- *
- * @see QuadFunction
- *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see QuadFunction
  * @since 1.0.0
  */
 @FunctionalInterface

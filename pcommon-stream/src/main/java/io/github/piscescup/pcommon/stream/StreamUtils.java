@@ -6,12 +6,7 @@ import io.github.piscescup.pcommon.function.QuinFunction;
 import io.github.piscescup.pcommon.function.TriFunction;
 import io.github.piscescup.pcommon.lang.pair.Pair;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Spliterator;
-import java.util.Spliterators;
+import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -39,18 +34,19 @@ import static io.github.piscescup.pcommon.lang.validation.NullValidation.require
  * }</pre>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
 public final class StreamUtils {
-    private StreamUtils() {}
+    private StreamUtils() {
+    }
 
     /**
      * Streams the elements of a collection, treating a missing collection as empty.
      *
      * @param collection the source collection, possibly null
-     * @param <T> the element type
+     * @param <T>        the element type
      * @return a sequential stream of the collection's elements
      */
     public static <T> Stream<T> ofNullable(Collection<T> collection) {
@@ -63,7 +59,7 @@ public final class StreamUtils {
      * to bound traversal of a nonempty cycle.
      *
      * @param collection the elements to repeat
-     * @param <T> the element type
+     * @param <T>        the element type
      * @return an infinite stream, or an empty stream if the collection is empty
      * @throws NullPointerException if the collection is null
      */
@@ -71,16 +67,16 @@ public final class StreamUtils {
         List<T> elements = new ArrayList<>(requireNonNull(collection, "collection"));
         if (elements.isEmpty()) return Stream.empty();
         return IntStream.iterate(0, i -> i + 1 == elements.size() ? 0 : i + 1)
-                .mapToObj(elements::get);
+            .mapToObj(elements::get);
     }
 
     /**
      * Pairs elements at matching positions up to the end of the shorter stream.
      *
-     * @param left the left elements
+     * @param left  the left elements
      * @param right the right elements
-     * @param <L> the left element type
-     * @param <R> the right element type
+     * @param <L>   the left element type
+     * @param <R>   the right element type
      * @return a stream of immutable pairs
      * @throws NullPointerException if either stream is null
      */
@@ -92,12 +88,12 @@ public final class StreamUtils {
      * Combines elements at matching positions until the shortest stream ends.
      * The mapper runs once per complete group of inputs.
      *
-     * @param first the first stream
+     * @param first  the first stream
      * @param second the second stream
      * @param mapper the function to apply to each group
-     * @param <A> the first element type
-     * @param <B> the second element type
-     * @param <R> the result type
+     * @param <A>    the first element type
+     * @param <B>    the second element type
+     * @param <R>    the result type
      * @return the mapped values in encounter order
      * @throws NullPointerException if any stream or the mapper is null
      */
@@ -116,14 +112,14 @@ public final class StreamUtils {
      * Combines elements at matching positions until the shortest stream ends.
      * The mapper runs once per complete group of inputs.
      *
-     * @param first the first stream
+     * @param first  the first stream
      * @param second the second stream
-     * @param third the third stream
+     * @param third  the third stream
      * @param mapper the function to apply to each group
-     * @param <A> the first element type
-     * @param <B> the second element type
-     * @param <C> the third element type
-     * @param <R> the result type
+     * @param <A>    the first element type
+     * @param <B>    the second element type
+     * @param <C>    the third element type
+     * @param <R>    the result type
      * @return the mapped values in encounter order
      * @throws NullPointerException if any stream or the mapper is null
      */
@@ -144,16 +140,16 @@ public final class StreamUtils {
      * Combines elements at matching positions until the shortest stream ends.
      * The mapper runs once per complete group of inputs.
      *
-     * @param first the first stream
+     * @param first  the first stream
      * @param second the second stream
-     * @param third the third stream
+     * @param third  the third stream
      * @param fourth the fourth stream
      * @param mapper the function to apply to each group
-     * @param <A> the first element type
-     * @param <B> the second element type
-     * @param <C> the third element type
-     * @param <D> the fourth element type
-     * @param <R> the result type
+     * @param <A>    the first element type
+     * @param <B>    the second element type
+     * @param <C>    the third element type
+     * @param <D>    the fourth element type
+     * @param <R>    the result type
      * @return the mapped values in encounter order
      * @throws NullPointerException if any stream or the mapper is null
      */
@@ -176,18 +172,18 @@ public final class StreamUtils {
      * Combines elements at matching positions until the shortest stream ends.
      * The mapper runs once per complete group of inputs.
      *
-     * @param first the first stream
+     * @param first  the first stream
      * @param second the second stream
-     * @param third the third stream
+     * @param third  the third stream
      * @param fourth the fourth stream
-     * @param fifth the fifth stream
+     * @param fifth  the fifth stream
      * @param mapper the function to apply to each group
-     * @param <A> the first element type
-     * @param <B> the second element type
-     * @param <C> the third element type
-     * @param <D> the fourth element type
-     * @param <E> the fifth element type
-     * @param <R> the result type
+     * @param <A>    the first element type
+     * @param <B>    the second element type
+     * @param <C>    the third element type
+     * @param <D>    the fourth element type
+     * @param <E>    the fifth element type
+     * @param <R>    the result type
      * @return the mapped values in encounter order
      * @throws NullPointerException if any stream or the mapper is null
      */
@@ -212,9 +208,9 @@ public final class StreamUtils {
      * Alternates elements starting on the left. When one stream ends,
      * the remaining elements of the other stream follow in order.
      *
-     * @param left the first stream
+     * @param left  the first stream
      * @param right the second stream
-     * @param <T> the common element type
+     * @param <T>   the common element type
      * @return the interleaved elements
      * @throws NullPointerException if either stream is null
      */
@@ -242,10 +238,10 @@ public final class StreamUtils {
      * {@link #cartesianProduct(Stream, Stream, BiFunction)} for traversal
      * order and buffering.
      *
-     * @param left the outer stream
+     * @param left  the outer stream
      * @param right the inner stream
-     * @param <L> the left element type
-     * @param <R> the right element type
+     * @param <L>   the left element type
+     * @param <R>   the right element type
      * @return all pairs, with the right component varying fastest
      * @throws NullPointerException if either stream is null
      */
@@ -266,12 +262,12 @@ public final class StreamUtils {
      *         (name, id) -> name + id).toList(); // [a1, a2, b1, b2]
      * }</pre>
      *
-     * @param left the outer stream
-     * @param right the inner stream
+     * @param left   the outer stream
+     * @param right  the inner stream
      * @param mapper the function to apply to each combination
-     * @param <L> the left element type
-     * @param <R> the right element type
-     * @param <T> the result type
+     * @param <L>    the left element type
+     * @param <R>    the right element type
+     * @param <T>    the result type
      * @return the mapped combinations, empty if either stream is empty
      * @throws NullPointerException if either stream or the mapper is null
      */

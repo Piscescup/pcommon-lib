@@ -14,7 +14,9 @@ import java.util.stream.Stream;
 import static io.github.piscescup.pcommon.function.primitive.PrimitiveFixtures.*;
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Exercises the same public composition contract across the primitive specializations. */
+/**
+ * Exercises the same public composition contract across the primitive specializations.
+ */
 class PrimitiveCompositionTest {
     private static final String PACKAGE = PrimitiveCompositionTest.class.getPackageName() + ".";
 
@@ -142,7 +144,9 @@ class PrimitiveCompositionTest {
         assertEquals(List.of("first", "second"), calls);
         calls.clear();
         var error = new IllegalStateException("stop");
-        var broken = callback(type, _ -> { throw error; });
+        var broken = callback(type, _ -> {
+            throw error;
+        });
         var chain = andThen.invoke(broken, second);
         assertSame(error, assertThrows(InvocationTargetException.class, () -> api.invoke(chain)).getCause());
         assertTrue(calls.isEmpty());

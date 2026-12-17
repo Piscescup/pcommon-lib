@@ -9,7 +9,7 @@ import io.github.piscescup.pcommon.lang.validation.NullValidation;
  * whose functional method is {@link #accept(char, char, char, char, char)}.</p>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */

@@ -2,15 +2,7 @@ package io.github.piscescup.pcommon.stream;
 
 import io.github.piscescup.pcommon.lang.pair.Pair;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.NoSuchElementException;
-import java.util.Optional;
-import java.util.PriorityQueue;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
@@ -31,22 +23,23 @@ import static io.github.piscescup.pcommon.lang.validation.NullValidation.require
  * }</pre>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
 public final class MoreCollectors {
-    private MoreCollectors() {}
+    private MoreCollectors() {
+    }
 
     /**
      * Selects the greatest elements in descending natural order. Duplicates
      * count separately and ties favor earlier elements.
      *
-     * @param k the maximum result size, possibly zero
+     * @param k   the maximum result size, possibly zero
      * @param <T> the comparable element type
      * @return a collector producing up to {@code k} elements
      * @throws IllegalArgumentException if {@code k} is negative
-     * @throws NullPointerException if the stream contains a null element
+     * @throws NullPointerException     if the stream contains a null element
      */
     public static <T extends Comparable<? super T>> Collector<T, ?, List<T>> topK(int k) {
         return nonNull(topK(k, Comparator.<T>naturalOrder()));
@@ -62,12 +55,12 @@ public final class MoreCollectors {
      *     .collect(MoreCollectors.topK(2, Comparator.comparingInt(String::length))); // [ddd, aa]
      * }</pre>
      *
-     * @param k the maximum result size, possibly zero
+     * @param k          the maximum result size, possibly zero
      * @param comparator the ordering, which may support null elements
-     * @param <T> the element type
+     * @param <T>        the element type
      * @return a collector producing up to {@code k} elements in descending order
      * @throws IllegalArgumentException if {@code k} is negative
-     * @throws NullPointerException if the comparator is null
+     * @throws NullPointerException     if the comparator is null
      */
     public static <T> Collector<T, ?, List<T>> topK(int k, Comparator<? super T> comparator) {
         return ranked(k, requireNonNull(comparator, "comparator").reversed());
@@ -77,11 +70,11 @@ public final class MoreCollectors {
      * Selects the least elements in ascending natural order. Duplicates
      * count separately and ties favor earlier elements.
      *
-     * @param k the maximum result size, possibly zero
+     * @param k   the maximum result size, possibly zero
      * @param <T> the comparable element type
      * @return a collector producing up to {@code k} elements
      * @throws IllegalArgumentException if {@code k} is negative
-     * @throws NullPointerException if the stream contains a null element
+     * @throws NullPointerException     if the stream contains a null element
      */
     public static <T extends Comparable<? super T>> Collector<T, ?, List<T>> bottomK(int k) {
         return nonNull(bottomK(k, Comparator.<T>naturalOrder()));
@@ -92,18 +85,19 @@ public final class MoreCollectors {
      * Ties retain encounter order, including at the cutoff. Each partial
      * result holds at most {@code k} elements.
      *
-     * @param k the maximum result size, possibly zero
+     * @param k          the maximum result size, possibly zero
      * @param comparator the ordering, which may support null elements
-     * @param <T> the element type
+     * @param <T>        the element type
      * @return a collector producing up to {@code k} elements in ascending order
      * @throws IllegalArgumentException if {@code k} is negative
-     * @throws NullPointerException if the comparator is null
+     * @throws NullPointerException     if the comparator is null
      */
     public static <T> Collector<T, ?, List<T>> bottomK(int k, Comparator<? super T> comparator) {
         return ranked(k, requireNonNull(comparator, "comparator"));
     }
 
-    private record Ranked<T>(T value, long position) {}
+    private record Ranked<T>(T value, long position) {
+    }
 
     private static <T> Collector<T, ?, List<T>> ranked(int k, Comparator<? super T> order) {
         if (k < 0) throw new IllegalArgumentException("k must be non-negative");
@@ -175,7 +169,7 @@ public final class MoreCollectors {
      * }</pre>
      *
      * @param comparator the ordering, which may support null elements
-     * @param <T> the element type
+     * @param <T>        the element type
      * @return a collector producing the minimum and maximum, or an empty optional for an empty stream
      * @throws NullPointerException if the comparator is null
      */
@@ -221,7 +215,7 @@ public final class MoreCollectors {
      *
      * @param <T> the element type
      * @return a collector producing the sole element
-     * @throws NoSuchElementException if the stream is empty
+     * @throws NoSuchElementException   if the stream is empty
      * @throws IllegalArgumentException if the stream contains more than one element
      */
     public static <T> Collector<T, ?, T> onlyElement() {
@@ -253,8 +247,8 @@ public final class MoreCollectors {
      * to the extractor unchanged and null keys form a single group.
      *
      * @param keyExtractor the function producing a key for each element
-     * @param <T> the element type
-     * @param <K> the key type
+     * @param <T>          the element type
+     * @param <K>          the key type
      * @return a collector mapping each key to its elements in order of first key occurrence
      * @throws NullPointerException if the key extractor is null
      */
@@ -276,10 +270,10 @@ public final class MoreCollectors {
      * }</pre>
      *
      * @param keyExtractor the function producing a key for each element
-     * @param valueMapper the function producing a value for each element
-     * @param <T> the element type
-     * @param <K> the key type
-     * @param <V> the value type
+     * @param valueMapper  the function producing a value for each element
+     * @param <T>          the element type
+     * @param <K>          the key type
+     * @param <V>          the value type
      * @return a collector mapping each key to an unmodifiable list of values
      * @throws NullPointerException if either function is null
      */

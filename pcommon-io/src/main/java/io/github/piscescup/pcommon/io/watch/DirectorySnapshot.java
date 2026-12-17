@@ -1,7 +1,7 @@
 package io.github.piscescup.pcommon.io.watch;
 
-import io.github.piscescup.pcommon.contract.Diffable;
 import io.github.piscescup.pcommon.contract.StatisticsProvider;
+import io.github.piscescup.pcommon.contract.diff.Diffable;
 import io.github.piscescup.pcommon.function.failable.FailableConsumer;
 import io.github.piscescup.pcommon.io.file.FileCollectors;
 import io.github.piscescup.pcommon.io.file.FileInfo;

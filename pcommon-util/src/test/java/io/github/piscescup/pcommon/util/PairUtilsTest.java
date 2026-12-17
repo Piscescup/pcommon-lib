@@ -35,13 +35,19 @@ class PairUtilsTest {
     void propagatesCheckedExceptionsWithoutWrappingOrRunningTheNextMapper() {
         var pair = Pair.of("key", 4);
         var failure = new IOException("failed");
-        FailableFunction<String, String, IOException> read = key -> { throw failure; };
+        FailableFunction<String, String, IOException> read = key -> {
+            throw failure;
+        };
         assertSame(failure, assertThrows(IOException.class, () ->
             PairUtils.mappedOrThrow(pair, read, value -> fail("right mapper ran"))));
         assertSame(failure, assertThrows(IOException.class, () ->
-            PairUtils.applyOrThrow(pair, (key, value) -> { throw failure; })));
+            PairUtils.applyOrThrow(pair, (key, value) -> {
+                throw failure;
+            })));
         assertSame(failure, assertThrows(IOException.class, () ->
-            PairUtils.acceptOrThrow(pair, (key, value) -> { throw failure; })));
+            PairUtils.acceptOrThrow(pair, (key, value) -> {
+                throw failure;
+            })));
     }
 
     @Test

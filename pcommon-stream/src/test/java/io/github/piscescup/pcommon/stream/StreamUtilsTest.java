@@ -37,15 +37,15 @@ class StreamUtilsTest {
     @Test
     void zipsThreeToFiveStreamsInArgumentOrderUpToTheShortestInput() {
         var three = StreamUtils.zip(Stream.of("a", "b"), Stream.of(1), Stream.of("x", "y"),
-                (a, b, c) -> a + b + c);
+            (a, b, c) -> a + b + c);
         assertEquals(List.of("a1x"), three.toList());
 
         var four = StreamUtils.zip(Stream.of("a", "b"), Stream.of(1, 2), Stream.of("x", "y"), Stream.of(3, 4, 5),
-                (a, b, c, d) -> a + b + c + d);
+            (a, b, c, d) -> a + b + c + d);
         assertEquals(List.of("a1x3", "b2y4"), four.toList());
 
         var five = StreamUtils.zip(Stream.of("a", "b"), Stream.of(1, 2), Stream.of("x"), Stream.of(3, 4),
-                Stream.of("!", "?"), (a, b, c, d, e) -> a + b + c + d + e);
+            Stream.of("!", "?"), (a, b, c, d, e) -> a + b + c + d + e);
         assertEquals(List.of("a1x3!"), five.toList());
     }
 
@@ -73,17 +73,17 @@ class StreamUtilsTest {
     @Test
     void composesSourcesGatherersAndCollectorsInEncounterOrder() {
         var gaps = StreamUtils.zip(Stream.of(10, 14, 21, 27).parallel(), Stream.of(0, 1, 2, 3), Integer::sum)
-                .gather(MoreGatherers.pairwise((previous, current) -> current - previous))
-                .collect(MoreCollectors.topK(2));
+            .gather(MoreGatherers.pairwise((previous, current) -> current - previous))
+            .collect(MoreCollectors.topK(2));
         assertEquals(List.of(8, 7), gaps);
     }
 
     @Test
     void alternatesFromTheLeftAndAppendsEitherRemainder() {
         assertEquals(Arrays.asList(1, null, 2, 3),
-                StreamUtils.interleave(Stream.of(1, 2, 3), Stream.of((Integer) null)).toList());
+            StreamUtils.interleave(Stream.of(1, 2, 3), Stream.of((Integer) null)).toList());
         assertEquals(List.of(1, 2, 3, 4),
-                StreamUtils.interleave(Stream.of(1), Stream.of(2, 3, 4)).toList());
+            StreamUtils.interleave(Stream.of(1), Stream.of(2, 3, 4)).toList());
         assertEquals(List.of(1, 2), StreamUtils.interleave(Stream.empty(), Stream.of(1, 2)).toList());
         assertTrue(StreamUtils.interleave(Stream.empty(), Stream.empty()).toList().isEmpty());
     }
@@ -112,7 +112,7 @@ class StreamUtilsTest {
         var product = StreamUtils.cartesianProduct(Stream.of("a", null), Stream.of(1, null).peek(seen::add));
         assertTrue(seen.isEmpty());
         assertEquals(List.of(Pair.of("a", 1), Pair.of("a", null), Pair.of(null, 1), Pair.of(null, null)),
-                product.toList());
+            product.toList());
         assertEquals(Arrays.asList(1, null), seen);
     }
 
@@ -136,9 +136,9 @@ class StreamUtilsTest {
     void closesAllFiveInputsAfterAShortCircuit() {
         var closed = new ArrayList<Integer>();
         try (var zipped = StreamUtils.zip(
-                Stream.of(1).onClose(() -> closed.add(1)), Stream.of(2).onClose(() -> closed.add(2)),
-                Stream.of(3).onClose(() -> closed.add(3)), Stream.of(4).onClose(() -> closed.add(4)),
-                Stream.of(5).onClose(() -> closed.add(5)), (a, b, c, d, e) -> a + b + c + d + e)) {
+            Stream.of(1).onClose(() -> closed.add(1)), Stream.of(2).onClose(() -> closed.add(2)),
+            Stream.of(3).onClose(() -> closed.add(3)), Stream.of(4).onClose(() -> closed.add(4)),
+            Stream.of(5).onClose(() -> closed.add(5)), (a, b, c, d, e) -> a + b + c + d + e)) {
             assertEquals(15, zipped.findFirst().orElseThrow());
         }
         assertEquals(List.of(1, 2, 3, 4, 5), closed);
@@ -149,8 +149,12 @@ class StreamUtilsTest {
         var first = new IllegalStateException("left");
         var second = new IllegalArgumentException("right");
         var stream = StreamUtils.interleave(
-                Stream.of(1).onClose(() -> { throw first; }),
-                Stream.of(2).onClose(() -> { throw second; }));
+            Stream.of(1).onClose(() -> {
+                throw first;
+            }),
+            Stream.of(2).onClose(() -> {
+                throw second;
+            }));
         assertSame(first, assertThrows(IllegalStateException.class, stream::close));
         assertArrayEquals(new Throwable[]{second}, first.getSuppressed());
         assertDoesNotThrow(stream::close);
@@ -168,7 +172,7 @@ class StreamUtilsTest {
         });
         consumed.count();
         var failure = assertThrows(IllegalStateException.class,
-                () -> StreamUtils.zip(first, consumed, last, (a, b, c) -> a + b + c));
+            () -> StreamUtils.zip(first, consumed, last, (a, b, c) -> a + b + c));
         assertEquals(List.of(1, 2, 3), closed);
         assertArrayEquals(new Throwable[]{closeFailure}, failure.getSuppressed());
     }
@@ -178,7 +182,9 @@ class StreamUtilsTest {
         var failure = new IllegalStateException("mapper");
         var closed = new ArrayList<String>();
         var product = StreamUtils.cartesianProduct(Stream.of(1).onClose(() -> closed.add("left")),
-                Stream.of(2).onClose(() -> closed.add("right")), (a, b) -> { throw failure; });
+            Stream.of(2).onClose(() -> closed.add("right")), (a, b) -> {
+                throw failure;
+            });
         assertSame(failure, assertThrows(IllegalStateException.class, () -> {
             try (product) {
                 product.toList();
@@ -193,11 +199,11 @@ class StreamUtilsTest {
         assertThrows(NullPointerException.class, () -> StreamUtils.zip(Stream.empty(), null));
         assertThrows(NullPointerException.class, () -> StreamUtils.zip(Stream.empty(), Stream.empty(), null));
         assertThrows(NullPointerException.class, () -> StreamUtils.zip(
-                Stream.empty(), Stream.empty(), null, (a, b, c) -> a));
+            Stream.empty(), Stream.empty(), null, (a, b, c) -> a));
         assertThrows(NullPointerException.class, () -> StreamUtils.zip(
-                Stream.empty(), Stream.empty(), Stream.empty(), Stream.empty(), null));
+            Stream.empty(), Stream.empty(), Stream.empty(), Stream.empty(), null));
         assertThrows(NullPointerException.class, () -> StreamUtils.zip(
-                Stream.empty(), Stream.empty(), Stream.empty(), Stream.empty(), Stream.empty(), null));
+            Stream.empty(), Stream.empty(), Stream.empty(), Stream.empty(), Stream.empty(), null));
         assertThrows(NullPointerException.class, () -> StreamUtils.interleave(null, Stream.empty()));
         assertThrows(NullPointerException.class, () -> StreamUtils.interleave(Stream.empty(), null));
         assertThrows(NullPointerException.class, () -> StreamUtils.cycle(null));

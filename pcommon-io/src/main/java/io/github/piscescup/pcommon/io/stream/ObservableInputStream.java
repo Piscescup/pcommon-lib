@@ -54,7 +54,14 @@ public final class ObservableInputStream extends FilterInputStream {
         return new Builder(requireNonNull(input, "input"));
     }
 
-    /** Registers callbacks for one input stream. */
+    /**
+     * Registers callbacks for one input stream.
+     *
+     * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
+     * Name: <b>Yuantong Ren</b>
+     * @version 1.0.0
+     * @since 1.0.0
+     */
     public static final class Builder implements io.github.piscescup.pcommon.contract.Builder<ObservableInputStream> {
         private final InputStream input;
         private final List<InputStreamObserver> observers = new ArrayList<>();
@@ -74,7 +81,9 @@ public final class ObservableInputStream extends FilterInputStream {
             return this;
         }
 
-        /** {@return a wrapper with a snapshot of the registrations, sharing the original source} */
+        /**
+         * {@return a wrapper with a snapshot of the registrations, sharing the original source}
+         */
         @Override
         public ObservableInputStream build() {
             return new ObservableInputStream(input, observers);

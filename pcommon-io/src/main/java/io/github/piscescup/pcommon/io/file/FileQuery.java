@@ -377,7 +377,7 @@ public final class FileQuery implements Snapshotable<DirectorySnapshot, IOExcept
      * directories contribute to the directory count.
      *
      * @return the counts, total size and file extrema
-     * @throws IOException if traversal or a checked filter fails
+     * @throws IOException         if traversal or a checked filter fails
      * @throws ArithmeticException if a count or byte total overflows
      */
     @Override
@@ -389,7 +389,7 @@ public final class FileQuery implements Snapshotable<DirectorySnapshot, IOExcept
      * Summarizes matching regular files in groups by final extension.
      *
      * @return an unmodifiable map, with the empty key for extensionless files
-     * @throws IOException if traversal or a checked filter fails
+     * @throws IOException         if traversal or a checked filter fails
      * @throws ArithmeticException if a count or byte total overflows
      */
     public Map<String, FileStatistics> statisticsByExtension() throws IOException {

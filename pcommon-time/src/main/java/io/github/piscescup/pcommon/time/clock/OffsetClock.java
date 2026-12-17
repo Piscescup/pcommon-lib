@@ -1,10 +1,6 @@
 package io.github.piscescup.pcommon.time.clock;
 
-import java.time.Clock;
-import java.time.DateTimeException;
-import java.time.Duration;
-import java.time.Instant;
-import java.time.ZoneId;
+import java.time.*;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static io.github.piscescup.pcommon.lang.validation.NullValidation.requireNonNull;
@@ -21,7 +17,7 @@ import static io.github.piscescup.pcommon.lang.validation.NullValidation.require
  * }</pre>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -37,7 +33,7 @@ public final class OffsetClock extends Clock {
     /**
      * Creates a clock in the base zone with an independently adjustable offset.
      *
-     * @param base the clock to read on every call to {@link #instant()}
+     * @param base   the clock to read on every call to {@link #instant()}
      * @param offset the initial shift, which may be negative
      * @return a new clock with the specified shift
      * @throws NullPointerException if either argument is null
@@ -73,7 +69,7 @@ public final class OffsetClock extends Clock {
      * @param delta the change to apply, which may be negative
      * @return the offset produced by this update
      * @throws NullPointerException if delta is null
-     * @throws ArithmeticException if the resulting offset overflows
+     * @throws ArithmeticException  if the resulting offset overflows
      */
     public Duration adjust(Duration delta) {
         requireNonNull(delta, "delta");
@@ -107,7 +103,7 @@ public final class OffsetClock extends Clock {
      * Reads the base clock and adds the current offset.
      *
      * @return the shifted instant
-     * @throws DateTimeException if the shifted instant is outside the supported range
+     * @throws DateTimeException   if the shifted instant is outside the supported range
      * @throws ArithmeticException if the calculation overflows
      */
     @Override

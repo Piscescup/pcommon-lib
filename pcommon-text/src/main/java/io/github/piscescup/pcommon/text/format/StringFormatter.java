@@ -13,19 +13,20 @@ import java.util.Objects;
  * }</pre>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
 public final class StringFormatter {
-    private StringFormatter() {}
+    private StringFormatter() {
+    }
 
     /**
      * Replaces positional placeholders in a single pass. Other braces and inserted
      * values are literal. Unused arguments are ignored and null values render as
      * {@code null}.
      *
-     * @param pattern the format string
+     * @param pattern   the format string
      * @param arguments the positional values
      * @return the rendered text
      * @throws IllegalArgumentException if a placeholder references a missing argument

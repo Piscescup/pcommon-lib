@@ -5,11 +5,7 @@ import io.github.piscescup.pcommon.util.counter.AtomicCounter;
 import io.github.piscescup.pcommon.util.counter.Counter;
 
 import java.lang.reflect.Array;
-import java.util.Arrays;
-import java.util.BitSet;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -21,12 +17,13 @@ import java.util.function.Supplier;
  * All NaN values match each other, while {@code +0.0} and {@code -0.0} are distinct.</p>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
 public final class ArrayUtils {
-    private ArrayUtils() {}
+    private ArrayUtils() {
+    }
 
     /**
      * Represents a constant value used to indicate that an index was not found.
@@ -983,8 +980,7 @@ public final class ArrayUtils {
         } else {
             throw new IllegalArgumentException("Arguments cannot both be null");
         }
-        @SuppressWarnings("unchecked")
-        final T[] newArray = (T[]) copyArrayGrow1(array, type);
+        @SuppressWarnings("unchecked") final T[] newArray = (T[]) copyArrayGrow1(array, type);
         newArray[newArray.length - 1] = element;
         return newArray;
     }
@@ -1265,10 +1261,10 @@ public final class ArrayUtils {
      *
      * @param array1 the first array, possibly null
      * @param array2 the second array, possibly null
-     * @param <T> the component type
+     * @param <T>    the component type
      * @return a new array, or null if both arrays are null
      * @throws IllegalArgumentException if an element of the second array
-     *         cannot be stored in an array of the first array's component type
+     *                                  cannot be stored in an array of the first array's component type
      * @see #append(Object[], Object[])
      * @since 1.0.0
      */
@@ -1310,13 +1306,13 @@ public final class ArrayUtils {
      * String[] names = ArrayUtils.append(new String[0], "alice", "bob");
      * }</pre>
      *
-     * @param array the source array, possibly empty
+     * @param array    the source array, possibly empty
      * @param elements the elements to append
-     * @param <T> the component type
+     * @param <T>      the component type
      * @return a new array with the same runtime type as the source
      * @throws NullPointerException if the source array is null
-     * @throws ArrayStoreException if an element cannot be stored in the result
-     * @throws ArithmeticException if the combined length overflows an int
+     * @throws ArrayStoreException  if an element cannot be stored in the result
+     * @throws ArithmeticException  if the combined length overflows an int
      * @see #addAll(Object[], Object[])
      * @since 1.0.0
      */
@@ -2311,8 +2307,8 @@ public final class ArrayUtils {
      * BitSet bs2 = ArrayUtils.indexesOf({'a', 'b', 'a', 'c', 'a'}, 'a', 1, 4);
      * }</pre>
      *
-     * @param array      the array to search in, may be {@code null}.
-     * @param target     the element to find.
+     * @param array               the array to search in, may be {@code null}.
+     * @param target              the element to find.
      * @param startIndexInclusive the starting index (inclusive) of the search range.
      * @param endIndexExclusive   the ending index (exclusive) of the search range.
      * @return a {@link BitSet} where each set bit corresponds to an index where the target element was found.
@@ -2349,8 +2345,8 @@ public final class ArrayUtils {
      * BitSet bs = ArrayUtils.indexesOf({1, 2, 1, 3, 1}, 1, 0, 5);
      * }</pre>
      *
-     * @param array      the array to search in, may be {@code null}.
-     * @param target     the element to find.
+     * @param array               the array to search in, may be {@code null}.
+     * @param target              the element to find.
      * @param startIndexInclusive the starting index (inclusive) of the search range.
      * @param endIndexExclusive   the ending index (exclusive) of the search range.
      * @return a {@link BitSet} where each set bit corresponds to an index where the target element was found.
@@ -2387,8 +2383,8 @@ public final class ArrayUtils {
      * BitSet bs = ArrayUtils.indexesOf({1, 2, 1, 3, 1}, 1, 0, 5);
      * }</pre>
      *
-     * @param array      the array to search in, may be {@code null}.
-     * @param target     the element to find.
+     * @param array               the array to search in, may be {@code null}.
+     * @param target              the element to find.
      * @param startIndexInclusive the starting index (inclusive) of the search range.
      * @param endIndexExclusive   the ending index (exclusive) of the search range.
      * @return a {@link BitSet} where each set bit corresponds to an index where the target element was found.
@@ -2425,8 +2421,8 @@ public final class ArrayUtils {
      * BitSet bs = ArrayUtils.indexesOf({1, 2, 1, 3, 1}, 1, 0, 5);
      * }</pre>
      *
-     * @param array      the array to search in, may be {@code null}.
-     * @param target     the element to find.
+     * @param array               the array to search in, may be {@code null}.
+     * @param target              the element to find.
      * @param startIndexInclusive the starting index (inclusive) of the search range.
      * @param endIndexExclusive   the ending index (exclusive) of the search range.
      * @return a {@link BitSet} where each set bit corresponds to an index where the target element was found.
@@ -2463,8 +2459,8 @@ public final class ArrayUtils {
      * BitSet bs = ArrayUtils.indexesOf({1L, 2L, 1L, 3L, 1L}, 1L, 0, 5);
      * }</pre>
      *
-     * @param array      the array to search in, may be {@code null}.
-     * @param target     the element to find.
+     * @param array               the array to search in, may be {@code null}.
+     * @param target              the element to find.
      * @param startIndexInclusive the starting index (inclusive) of the search range.
      * @param endIndexExclusive   the ending index (exclusive) of the search range.
      * @return a {@link BitSet} where each set bit corresponds to an index where the target element was found.
@@ -2501,8 +2497,8 @@ public final class ArrayUtils {
      * BitSet bs = ArrayUtils.indexesOf({1f, 2f, 1f, 3f, 1f}, 1f, 0, 5);
      * }</pre>
      *
-     * @param array      the array to search in, may be {@code null}.
-     * @param target     the element to find.
+     * @param array               the array to search in, may be {@code null}.
+     * @param target              the element to find.
      * @param startIndexInclusive the starting index (inclusive) of the search range.
      * @param endIndexExclusive   the ending index (exclusive) of the search range.
      * @return a {@link BitSet} where each set bit corresponds to an index where the target element was found.
@@ -2539,8 +2535,8 @@ public final class ArrayUtils {
      * BitSet bs = ArrayUtils.indexesOf({1.0, 2.0, 1.0, 3.0, 1.0}, 1.0, 0, 5);
      * }</pre>
      *
-     * @param array      the array to search in, may be {@code null}.
-     * @param target     the element to find.
+     * @param array               the array to search in, may be {@code null}.
+     * @param target              the element to find.
      * @param startIndexInclusive the starting index (inclusive) of the search range.
      * @param endIndexExclusive   the ending index (exclusive) of the search range.
      * @return a {@link BitSet} where each set bit corresponds to an index where the target element was found.
@@ -2577,8 +2573,8 @@ public final class ArrayUtils {
      * BitSet bs = ArrayUtils.indexesOf({true, false, true, false, true}, true, 0, 5);
      * }</pre>
      *
-     * @param array      the array to search in, may be {@code null}.
-     * @param target     the element to find.
+     * @param array               the array to search in, may be {@code null}.
+     * @param target              the element to find.
      * @param startIndexInclusive the starting index (inclusive) of the search range.
      * @param endIndexExclusive   the ending index (exclusive) of the search range.
      * @return a {@link BitSet} where each set bit corresponds to an index where the target element was found.
@@ -2616,11 +2612,11 @@ public final class ArrayUtils {
      * BitSet bs = ArrayUtils.indexesOf({"a", "b", "a", "c", "a"}, "a", 0, 5);
      * }</pre>
      *
-     * @param array      the array to search in, may be {@code null}.
-     * @param target     the element to find, may be {@code null}.
+     * @param array               the array to search in, may be {@code null}.
+     * @param target              the element to find, may be {@code null}.
      * @param startIndexInclusive the starting index (inclusive) of the search range.
      * @param endIndexExclusive   the ending index (exclusive) of the search range.
-     * @param <T>        the component type of the array.
+     * @param <T>                 the component type of the array.
      * @return a {@link BitSet} where each set bit corresponds to an index where the target element was found.
      * @throws IllegalArgumentException if {@code startIndexInclusive > endIndexExclusive}.
      * @since 1.0.0
@@ -2654,8 +2650,8 @@ public final class ArrayUtils {
      * BitSet bs = ArrayUtils.indexesOf({1, 2, 1, 3, 1}, 1, 1);
      * }</pre>
      *
-     * @param array      the array to search in.
-     * @param target     the element to find.
+     * @param array               the array to search in.
+     * @param target              the element to find.
      * @param startIndexInclusive the index to start searching from.
      * @return a {@link BitSet} of all indices where the element was found.
      * @since 1.0.0
@@ -2674,8 +2670,8 @@ public final class ArrayUtils {
      * BitSet bs = ArrayUtils.indexesOf({1, 2, 1, 3, 1}, 1, 1);
      * }</pre>
      *
-     * @param array      the array to search in.
-     * @param target     the element to find.
+     * @param array               the array to search in.
+     * @param target              the element to find.
      * @param startIndexInclusive the index to start searching from.
      * @return a {@link BitSet} of all indices where the element was found.
      * @since 1.0.0
@@ -2694,8 +2690,8 @@ public final class ArrayUtils {
      * BitSet bs = ArrayUtils.indexesOf({1, 2, 1, 3, 1}, 1, 1);
      * }</pre>
      *
-     * @param array      the array to search in.
-     * @param target     the element to find.
+     * @param array               the array to search in.
+     * @param target              the element to find.
      * @param startIndexInclusive the index to start searching from.
      * @return a {@link BitSet} of all indices where the element was found.
      * @since 1.0.0
@@ -2714,8 +2710,8 @@ public final class ArrayUtils {
      * BitSet bs = ArrayUtils.indexesOf({1L, 2L, 1L, 3L, 1L}, 1L, 1);
      * }</pre>
      *
-     * @param array      the array to search in.
-     * @param target     the element to find.
+     * @param array               the array to search in.
+     * @param target              the element to find.
      * @param startIndexInclusive the index to start searching from.
      * @return a {@link BitSet} of all indices where the element was found.
      * @since 1.0.0
@@ -2734,8 +2730,8 @@ public final class ArrayUtils {
      * BitSet bs = ArrayUtils.indexesOf({1f, 2f, 1f, 3f, 1f}, 1f, 1);
      * }</pre>
      *
-     * @param arrays     the array to search in.
-     * @param target     the element to find.
+     * @param arrays              the array to search in.
+     * @param target              the element to find.
      * @param startIndexInclusive the index to start searching from.
      * @return a {@link BitSet} of all indices where the element was found.
      * @since 1.0.0
@@ -2754,8 +2750,8 @@ public final class ArrayUtils {
      * BitSet bs = ArrayUtils.indexesOf({1.0, 2.0, 1.0, 3.0, 1.0}, 1.0, 1);
      * }</pre>
      *
-     * @param array      the array to search in.
-     * @param target     the element to find.
+     * @param array               the array to search in.
+     * @param target              the element to find.
      * @param startIndexInclusive the index to start searching from.
      * @return a {@link BitSet} of all indices where the element was found.
      * @since 1.0.0
@@ -2774,8 +2770,8 @@ public final class ArrayUtils {
      * BitSet bs = ArrayUtils.indexesOf({true, false, true, false, true}, true, 1);
      * }</pre>
      *
-     * @param array      the array to search in.
-     * @param target     the element to find.
+     * @param array               the array to search in.
+     * @param target              the element to find.
      * @param startIndexInclusive the index to start searching from.
      * @return a {@link BitSet} of all indices where the element was found.
      * @since 1.0.0
@@ -2794,8 +2790,8 @@ public final class ArrayUtils {
      * BitSet bs = ArrayUtils.indexesOf({'a', 'b', 'a', 'c', 'a'}, 'a', 1);
      * }</pre>
      *
-     * @param array      the array to search in.
-     * @param target     the element to find.
+     * @param array               the array to search in.
+     * @param target              the element to find.
      * @param startIndexInclusive the index to start searching from.
      * @return a {@link BitSet} of all indices where the element was found.
      * @since 1.0.0
@@ -2814,10 +2810,10 @@ public final class ArrayUtils {
      * BitSet bs = ArrayUtils.indexesOf({"a", "b", "a", "c", "a"}, "a", 1);
      * }</pre>
      *
-     * @param array      the array to search in.
-     * @param target     the element to find.
+     * @param array               the array to search in.
+     * @param target              the element to find.
      * @param startIndexInclusive the index to start searching from.
-     * @param <T>        the component type of the array.
+     * @param <T>                 the component type of the array.
      * @return a {@link BitSet} of all indices where the element was found.
      * @since 1.0.0
      */
@@ -4201,16 +4197,16 @@ public final class ArrayUtils {
      * // result is [0, 1, 2]
      * }</pre>
      *
-     * @param <T> the array type
-     * @param source the source array
+     * @param <T>       the array type
+     * @param source    the source array
      * @param sourcePos the first index to copy
-     * @param destPos the first index to populate
-     * @param length the number of elements to copy
+     * @param destPos   the first index to populate
+     * @param length    the number of elements to copy
      * @param allocator a function allocating at least the requested number of elements
      * @return the populated array
      * @throws IndexOutOfBoundsException if either range is invalid or its end overflows
-     * @throws ArrayStoreException if the source or destination is not an array or the types are incompatible
-     * @throws NullPointerException if the source, allocator or allocated array is null
+     * @throws ArrayStoreException       if the source or destination is not an array or the types are incompatible
+     * @throws NullPointerException      if the source, allocator or allocated array is null
      * @since 1.0.0
      */
     public static <T> T arraycopy(final T source, final int sourcePos, final int destPos, final int length,

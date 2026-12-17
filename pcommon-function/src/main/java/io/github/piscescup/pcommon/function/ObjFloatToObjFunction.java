@@ -1,7 +1,7 @@
 package io.github.piscescup.pcommon.function;
 
-import io.github.piscescup.pcommon.lang.entry.BinEntry;
 import io.github.piscescup.pcommon.function.primitive.FloatFunction;
+import io.github.piscescup.pcommon.lang.entry.BinEntry;
 import io.github.piscescup.pcommon.lang.validation.NullValidation;
 
 import java.util.Map;
@@ -17,9 +17,8 @@ import java.util.function.Function;
  *
  * @param <X> the type of the object argument
  * @param <Y> the type of the result
- *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -29,7 +28,7 @@ public interface ObjFloatToObjFunction<X, Y> {
     /**
      * Applies this function to the given arguments.
      *
-     * @param x the object argument
+     * @param x     the object argument
      * @param value the {@code float}-valued argument
      * @return the function result
      */
@@ -52,7 +51,7 @@ public interface ObjFloatToObjFunction<X, Y> {
      * applies the {@code after} function to its result.
      *
      * @param after the function to apply after this function
-     * @param <V> the result type of the composed function
+     * @param <V>   the result type of the composed function
      * @return the composed function
      * @throws NullPointerException if {@code after} is {@code null}
      */
@@ -67,7 +66,7 @@ public interface ObjFloatToObjFunction<X, Y> {
      * Returns the curried form of this function.
      *
      * @return a function that accepts the object argument and returns a
-     *         function accepting the primitive argument
+     * function accepting the primitive argument
      */
     default Function<X, FloatFunction<Y>> curried() {
         return x -> value -> apply(x, value);
@@ -107,8 +106,8 @@ public interface ObjFloatToObjFunction<X, Y> {
      * Returns a function that always returns the given constant.
      *
      * @param constant the constant result
-     * @param <X> the type of the object argument
-     * @param <Y> the type of the result
+     * @param <X>      the type of the object argument
+     * @param <Y>      the type of the result
      * @return a constant function
      * @throws NullPointerException if {@code constant} is {@code null}
      */
@@ -121,8 +120,8 @@ public interface ObjFloatToObjFunction<X, Y> {
      * Returns the given function.
      *
      * @param function the function to return
-     * @param <X> the type of the object argument
-     * @param <Y> the type of the result
+     * @param <X>      the type of the object argument
+     * @param <Y>      the type of the result
      * @return the given function
      * @throws NullPointerException if {@code function} is {@code null}
      */
@@ -137,8 +136,8 @@ public interface ObjFloatToObjFunction<X, Y> {
      * Narrows a function with broader input and narrower output bounds.
      *
      * @param function the function to narrow
-     * @param <X> the target object argument type
-     * @param <Y> the target result type
+     * @param <X>      the target object argument type
+     * @param <Y>      the target result type
      * @return the narrowed function
      * @throws NullPointerException if {@code function} is {@code null}
      */

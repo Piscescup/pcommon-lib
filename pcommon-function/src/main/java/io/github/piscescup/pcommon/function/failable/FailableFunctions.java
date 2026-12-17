@@ -18,7 +18,7 @@ import java.util.function.Supplier;
  * }</pre>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -30,8 +30,8 @@ public final class FailableFunctions {
      * Adapts a failable function for use as a {@link Function}.
      *
      * @param function the operation to invoke
-     * @param <X> the input type
-     * @param <Y> the result type
+     * @param <X>      the input type
+     * @param <Y>      the result type
      * @return the unchecked adapter
      * @throws NullPointerException if {@code function} is null
      */
@@ -52,7 +52,7 @@ public final class FailableFunctions {
      * Adapts a failable consumer for use as a {@link Consumer}.
      *
      * @param consumer the operation to invoke
-     * @param <X> the input type
+     * @param <X>      the input type
      * @return the unchecked adapter
      * @throws NullPointerException if {@code consumer} is null
      */
@@ -73,7 +73,7 @@ public final class FailableFunctions {
      * Adapts a failable predicate for use as a {@link Predicate}.
      *
      * @param predicate the condition to evaluate
-     * @param <X> the input type
+     * @param <X>       the input type
      * @return the unchecked adapter
      * @throws NullPointerException if {@code predicate} is null
      */
@@ -94,7 +94,7 @@ public final class FailableFunctions {
      * Adapts a failable supplier for use as a {@link Supplier}.
      *
      * @param supplier the operation to invoke
-     * @param <T> the result type
+     * @param <T>      the result type
      * @return the unchecked adapter
      * @throws NullPointerException if {@code supplier} is null
      */

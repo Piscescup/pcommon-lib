@@ -11,7 +11,8 @@
 
     <artifactId>pcommon-time</artifactId>
     <name>pcommon-time</name>
-    <description>Java time utilities, business calendars, interval partitioning and elapsed time measurement.</description>
+    <description>Java time utilities, business calendars, interval partitioning and elapsed time measurement.
+    </description>
 
     <dependencies>
         <dependency>

@@ -30,9 +30,8 @@ import static java.util.Objects.requireNonNull;
  * orderings, a strict gap between distinct endpoints is treated as nonempty.</p>
  *
  * @param <T> the element type
- *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -71,11 +70,11 @@ public final class Range<T> {
     /**
      * Creates a bounded range with explicit bound types in natural order.
      *
-     * @param lower the lower endpoint
+     * @param lower     the lower endpoint
      * @param lowerType the inclusion rule for the lower endpoint
-     * @param upper the upper endpoint
+     * @param upper     the upper endpoint
      * @param upperType the inclusion rule for the upper endpoint
-     * @param <T> the element type
+     * @param <T>       the element type
      * @return the range, possibly empty
      * @throws IllegalArgumentException if the lower endpoint follows the upper endpoint
      */
@@ -88,12 +87,12 @@ public final class Range<T> {
     /**
      * Creates a bounded range with explicit bound types and ordering.
      *
-     * @param lower the lower endpoint
-     * @param lowerType the inclusion rule for the lower endpoint
-     * @param upper the upper endpoint
-     * @param upperType the inclusion rule for the upper endpoint
+     * @param lower      the lower endpoint
+     * @param lowerType  the inclusion rule for the lower endpoint
+     * @param upper      the upper endpoint
+     * @param upperType  the inclusion rule for the upper endpoint
      * @param comparator the ordering of the elements
-     * @param <T> the element type
+     * @param <T>        the element type
      * @return the range, possibly empty
      * @throws IllegalArgumentException if the lower endpoint follows the upper endpoint
      */
@@ -119,7 +118,7 @@ public final class Range<T> {
      *
      * @param lower the lower endpoint
      * @param upper the upper endpoint
-     * @param <T> the element type
+     * @param <T>   the element type
      * @return the range, possibly empty
      * @throws IllegalArgumentException if the lower endpoint follows the upper endpoint
      */
@@ -130,10 +129,10 @@ public final class Range<T> {
     /**
      * Creates {@code [lower, upper]} in the supplied order.
      *
-     * @param lower the lower endpoint
-     * @param upper the upper endpoint
+     * @param lower      the lower endpoint
+     * @param upper      the upper endpoint
      * @param comparator the ordering of the elements
-     * @param <T> the element type
+     * @param <T>        the element type
      * @return the range, possibly empty
      * @throws IllegalArgumentException if the lower endpoint follows the upper endpoint
      */
@@ -146,7 +145,7 @@ public final class Range<T> {
      *
      * @param lower the lower endpoint
      * @param upper the upper endpoint
-     * @param <T> the element type
+     * @param <T>   the element type
      * @return the range, possibly empty
      * @throws IllegalArgumentException if the lower endpoint follows the upper endpoint
      */
@@ -157,10 +156,10 @@ public final class Range<T> {
     /**
      * Creates {@code (lower, upper)} in the supplied order.
      *
-     * @param lower the lower endpoint
-     * @param upper the upper endpoint
+     * @param lower      the lower endpoint
+     * @param upper      the upper endpoint
      * @param comparator the ordering of the elements
-     * @param <T> the element type
+     * @param <T>        the element type
      * @return the range, possibly empty
      * @throws IllegalArgumentException if the lower endpoint follows the upper endpoint
      */
@@ -173,7 +172,7 @@ public final class Range<T> {
      *
      * @param lower the lower endpoint
      * @param upper the upper endpoint
-     * @param <T> the element type
+     * @param <T>   the element type
      * @return the range, possibly empty
      * @throws IllegalArgumentException if the lower endpoint follows the upper endpoint
      */
@@ -184,10 +183,10 @@ public final class Range<T> {
     /**
      * Creates {@code [lower, upper)} in the supplied order.
      *
-     * @param lower the lower endpoint
-     * @param upper the upper endpoint
+     * @param lower      the lower endpoint
+     * @param upper      the upper endpoint
      * @param comparator the ordering of the elements
-     * @param <T> the element type
+     * @param <T>        the element type
      * @return the range, possibly empty
      * @throws IllegalArgumentException if the lower endpoint follows the upper endpoint
      */
@@ -200,7 +199,7 @@ public final class Range<T> {
      *
      * @param lower the lower endpoint
      * @param upper the upper endpoint
-     * @param <T> the element type
+     * @param <T>   the element type
      * @return the range, possibly empty
      * @throws IllegalArgumentException if the lower endpoint follows the upper endpoint
      */
@@ -211,10 +210,10 @@ public final class Range<T> {
     /**
      * Creates {@code (lower, upper]} in the supplied order.
      *
-     * @param lower the lower endpoint
-     * @param upper the upper endpoint
+     * @param lower      the lower endpoint
+     * @param upper      the upper endpoint
      * @param comparator the ordering of the elements
-     * @param <T> the element type
+     * @param <T>        the element type
      * @return the range, possibly empty
      * @throws IllegalArgumentException if the lower endpoint follows the upper endpoint
      */
@@ -226,7 +225,7 @@ public final class Range<T> {
      * Creates {@code [lower, +∞)} in natural order.
      *
      * @param lower the lower endpoint
-     * @param <T> the element type
+     * @param <T>   the element type
      * @return the range, possibly empty
      */
     public static <T extends Comparable<? super T>> Range<T> atLeast(T lower) {
@@ -236,9 +235,9 @@ public final class Range<T> {
     /**
      * Creates {@code [lower, +∞)} in the supplied order.
      *
-     * @param lower the lower endpoint
+     * @param lower      the lower endpoint
      * @param comparator the ordering of the elements
-     * @param <T> the element type
+     * @param <T>        the element type
      * @return the range, possibly empty
      */
     public static <T> Range<T> atLeast(T lower, Comparator<? super T> comparator) {
@@ -249,7 +248,7 @@ public final class Range<T> {
      * Creates {@code (lower, +∞)} in natural order.
      *
      * @param lower the lower endpoint
-     * @param <T> the element type
+     * @param <T>   the element type
      * @return the range, possibly empty
      */
     public static <T extends Comparable<? super T>> Range<T> greaterThan(T lower) {
@@ -259,9 +258,9 @@ public final class Range<T> {
     /**
      * Creates {@code (lower, +∞)} in the supplied order.
      *
-     * @param lower the lower endpoint
+     * @param lower      the lower endpoint
      * @param comparator the ordering of the elements
-     * @param <T> the element type
+     * @param <T>        the element type
      * @return the range, possibly empty
      */
     public static <T> Range<T> greaterThan(T lower, Comparator<? super T> comparator) {
@@ -272,7 +271,7 @@ public final class Range<T> {
      * Creates {@code (-∞, upper]} in natural order.
      *
      * @param upper the upper endpoint
-     * @param <T> the element type
+     * @param <T>   the element type
      * @return the range, possibly empty
      */
     public static <T extends Comparable<? super T>> Range<T> atMost(T upper) {
@@ -282,9 +281,9 @@ public final class Range<T> {
     /**
      * Creates {@code (-∞, upper]} in the supplied order.
      *
-     * @param upper the upper endpoint
+     * @param upper      the upper endpoint
      * @param comparator the ordering of the elements
-     * @param <T> the element type
+     * @param <T>        the element type
      * @return the range, possibly empty
      */
     public static <T> Range<T> atMost(T upper, Comparator<? super T> comparator) {
@@ -295,7 +294,7 @@ public final class Range<T> {
      * Creates {@code (-∞, upper)} in natural order.
      *
      * @param upper the upper endpoint
-     * @param <T> the element type
+     * @param <T>   the element type
      * @return the range, possibly empty
      */
     public static <T extends Comparable<? super T>> Range<T> lessThan(T upper) {
@@ -305,31 +304,39 @@ public final class Range<T> {
     /**
      * Creates {@code (-∞, upper)} in the supplied order.
      *
-     * @param upper the upper endpoint
+     * @param upper      the upper endpoint
      * @param comparator the ordering of the elements
-     * @param <T> the element type
+     * @param <T>        the element type
      * @return the range, possibly empty
      */
     public static <T> Range<T> lessThan(T upper, Comparator<? super T> comparator) {
         return create(Cut.belowAll(), Cut.upper(upper, OPEN), comparator);
     }
 
-    /** {@return whether the range has no elements} */
+    /**
+     * {@return whether the range has no elements}
+     */
     public boolean isEmpty() {
         return lower == null;
     }
 
-    /** {@return whether both sides are unbounded} */
+    /**
+     * {@return whether both sides are unbounded}
+     */
     public boolean isAll() {
         return !isEmpty() && lower.endpoint == null && upper.endpoint == null;
     }
 
-    /** {@return whether the range has a finite lower endpoint} */
+    /**
+     * {@return whether the range has a finite lower endpoint}
+     */
     public boolean hasLowerBound() {
         return !isEmpty() && lower.endpoint != null;
     }
 
-    /** {@return whether the range has a finite upper endpoint} */
+    /**
+     * {@return whether the range has a finite upper endpoint}
+     */
     public boolean hasUpperBound() {
         return !isEmpty() && upper.endpoint != null;
     }
@@ -388,7 +395,7 @@ public final class Range<T> {
      */
     public boolean contains(T value) {
         return value != null && !isEmpty()
-                && lower.before(value, comparator) && !upper.before(value, comparator);
+            && lower.before(value, comparator) && !upper.before(value, comparator);
     }
 
     /**
@@ -404,7 +411,7 @@ public final class Range<T> {
         if (isEmpty()) return false;
         requireCompatible(other);
         return !other.lower.hasValuesBefore(lower, comparator)
-                && !upper.hasValuesBefore(other.upper, comparator);
+            && !upper.hasValuesBefore(other.upper, comparator);
     }
 
     /**
@@ -420,7 +427,7 @@ public final class Range<T> {
         if (isAll() || other.isAll()) return true;
         requireCompatible(other);
         return lower.hasValuesBefore(other.upper, comparator)
-                && other.lower.hasValuesBefore(upper, comparator);
+            && other.lower.hasValuesBefore(upper, comparator);
     }
 
     /**
@@ -470,7 +477,7 @@ public final class Range<T> {
     @Override
     public boolean equals(Object other) {
         return other instanceof Range<?> range && Objects.equals(lower, range.lower)
-                && Objects.equals(upper, range.upper) && Objects.equals(comparator, range.comparator);
+            && Objects.equals(upper, range.upper) && Objects.equals(comparator, range.comparator);
     }
 
     @Override

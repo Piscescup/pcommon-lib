@@ -33,7 +33,10 @@ class DirectoryTraversalFailureTest {
             @Override
             public DirectoryStream<Path> newDirectoryStream(Path dir, DirectoryStream.Filter<? super Path> filter) {
                 return new DirectoryStream<>() {
-                    @Override public Iterator<Path> iterator() { throw opening; }
+                    @Override
+                    public Iterator<Path> iterator() {
+                        throw opening;
+                    }
 
                     @Override
                     public void close() throws IOException {
@@ -60,12 +63,22 @@ class DirectoryTraversalFailureTest {
                     @Override
                     public Iterator<Path> iterator() {
                         return new Iterator<>() {
-                            @Override public boolean hasNext() { throw new DirectoryIteratorException(failure); }
-                            @Override public Path next() { return fail("iteration must have stopped"); }
+                            @Override
+                            public boolean hasNext() {
+                                throw new DirectoryIteratorException(failure);
+                            }
+
+                            @Override
+                            public Path next() {
+                                return fail("iteration must have stopped");
+                            }
                         };
                     }
 
-                    @Override public void close() { closed.add(unwrap(dir)); }
+                    @Override
+                    public void close() {
+                        closed.add(unwrap(dir));
+                    }
                 };
             }
         };
@@ -102,7 +115,9 @@ class DirectoryTraversalFailureTest {
         var closed = new ArrayList<Path>();
         var fs = failingCloses(closed);
         var failure = new IOException("filter");
-        var query = FileQuery.from(fs.wrap(root)).filterIO(info -> { throw failure; });
+        var query = FileQuery.from(fs.wrap(root)).filterIO(info -> {
+            throw failure;
+        });
         try (var entries = query.stream()) {
             var reported = assertThrows(UncheckedIOException.class, entries::findFirst);
             assertSame(failure, reported.getCause());
@@ -120,7 +135,10 @@ class DirectoryTraversalFailureTest {
                 throws IOException {
                 var entries = super.newDirectoryStream(dir, filter);
                 return new DirectoryStream<>() {
-                    @Override public Iterator<Path> iterator() { return entries.iterator(); }
+                    @Override
+                    public Iterator<Path> iterator() {
+                        return entries.iterator();
+                    }
 
                     @Override
                     public void close() throws IOException {

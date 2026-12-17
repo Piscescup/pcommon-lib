@@ -19,7 +19,9 @@ class StatisticsProviderTest {
     @Test
     void propagatesCheckedFailures() {
         var failure = new IOException("scan");
-        StatisticsProvider<Integer, IOException> provider = () -> { throw failure; };
+        StatisticsProvider<Integer, IOException> provider = () -> {
+            throw failure;
+        };
         assertSame(failure, assertThrows(IOException.class, provider::statistics));
     }
 }

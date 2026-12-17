@@ -12,7 +12,7 @@ import io.github.piscescup.pcommon.lang.validation.NullValidation;
  * whose functional method is {@link #test(double, double)}.</p>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -25,7 +25,7 @@ public interface DoubleBinPredicate {
      * @param x1 the first input argument
      * @param x2 the second input argument
      * @return {@code true} if the input arguments match the predicate,
-     *         otherwise {@code false}
+     * otherwise {@code false}
      */
     boolean test(double x1, double x2);
 

@@ -2,14 +2,10 @@ package io.github.piscescup.pcommon.time;
 
 import org.junit.jupiter.api.Test;
 
-import java.time.DateTimeException;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
-import java.time.ZoneId;
+import java.time.*;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class DateTimeUtilsTest {
     private static final ZoneId NEW_YORK = ZoneId.of("America/New_York");
@@ -32,6 +28,6 @@ class DateTimeUtilsTest {
         assertThrows(DateTimeException.class, () -> DateTimeUtils.toInstantStrict(gap, NEW_YORK));
         assertThrows(DateTimeException.class, () -> DateTimeUtils.toInstantStrict(overlap, NEW_YORK));
         assertEquals(Instant.parse("2024-11-03T07:30:00Z"),
-                DateTimeUtils.toInstantStrict(overlap.plusHours(1), NEW_YORK));
+            DateTimeUtils.toInstantStrict(overlap.plusHours(1), NEW_YORK));
     }
 }

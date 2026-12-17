@@ -82,7 +82,8 @@ class CompareUtilsTest {
 
     @Test
     void supportsTypesWithoutNaturalOrderingWhenAComparatorIsProvided() {
-        record Box(int value) {}
+        record Box(int value) {
+        }
         var low = new Box(1);
         var high = new Box(2);
         var order = Comparator.comparingInt(Box::value);

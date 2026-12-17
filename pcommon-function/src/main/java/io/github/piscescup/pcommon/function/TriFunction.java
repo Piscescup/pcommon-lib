@@ -20,10 +20,9 @@ import java.util.function.Function;
  * @param <X1> the type of the first argument to the function
  * @param <X2> the type of the second argument to the function
  * @param <X3> the type of the third argument to the function
- * @param <Y> the type of the result of the function
- *
+ * @param <Y>  the type of the result of the function
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -34,7 +33,7 @@ public interface TriFunction<X1, X2, X3, Y> {
      * Transforms the first argument before invoking this function.
      *
      * @param before the transformation to apply to the first argument
-     * @param <V> the new first argument type
+     * @param <V>    the new first argument type
      * @return the composed function
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -47,7 +46,7 @@ public interface TriFunction<X1, X2, X3, Y> {
      * Transforms the second argument before invoking this function.
      *
      * @param before the transformation to apply to the second argument
-     * @param <V> the new second argument type
+     * @param <V>    the new second argument type
      * @return the composed function
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -60,7 +59,7 @@ public interface TriFunction<X1, X2, X3, Y> {
      * Transforms the third argument before invoking this function.
      *
      * @param before the transformation to apply to the third argument
-     * @param <V> the new third argument type
+     * @param <V>    the new third argument type
      * @return the composed function
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -70,6 +69,8 @@ public interface TriFunction<X1, X2, X3, Y> {
     }
 
     /**
+     * Adapts this function to accept its arguments in a single {@link TriEntry}.
+     *
      * @return a unary function that applies this function to the entry components in order
      */
     default Function<TriEntry<X1, X2, X3>, Y> tupled() {
@@ -80,14 +81,14 @@ public interface TriFunction<X1, X2, X3, Y> {
      * Converts nested unary functions into a single ternary function.
      *
      * @param curried the curried function
-     * @param <X1> the first argument type
-     * @param <X2> the second argument type
-     * @param <X3> the third argument type
-     * @param <Y> the result type
+     * @param <X1>    the first argument type
+     * @param <X2>    the second argument type
+     * @param <X3>    the third argument type
+     * @param <Y>     the result type
      * @return the uncurried function
      */
     static <X1, X2, X3, Y> TriFunction<X1, X2, X3, Y> fromCurried(
-            Function<? super X1, ? extends Function<? super X2, ? extends Function<? super X3, ? extends Y>>> curried) {
+        Function<? super X1, ? extends Function<? super X2, ? extends Function<? super X3, ? extends Y>>> curried) {
         NullValidation.requireNonNull(curried);
         return (x1, x2, x3) -> curried.apply(x1).apply(x2).apply(x3);
     }
@@ -132,8 +133,8 @@ public interface TriFunction<X1, X2, X3, Y> {
      * If evaluation of either function throws an exception, it is relayed to
      * the caller of the composed function.
      *
-     * @param <V> the type of output of the {@code after} function, and of the
-     * composed function
+     * @param <V>   the type of output of the {@code after} function, and of the
+     *              composed function
      * @param after the function to apply after this function is applied
      * @return a composed function that first applies this function and then
      * applies the {@code after} function
@@ -150,7 +151,7 @@ public interface TriFunction<X1, X2, X3, Y> {
      * at which point the result is computed.
      *
      * @return a function that accepts one argument and returns a function that accepts the next argument,
-     *         eventually returning the result of applying this function to its arguments
+     * eventually returning the result of applying this function to its arguments
      */
     default Function<X1, Function<X2, Function<X3, Y>>> curried() {
         return (X1 x1) -> (X2 x2) -> (X3 x3) -> this.apply(x1, x2, x3);
@@ -177,7 +178,7 @@ public interface TriFunction<X1, X2, X3, Y> {
     default TriFunction<X1, X2, X3, Y> memorized() {
         if (isMemorized()) return this;
         final Map<TriEntry<X1, X2, X3>, Y> cache = new ConcurrentHashMap<>();
-        return (TriFunction<X1, X2, X3, Y> & Memorized) (X1 x1, X2  x2, X3 x3) -> {
+        return (TriFunction<X1, X2, X3, Y> & Memorized) (X1 x1, X2 x2, X3 x3) -> {
             TriEntry<X1, X2, X3> triEntry = new TriEntry<>(x1, x2, x3);
             return cache.computeIfAbsent(triEntry, entry -> this.apply(entry.x1(), entry.x2(), entry.x3()));
         };
@@ -197,10 +198,10 @@ public interface TriFunction<X1, X2, X3, Y> {
     /**
      * Returns a function which always returns the given constant, regardless of the input arguments.
      *
-     * @param <X1> the type of the first argument to the function
-     * @param <X2> the type of the second argument to the function
-     * @param <X3> the type of the third argument to the function
-     * @param <R> the type of the result of the function
+     * @param <X1>     the type of the first argument to the function
+     * @param <X2>     the type of the second argument to the function
+     * @param <X3>     the type of the third argument to the function
+     * @param <R>      the type of the result of the function
      * @param constant the value to be returned by the resulting function
      * @return a function that accepts three arguments and always returns the specified constant
      * @throws NullPointerException if {@code constant} is {@code null}
@@ -213,10 +214,10 @@ public interface TriFunction<X1, X2, X3, Y> {
     /**
      * Returns the given tri-function directly.
      *
-     * @param <X1> the type of the first argument to the function
-     * @param <X2> the type of the second argument to the function
-     * @param <X3> the type of the third argument to the function
-     * @param <R>  the result type of the function
+     * @param <X1>    the type of the first argument to the function
+     * @param <X2>    the type of the second argument to the function
+     * @param <X3>    the type of the third argument to the function
+     * @param <R>     the result type of the function
      * @param triFunc the tri-function to return
      * @return the same tri-function that was passed in
      * @throws NullPointerException if {@code triFunc} is {@code null}
@@ -229,10 +230,10 @@ public interface TriFunction<X1, X2, X3, Y> {
     /**
      * Returns the same function with narrower input types and a wider result type.
      *
-     * @param <X1> the type of the first argument to the function
-     * @param <X2> the type of the second argument to the function
-     * @param <X3> the type of the third argument to the function
-     * @param <R>  the result type of the function
+     * @param <X1>    the type of the first argument to the function
+     * @param <X2>    the type of the second argument to the function
+     * @param <X3>    the type of the third argument to the function
+     * @param <R>     the result type of the function
      * @param triFunc the function to narrow
      * @return the given function with the requested types
      * @throws NullPointerException if {@code triFunc} is {@code null}

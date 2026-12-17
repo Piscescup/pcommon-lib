@@ -12,11 +12,10 @@ import java.util.function.Supplier;
  * <p>This is a <a href="package-summary.html">functional interface</a>
  * whose functional method is {@link #getAsByte()}.
  *
- * @see Supplier
- *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see Supplier
  * @since 1.0.0
  */
 @FunctionalInterface

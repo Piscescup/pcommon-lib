@@ -11,7 +11,8 @@ import java.util.stream.IntStream;
 import static org.junit.jupiter.api.Assertions.*;
 
 class StreamBoundaryTest {
-    private record Row(int id, int score) {}
+    private record Row(int id, int score) {
+    }
 
     @ParameterizedTest
     @ValueSource(ints = {0, 1, 31, 257, 4096, Integer.MAX_VALUE})
@@ -21,9 +22,9 @@ class StreamBoundaryTest {
         var byScore = Comparator.comparingInt(Row::score);
 
         assertEquals(rows.stream().sorted(byScore.reversed()).limit(k).toList(),
-                rows.parallelStream().collect(MoreCollectors.topK(k, byScore)));
+            rows.parallelStream().collect(MoreCollectors.topK(k, byScore)));
         assertEquals(rows.stream().sorted(byScore).limit(k).toList(),
-                rows.parallelStream().collect(MoreCollectors.bottomK(k, byScore)));
+            rows.parallelStream().collect(MoreCollectors.bottomK(k, byScore)));
     }
 
     @Test
@@ -31,11 +32,11 @@ class StreamBoundaryTest {
         int size = 65_536;
         var inspected = new AtomicInteger();
         var chunk = IntStream.range(0, Integer.MAX_VALUE).boxed()
-                .gather(MoreGatherers.chunkBy(i -> {
-                    if (inspected.incrementAndGet() > size + 1) fail("Read beyond the next group boundary");
-                    return i / size;
-                }))
-                .findFirst().orElseThrow();
+            .gather(MoreGatherers.chunkBy(i -> {
+                if (inspected.incrementAndGet() > size + 1) fail("Read beyond the next group boundary");
+                return i / size;
+            }))
+            .findFirst().orElseThrow();
 
         assertEquals(size + 1, inspected.get());
         assertEquals(IntStream.range(0, size).boxed().toList(), chunk);

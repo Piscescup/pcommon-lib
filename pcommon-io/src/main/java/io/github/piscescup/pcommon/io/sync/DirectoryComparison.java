@@ -79,7 +79,7 @@ public final class DirectoryComparison {
      * @param right the second snapshot
      * @return the differences and matching entries
      * @throws IllegalArgumentException if the snapshot modes differ
-     * @throws IOException if a name cannot be mapped uniquely or an entry is a link or special file
+     * @throws IOException              if a name cannot be mapped uniquely or an entry is a link or special file
      */
     public static DirectoryComparison compare(DirectorySnapshot left, DirectorySnapshot right) throws IOException {
         if (left.mode() != right.mode()) throw new IllegalArgumentException("Snapshot modes must match");
@@ -122,32 +122,44 @@ public final class DirectoryComparison {
         return new DirectoryComparison(new FileChangeSet(added, different, removed), same);
     }
 
-    /** {@return paths present only in the left tree} */
+    /**
+     * {@return paths present only in the left tree}
+     */
     public Set<Path> onlyInLeft() {
         return changes.deleted();
     }
 
-    /** {@return paths present only in the right tree} */
+    /**
+     * {@return paths present only in the right tree}
+     */
     public Set<Path> onlyInRight() {
         return changes.created();
     }
 
-    /** {@return common paths whose entry types or file states differ} */
+    /**
+     * {@return common paths whose entry types or file states differ}
+     */
     public Set<Path> modified() {
         return changes.modified();
     }
 
-    /** {@return common paths that match under the selected policy} */
+    /**
+     * {@return common paths that match under the selected policy}
+     */
     public Set<Path> unchanged() {
         return unchanged;
     }
 
-    /** {@return whether both trees have matching paths, types and file states} */
+    /**
+     * {@return whether both trees have matching paths, types and file states}
+     */
     public boolean isIdentical() {
         return changes.isEmpty();
     }
 
-    /** {@return the changes from left to right, with right-only paths classified as created} */
+    /**
+     * {@return the changes from left to right, with right-only paths classified as created}
+     */
     public FileChangeSet changes() {
         return changes;
     }

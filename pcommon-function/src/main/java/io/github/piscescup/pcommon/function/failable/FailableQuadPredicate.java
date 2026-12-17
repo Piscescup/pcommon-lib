@@ -22,9 +22,8 @@ import java.util.function.Function;
  * @param <X3> the type of the third argument to the predicate
  * @param <X4> the type of the fourth argument to the predicate
  * @param <E>  the throwable type
- *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -35,7 +34,7 @@ public interface FailableQuadPredicate<X1, X2, X3, X4, E extends Throwable> {
      * Transforms the first argument before invoking this predicate.
      *
      * @param before the transformation to apply to the first argument
-     * @param <V> the new first argument type
+     * @param <V>    the new first argument type
      * @return the composed predicate
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -48,7 +47,7 @@ public interface FailableQuadPredicate<X1, X2, X3, X4, E extends Throwable> {
      * Transforms the second argument before invoking this predicate.
      *
      * @param before the transformation to apply to the second argument
-     * @param <V> the new second argument type
+     * @param <V>    the new second argument type
      * @return the composed predicate
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -61,7 +60,7 @@ public interface FailableQuadPredicate<X1, X2, X3, X4, E extends Throwable> {
      * Transforms the third argument before invoking this predicate.
      *
      * @param before the transformation to apply to the third argument
-     * @param <V> the new third argument type
+     * @param <V>    the new third argument type
      * @return the composed predicate
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -74,7 +73,7 @@ public interface FailableQuadPredicate<X1, X2, X3, X4, E extends Throwable> {
      * Transforms the fourth argument before invoking this predicate.
      *
      * @param before the transformation to apply to the fourth argument
-     * @param <V> the new fourth argument type
+     * @param <V>    the new fourth argument type
      * @return the composed predicate
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -206,11 +205,11 @@ public interface FailableQuadPredicate<X1, X2, X3, X4, E extends Throwable> {
      * Returns the same predicate with narrower input types and a wider exception type.
      *
      * @param predicate the predicate to narrow
-     * @param <X1> the type of the first argument
-     * @param <X2> the type of the second argument
-     * @param <X3> the type of the third argument
-     * @param <X4> the type of the fourth argument
-     * @param <E>  the throwable type
+     * @param <X1>      the type of the first argument
+     * @param <X2>      the type of the second argument
+     * @param <X3>      the type of the third argument
+     * @param <X4>      the type of the fourth argument
+     * @param <E>       the throwable type
      * @return the given predicate with the requested types
      * @throws NullPointerException if {@code predicate} is {@code null}
      */

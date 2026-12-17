@@ -8,7 +8,7 @@ import java.util.List;
  * It provides methods to get the number of elements in the entry and to convert the entry into a List.
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */

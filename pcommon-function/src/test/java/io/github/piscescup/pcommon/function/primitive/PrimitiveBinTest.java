@@ -28,7 +28,9 @@ class PrimitiveBinTest {
         assertEquals(List.of(4, 5, 4L, 5L, 4.5, 5.5), values);
 
         var error = new IllegalArgumentException();
-        IntBinConsumer broken = (a, b) -> { throw error; };
+        IntBinConsumer broken = (a, b) -> {
+            throw error;
+        };
         assertSame(error, assertThrows(IllegalArgumentException.class,
             () -> broken.andThen((a, b) -> fail("Unexpected callback")).accept(1, 2)));
         assertThrows(NullPointerException.class, () -> ints.andThen(null));

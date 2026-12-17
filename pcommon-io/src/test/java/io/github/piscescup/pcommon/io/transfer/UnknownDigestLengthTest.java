@@ -8,11 +8,7 @@ import org.junit.jupiter.api.parallel.Isolated;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.OutputStream;
-import java.security.MessageDigest;
-import java.security.MessageDigestSpi;
-import java.security.NoSuchAlgorithmException;
-import java.security.Provider;
-import java.security.Security;
+import java.security.*;
 import java.util.HexFormat;
 import java.util.Optional;
 
@@ -24,7 +20,8 @@ class UnknownDigestLengthTest {
 
     @Test
     void validatesTheActualDigestWhenTheProviderDoesNotReportItsLength() throws Exception {
-        var provider = new Provider("PCommonTestProvider", "1", "Test digest with unknown length") {};
+        var provider = new Provider("PCommonTestProvider", "1", "Test digest with unknown length") {
+        };
         provider.put("MessageDigest." + ALGORITHM, UnknownLengthSha256.class.getName());
         assertNotEquals(-1, Security.addProvider(provider));
         try {
@@ -46,11 +43,14 @@ class UnknownDigestLengthTest {
     }
 
     private static CopyOptions verifying(String expected) {
-        return new CopyOptions(DataSize.ofBytes(2), DataSize.ofBytes(5), _ -> {}, () -> false,
+        return new CopyOptions(DataSize.ofBytes(2), DataSize.ofBytes(5), _ -> {
+        }, () -> false,
             Optional.of(ALGORITHM), Optional.of(expected));
     }
 
-    /** A non-cloneable digest with MessageDigestSpi's default unknown length. */
+    /**
+     * A non-cloneable digest with MessageDigestSpi's default unknown length.
+     */
     public static final class UnknownLengthSha256 extends MessageDigestSpi {
         private final MessageDigest delegate;
 
@@ -58,9 +58,24 @@ class UnknownDigestLengthTest {
             delegate = MessageDigest.getInstance("SHA-256");
         }
 
-        @Override protected void engineUpdate(byte value) { delegate.update(value); }
-        @Override protected void engineUpdate(byte[] bytes, int start, int len) { delegate.update(bytes, start, len); }
-        @Override protected byte[] engineDigest() { return delegate.digest(); }
-        @Override protected void engineReset() { delegate.reset(); }
+        @Override
+        protected void engineUpdate(byte value) {
+            delegate.update(value);
+        }
+
+        @Override
+        protected void engineUpdate(byte[] bytes, int start, int len) {
+            delegate.update(bytes, start, len);
+        }
+
+        @Override
+        protected byte[] engineDigest() {
+            return delegate.digest();
+        }
+
+        @Override
+        protected void engineReset() {
+            delegate.reset();
+        }
     }
 }

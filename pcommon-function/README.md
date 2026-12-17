@@ -1,18 +1,28 @@
 # pcommon-function
 
-Composable multi-arity, mixed object-primitive, primitive-specialized, and exception-aware functional interfaces for Java 25.
+Composable multi-arity, mixed object-primitive, primitive-specialized, and exception-aware functional interfaces for
+Java 25.
 
 ## Features
 
-- **Multi-arity functional interfaces (arities 1–5)**: `Bin*`, `Tri*`, `Quad*`, and `Quin*` variants for `Function`, `Consumer`, `Predicate`, and `Operator`, plus `UnaryOperator<T>`.
-- **Rich composition helpers**: Per-argument input transformation (`composeX1`..`composeX5`), post-composition (`andThen`), partial application, currying (`curried` / `fromCurried`), tupling (`tupled`), argument reversal (`reversed`), variance narrowing (`narrow`), and consumer scheduling (`schedule`).
-- **Thread-safe memoization**: Built-in `memorized()` and `isMemorized()` backed by `ConcurrentHashMap` and marked by `Memorized`.
-- **Exception-aware (`failable`) interfaces**: `FailableRunnable`, `FailableSupplier`, `FailableCallable`, and arity 1–5 `Failable*Function`, `Failable*Consumer`, and `Failable*Predicate`, plus named `FailableFunctions` adapters for standard JDK functional interfaces.
-- **Primitive and mixed specializations**: 32 `Obj<Primitive>*` interfaces across all 8 Java primitives (`boolean`, `byte`, `char`, `short`, `int`, `long`, `float`, `double`) and 191 primitive specializations (`<Primitive>*` and `To<Primitive>*`) in `pcommon.function.primitive`.
+- **Multi-arity functional interfaces (arities 1–5)**: `Bin*`, `Tri*`, `Quad*`, and `Quin*` variants for `Function`,
+  `Consumer`, `Predicate`, and `Operator`, plus `UnaryOperator<T>`.
+- **Rich composition helpers**: Per-argument input transformation (`composeX1`..`composeX5`), post-composition
+  (`andThen`), partial application, currying (`curried` / `fromCurried`), tupling (`tupled`), argument reversal
+  (`reversed`), variance narrowing (`narrow`), and consumer scheduling (`schedule`).
+- **Thread-safe memoization**: Built-in `memorized()` and `isMemorized()` backed by `ConcurrentHashMap` and marked by
+  `Memorized`.
+- **Exception-aware (`failable`) interfaces**: `FailableRunnable`, `FailableSupplier`, `FailableCallable`, and arity 1–5
+  `Failable*Function`, `Failable*Consumer`, and `Failable*Predicate`, plus named `FailableFunctions` adapters for
+  standard JDK functional interfaces.
+- **Primitive and mixed specializations**: 32 `Obj<Primitive>*` interfaces across all 8 Java primitives (`boolean`,
+  `byte`, `char`, `short`, `int`, `long`, `float`, `double`) and 191 primitive specializations (`<Primitive>*` and
+  `To<Primitive>*`) in `pcommon.function.primitive`.
 
 ## Installation
 
-> The current development version is `1.0.0-SNAPSHOT` and targets **JDK 25**. Run `mvn clean install` from the repository root first to install the parent POM and modules into your local Maven repository.
+> The current development version is `1.0.0-SNAPSHOT` and targets **JDK 25**. Run `mvn clean install` from the
+> repository root first to install the parent POM and modules into your local Maven repository.
 
 ### Maven
 
@@ -35,7 +45,7 @@ To include every `pcommon` module at once, depend on `io.github.piscescup:pcommo
 ## Dependencies
 
 - **Project modules (compile/runtime)**:
-  - `io.github.piscescup:pcommon-lang` — used for null validation and tuple entry keys (`BinEntry`..`QuinEntry`).
+    - `io.github.piscescup:pcommon-lang` — used for null validation and tuple entry keys (`BinEntry`..`QuinEntry`).
 - **Third-party runtime dependencies**: None.
 - **Compile-time only (`provided`)**: `org.jetbrains:annotations` (not required at runtime).
 
@@ -98,8 +108,10 @@ var reversed = formatLine.reversed();
 reversed.apply(4.50, 2, "Juice"); // "Juice x2 = 9.00"
 ```
 
-- `BinFunction`, `BinConsumer`, and `BinPredicate` extend `java.util.function.BiFunction`, `BiConsumer`, and `BiPredicate` respectively, so they pass directly to JDK APIs.
-- Partial application methods (`apply(x1)`, `accept(x1)`, `test(x1)`, etc.) reject `null` bound arguments with `NullPointerException`.
+- `BinFunction`, `BinConsumer`, and `BinPredicate` extend `java.util.function.BiFunction`, `BiConsumer`, and
+  `BiPredicate` respectively, so they pass directly to JDK APIs.
+- Partial application methods (`apply(x1)`, `accept(x1)`, `test(x1)`, etc.) reject `null` bound arguments with
+  `NullPointerException`.
 
 ### Predicates, Consumers, and Scheduling
 
@@ -130,7 +142,9 @@ pipeline.accept("alice", 200);
 // auditLog: ["user=alice", "code=200"]
 ```
 
-- `schedule` takes a snapshot in iteration order and rejects null collections or elements immediately. Changing the collection later leaves the schedule intact. The callbacks themselves are shared and must be safe for the intended usage.
+- `schedule` takes a snapshot in iteration order and rejects null collections or elements immediately. Changing the
+  collection later leaves the schedule intact. The callbacks themselves are shared and must be safe for the intended
+  usage.
 
 ### Memoization (`memorized()`)
 
@@ -154,8 +168,10 @@ invocations.get();       // 1
 ```
 
 - Calling `memorized()` on an already-memoized instance returns `this` without double-wrapping.
-- The cache is a per-instance unbounded `ConcurrentHashMap`. If the underlying computation throws an exception, nothing is stored and the exception propagates.
-- Null reference arguments are valid cache keys, including in `UnaryOperator.memorized()`. Null results are retried. Recursive calls into the same memoized instance are unsupported.
+- The cache is a per-instance unbounded `ConcurrentHashMap`. If the underlying computation throws an exception, nothing
+  is stored and the exception propagates.
+- Null reference arguments are valid cache keys, including in `UnaryOperator.memorized()`. Null results are retried.
+  Recursive calls into the same memoized instance are unsupported.
 
 ### Exception-Aware Operations (`failable`)
 
@@ -197,9 +213,15 @@ List<String> contents = List.of(Path.of("a.txt"), Path.of("b.txt"))
         .toList();
 ```
 
-- Use `andThenTry(...)` when the next step may throw the same checked exception `E`, and `andThen(...)` for ordinary non-throwing callbacks.
-- Predicates of arities 1–5 use `and`/`or` for ordinary callbacks and `andTry`/`orTry` for failable callbacks. All four methods short-circuit.
-- Select the adapter by the desired JDK type with `uncheckedFunction`, `uncheckedConsumer`, `uncheckedPredicate`, `uncheckedSupplier`, or `uncheckedRunnable`. For example, `Function<Path, String> read = FailableFunctions.uncheckedFunction(Files::readString)` works without a cast. Runtime exceptions and errors propagate unchanged. Checked failures are wrapped in a `RuntimeException` with the original cause.
+- Use `andThenTry(...)` when the next step may throw the same checked exception `E`, and `andThen(...)` for ordinary
+  non-throwing callbacks.
+- Predicates of arities 1–5 use `and`/`or` for ordinary callbacks and `andTry`/`orTry` for failable callbacks. All four
+  methods short-circuit.
+- Select the adapter by the desired JDK type with `uncheckedFunction`, `uncheckedConsumer`, `uncheckedPredicate`,
+  `uncheckedSupplier`, or `uncheckedRunnable`. For example,
+  `Function<Path, String> read = FailableFunctions.uncheckedFunction(Files::readString)` works without a cast. Runtime
+  exceptions and errors propagate unchanged. Checked failures are wrapped in a `RuntimeException` with the original
+  cause.
 
 ### Mixed Object-Primitive and Primitive Specializations
 
@@ -229,8 +251,10 @@ LongBinFunction<String> span = (start, end) -> start + ".." + end;
 span.apply(1L, 5L); // "1..5"
 ```
 
-- `ObjIntConsumer`, `ObjLongConsumer`, and `ObjDoubleConsumer` extend the corresponding `java.util.function.Obj*Consumer` interfaces.
-- Types in `io.github.piscescup.pcommon.function.primitive` are standalone interfaces and do not extend `java.util.function.*` types.
+- `ObjIntConsumer`, `ObjLongConsumer`, and `ObjDoubleConsumer` extend the corresponding
+  `java.util.function.Obj*Consumer` interfaces.
+- Types in `io.github.piscescup.pcommon.function.primitive` are standalone interfaces and do not extend
+  `java.util.function.*` types.
 
 ### Type Narrowing (`narrow`)
 
@@ -242,12 +266,13 @@ BinFunction<String, Integer, CharSequence> narrowed = BinFunction.narrow(general
 CharSequence out = narrowed.apply("id", 7); // "id:7"
 ```
 
-- `narrow(...)` safely adapts contravariant input types and covariant output/exception types without allocating a wrapper lambda.
+- `narrow(...)` safely adapts contravariant input types and covariant output/exception types without allocating a
+  wrapper lambda.
 
 ## Package Overview
 
-| Package | Highlights | Count |
-| --- | --- | --- |
-| `io.github.piscescup.pcommon.function` | `UnaryOperator`, `Bin`/`Tri`/`Quad`/`Quin` (`Function`, `Consumer`, `Predicate`, `Operator`), `Obj<Primitive>*` (`Consumer`, `Predicate`, `To<P>Function`, `ToObjFunction`), `Memorized` | 50 types |
-| `io.github.piscescup.pcommon.function.failable` | `FailableRunnable`, `FailableSupplier`, `FailableCallable`, arity 1–5 `Failable*` (`Function`, `Consumer`, `Predicate`), `FailableFunctions` | 19 types |
+| Package                                          | Highlights                                                                                                                                                                                            | Count     |
+|--------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------|
+| `io.github.piscescup.pcommon.function`           | `UnaryOperator`, `Bin`/`Tri`/`Quad`/`Quin` (`Function`, `Consumer`, `Predicate`, `Operator`), `Obj<Primitive>*` (`Consumer`, `Predicate`, `To<P>Function`, `ToObjFunction`), `Memorized`              | 50 types  |
+| `io.github.piscescup.pcommon.function.failable`  | `FailableRunnable`, `FailableSupplier`, `FailableCallable`, arity 1–5 `Failable*` (`Function`, `Consumer`, `Predicate`), `FailableFunctions`                                                          | 19 types  |
 | `io.github.piscescup.pcommon.function.primitive` | `<Primitive>*` (`Supplier`, `Consumer`, `Predicate`, `Function`, `Operator`) and `To<Primitive>*Function` specializations across `boolean`, `byte`, `char`, `short`, `int`, `long`, `float`, `double` | 191 types |

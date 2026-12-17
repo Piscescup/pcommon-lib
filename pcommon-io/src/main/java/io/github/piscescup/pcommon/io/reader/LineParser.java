@@ -4,6 +4,11 @@ import io.github.piscescup.pcommon.io.exception.LineTooLongException;
 
 /**
  * Incremental CR/LF parser shared by finite and growing inputs.
+ *
+ * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
+ * Name: <b>Yuantong Ren</b>
+ * @version 1.0.0
+ * @since 1.0.0
  */
 final class LineParser {
     private final int limit;

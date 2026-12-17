@@ -36,7 +36,8 @@ class FieldUtilsTest {
     void findsTheNearestDeclarationAndInheritedPrivateFields() {
         assertEquals(Child.class, FieldUtils.findField(Child.class, "id").orElseThrow().getDeclaringClass());
         Field names = FieldUtils.findField(Child.class, "names").orElseThrow();
-        assertEquals(new TypeReference<List<String>>() {}.getType(), names.getGenericType());
+        assertEquals(new TypeReference<List<String>>() {
+        }.getType(), names.getGenericType());
         assertTrue(FieldUtils.findField(Child.class, "unknown").isEmpty());
     }
 

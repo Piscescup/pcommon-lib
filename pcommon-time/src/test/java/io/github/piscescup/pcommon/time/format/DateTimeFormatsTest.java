@@ -8,7 +8,8 @@ import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
 
 import static io.github.piscescup.pcommon.time.format.DateTimeFormats.*;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class DateTimeFormatsTest {
     @Test

@@ -26,18 +26,15 @@ import java.util.Map;
  *
  * @param <L> the left element type
  * @param <R> the right element type
- *
- * @see ImmutablePair
- *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see ImmutablePair
  * @since 1.0.0
  */
 public class MutablePair<L, R>
     extends AbstractPair<L, R>
-    implements Pair<L, R>
-{
+    implements Pair<L, R> {
 
     /**
      * The left element of this pair.

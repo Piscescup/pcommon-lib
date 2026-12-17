@@ -1,19 +1,29 @@
 # pcommon-text
 
-Zero-dependency, Unicode-aware text processing for Java 25: fluent splitting and joining, named and positional templates, code-point and grapheme utilities, wildcard matching, character matchers, case conversion, and single-pass escapers.
+Zero-dependency, Unicode-aware text processing for Java 25: fluent splitting and joining, named and positional
+templates, code-point and grapheme utilities, wildcard matching, character matchers, case conversion, and single-pass
+escapers.
 
 ## Features
 
-- **Splitting & joining (`split`)**: Immutable fluent `Splitter` (by char, string, `CharMatcher`, regex `Pattern`, or fixed code-point length) and `Joiner` (with `skipNulls`, `useForNull`, `prefix`/`suffix`), both with `Map` key-value support.
-- **Templates & formatting (`format`)**: Pre-parsed `TextTemplate` (`${name}` / `${name:default}` with custom delimiters and escaping) and single-pass positional `StringFormatter` (`{}` and `{0}`).
-- **Unicode & grapheme clusters (`unicode`)**: `UnicodeUtils` for code-point counting/slicing/reversing, extended grapheme cluster counting and slicing (keeping multi-code-point Emoji intact), and NFC/NFD/NFKC/NFKD normalization.
-- **Matching (`match`)**: Code-point `CharMatcher` (implements `IntPredicate`) and polynomial-time, ReDoS-safe `WildcardMatcher` (implements `Predicate<String>`).
-- **Naming conventions (`naming`)**: `CaseFormat` converting between 11 camel, snake, kebab, and space formats with acronym and digit boundary detection.
-- **Escaping (`escape`)**: Single-pass `Escaper` with built-in `htmlText()`, `htmlAttribute()`, `javaString()`, `jsonString()`, and custom rule builders.
+- **Splitting & joining (`split`)**: Immutable fluent `Splitter` (by char, string, `CharMatcher`, regex `Pattern`, or
+  fixed code-point length) and `Joiner` (with `skipNulls`, `useForNull`, `prefix`/`suffix`), both with `Map` key-value
+  support.
+- **Templates & formatting (`format`)**: Pre-parsed `TextTemplate` (`${name}` / `${name:default}` with custom delimiters
+  and escaping) and single-pass positional `StringFormatter` (`{}` and `{0}`).
+- **Unicode & grapheme clusters (`unicode`)**: `UnicodeUtils` for code-point counting/slicing/reversing, extended
+  grapheme cluster counting and slicing (keeping multi-code-point Emoji intact), and NFC/NFD/NFKC/NFKD normalization.
+- **Matching (`match`)**: Code-point `CharMatcher` (implements `IntPredicate`) and polynomial-time, ReDoS-safe
+  `WildcardMatcher` (implements `Predicate<String>`).
+- **Naming conventions (`naming`)**: `CaseFormat` converting between 11 camel, snake, kebab, and space formats with
+  acronym and digit boundary detection.
+- **Escaping (`escape`)**: Single-pass `Escaper` with built-in `htmlText()`, `htmlAttribute()`, `javaString()`,
+  `jsonString()`, and custom rule builders.
 
 ## Installation
 
-> The current development version is `1.0.0-SNAPSHOT` and targets **JDK 25**. Run `mvn clean install` from the repository root first to install the parent POM and modules into your local Maven repository.
+> The current development version is `1.0.0-SNAPSHOT` and targets **JDK 25**. Run `mvn clean install` from the
+> repository root first to install the parent POM and modules into your local Maven repository.
 
 ### Maven
 
@@ -102,9 +112,11 @@ String query = Joiner.on('&').withKeyValueSeparator('=').join(attrs);
 ```
 
 - Every configured `Splitter` and `Joiner` is immutable and thread-safe; modifiers return new instances.
-- `Splitter.split(...)` returns an unmodifiable `List<String>`; `splitToStream(...)` splits lazily over a snapshot of the input.
+- `Splitter.split(...)` returns an unmodifiable `List<String>`; `splitToStream(...)` splits lazily over a snapshot of
+  the input.
 - `Splitter.onPattern(...)` rejects patterns that match the empty string (`""`).
-- In `Joiner`, `skipNulls()` and `useForNull(...)` are mutually exclusive (combining them throws `IllegalStateException`). Without either, `null` elements throw `NullPointerException`.
+- In `Joiner`, `skipNulls()` and `useForNull(...)` are mutually exclusive (combining them throws
+  `IllegalStateException`). Without either, `null` elements throw `NullPointerException`.
 
 ### Named Templates & Positional Formatting (`TextTemplate` & `StringFormatter`)
 
@@ -129,8 +141,10 @@ String log = StringFormatter.format("[{}] User {0} performed {} (escaped \\{})",
 ```
 
 - `TextTemplate` parses placeholders once and can be rendered concurrently across threads.
-- Defaults in `TextTemplate` apply only when the resolved value is `null` (an empty string `""` is preserved). Inserted values are written literally and never re-parsed.
-- In `StringFormatter`, `{n}` reads `arguments[n]` without advancing the sequential `{}` cursor; malformed braces like `{name}` remain literal.
+- Defaults in `TextTemplate` apply only when the resolved value is `null` (an empty string `""` is preserved). Inserted
+  values are written literally and never re-parsed.
+- In `StringFormatter`, `{n}` reads `arguments[n]` without advancing the sequential `{}` cursor; malformed braces like
+  `{name}` remain literal.
 
 ### Unicode Code Points, Graphemes & Normalization (`UnicodeUtils`)
 
@@ -149,7 +163,8 @@ String decomposed = "e\u0301";
 String composed = UnicodeUtils.normalizeNFC(decomposed); // "é" (U+00E9)
 ```
 
-- `substringByCodePoints` and `substringByGraphemes` use 0-based inclusive start and exclusive end indices, throwing `IndexOutOfBoundsException` on invalid ranges.
+- `substringByCodePoints` and `substringByGraphemes` use 0-based inclusive start and exclusive end indices, throwing
+  `IndexOutOfBoundsException` on invalid ranges.
 - `reverseByCodePoints` preserves surrogate pairs; combining marks reverse as independent code points.
 
 ### Character & Wildcard Matching (`CharMatcher` & `WildcardMatcher`)
@@ -180,7 +195,8 @@ List<String> matched = List.of("app-2026.log", "app.txt", "app-err.log").stream(
 WildcardMatcher.matches("file\\?.txt", "file?.txt"); // true (escaped '?')
 ```
 
-- `WildcardMatcher` uses an iterative two-pointer algorithm over Unicode code points (no regex compilation), guaranteeing polynomial worst-case time even on adversarial patterns with many `*` wildcards.
+- `WildcardMatcher` uses an iterative two-pointer algorithm over Unicode code points (no regex compilation),
+  guaranteeing polynomial worst-case time even on adversarial patterns with many `*` wildcards.
 - Both `*` and `?` match line breaks and path separators, and matching is case-sensitive.
 
 ### Naming Case Conversion (`CaseFormat`)
@@ -195,7 +211,8 @@ CaseFormat.TITLE_SPACE.convert("hello_world-2026");   // "Hello World 2026"
 CaseFormat.LOWER_SNAKE.convert("userProfileId", "."); // "user.profile.id"
 ```
 
-- Word detection splits on `_`, `-`, whitespace, camelCase transitions, and acronym boundaries (`XMLHttp` -> `XML`, `Http`) using locale-independent `Locale.ROOT` case mapping.
+- Word detection splits on `_`, `-`, whitespace, camelCase transitions, and acronym boundaries (`XMLHttp` -> `XML`,
+  `Http`) using locale-independent `Locale.ROOT` case mapping.
 
 ### Single-Pass Escaping (`Escaper`)
 
@@ -218,15 +235,16 @@ Escaper custom = Escaper.builder()
 custom.escape("a\tb\r"); // "a\\tb"
 ```
 
-- Built-in escapers produce inner text without surrounding quotes, run in a single pass without re-escaping replacement text, and return the original `String` instance when no code point matches.
+- Built-in escapers produce inner text without surrounding quotes, run in a single pass without re-escaping replacement
+  text, and return the original `String` instance when no code point matches.
 
 ## Package Overview
 
-| Package | Key Types | Purpose |
-| --- | --- | --- |
-| `io.github.piscescup.pcommon.text.split` | `Splitter`, `Joiner` | Fluent string/map splitting and joining |
-| `io.github.piscescup.pcommon.text.format` | `TextTemplate`, `StringFormatter` | Named templates with defaults and positional formatting |
-| `io.github.piscescup.pcommon.text.unicode` | `UnicodeUtils` | Code points, extended grapheme clusters, Unicode normalization |
-| `io.github.piscescup.pcommon.text.match` | `CharMatcher`, `WildcardMatcher` | Code-point character matching/transforming and ReDoS-safe glob matching |
-| `io.github.piscescup.pcommon.text.naming` | `CaseFormat` | Conversion across 11 camel, snake, kebab, and space naming styles |
-| `io.github.piscescup.pcommon.text.escape` | `Escaper` | Single-pass HTML, Java, JSON, and custom code-point escaping |
+| Package                                    | Key Types                         | Purpose                                                                 |
+|--------------------------------------------|-----------------------------------|-------------------------------------------------------------------------|
+| `io.github.piscescup.pcommon.text.split`   | `Splitter`, `Joiner`              | Fluent string/map splitting and joining                                 |
+| `io.github.piscescup.pcommon.text.format`  | `TextTemplate`, `StringFormatter` | Named templates with defaults and positional formatting                 |
+| `io.github.piscescup.pcommon.text.unicode` | `UnicodeUtils`                    | Code points, extended grapheme clusters, Unicode normalization          |
+| `io.github.piscescup.pcommon.text.match`   | `CharMatcher`, `WildcardMatcher`  | Code-point character matching/transforming and ReDoS-safe glob matching |
+| `io.github.piscescup.pcommon.text.naming`  | `CaseFormat`                      | Conversion across 11 camel, snake, kebab, and space naming styles       |
+| `io.github.piscescup.pcommon.text.escape`  | `Escaper`                         | Single-pass HTML, Java, JSON, and custom code-point escaping            |

@@ -8,26 +8,37 @@ import static java.util.Objects.requireNonNull;
  * Settings for a one-way directory synchronization. By default regular
  * files are compared by SHA-256 and destination-only entries are preserved.
  *
- * @param snapshotMode      how to compare regular files
- * @param deleteExtraneous  whether to remove destination-only entries after successful copies
- * @param dryRun            whether to report planned changes without writing
+ * @param snapshotMode     how to compare regular files
+ * @param deleteExtraneous whether to remove destination-only entries after successful copies
+ * @param dryRun           whether to report planned changes without writing
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
 public record SyncOptions(SnapshotMode snapshotMode, boolean deleteExtraneous, boolean dryRun) {
-    /** Validates the comparison policy. */
+    /**
+     * Validates the comparison policy.
+     */
     public SyncOptions {
         requireNonNull(snapshotMode, "snapshotMode");
     }
 
-    /** {@return a builder for a content-based update without deletions} */
+    /**
+     * {@return a builder for a content-based update without deletions}
+     */
     public static Builder builder() {
         return new Builder();
     }
 
-    /** Configures comparisons, destination cleanup and previews. */
+    /**
+     * Configures comparisons, destination cleanup and previews.
+     *
+     * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
+     * Name: <b>Yuantong Ren</b>
+     * @version 1.0.0
+     * @since 1.0.0
+     */
     public static final class Builder implements io.github.piscescup.pcommon.contract.Builder<SyncOptions> {
         private SnapshotMode mode = SnapshotMode.SHA_256;
         private boolean deleteExtraneous;
@@ -70,7 +81,9 @@ public record SyncOptions(SnapshotMode snapshotMode, boolean deleteExtraneous, b
             return this;
         }
 
-        /** {@return the selected settings} */
+        /**
+         * {@return the selected settings}
+         */
         @Override
         public SyncOptions build() {
             return new SyncOptions(mode, deleteExtraneous, dryRun);

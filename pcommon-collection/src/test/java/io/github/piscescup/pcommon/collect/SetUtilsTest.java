@@ -2,14 +2,7 @@ package io.github.piscescup.pcommon.collect;
 
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.IdentityHashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.Spliterator;
+import java.util.*;
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -70,8 +63,8 @@ class SetUtilsTest {
         source.clear();
         var both = new LinkedHashSet<>(Arrays.asList(2, null));
         var expected = List.of(Set.of(), Set.of(2), Collections.singleton(null), both,
-                Set.of(1), Set.of(2, 1), new LinkedHashSet<>(Arrays.asList(null, 1)),
-                new LinkedHashSet<>(Arrays.asList(2, null, 1)));
+            Set.of(1), Set.of(2, 1), new LinkedHashSet<>(Arrays.asList(null, 1)),
+            new LinkedHashSet<>(Arrays.asList(2, null, 1)));
         assertTrue(subsets.spliterator().hasCharacteristics(Spliterator.ORDERED | Spliterator.DISTINCT));
         assertEquals(expected, subsets.stream().toList());
         assertEquals(Set.copyOf(expected).hashCode(), subsets.hashCode());

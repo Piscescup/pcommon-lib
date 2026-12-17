@@ -35,7 +35,7 @@ import static java.util.Objects.requireNonNull;
  * }</pre>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -43,7 +43,8 @@ public final class DateRanges {
     private static final Range<LocalDate> ALL_DATES = Range.closed(LocalDate.MIN, LocalDate.MAX);
     private static final long AFTER_MAX = LocalDate.MAX.toEpochDay() + 1;
 
-    private DateRanges() {}
+    private DateRanges() {
+    }
 
     /**
      * {@return the week starting on Monday, clipped to representable dates}
@@ -95,7 +96,7 @@ public final class DateRanges {
     /**
      * {@return the range ending today, empty for zero days}
      *
-     * @param days the number of dates, including today
+     * @param days  the number of dates, including today
      * @param clock the source of today's date and time zone
      * @throws IllegalArgumentException if days is negative
      */
@@ -120,7 +121,7 @@ public final class DateRanges {
     /**
      * {@return the range starting today, empty for zero days}
      *
-     * @param days the number of dates, including today
+     * @param days  the number of dates, including today
      * @param clock the source of today's date and time zone
      * @throws IllegalArgumentException if days is negative
      */
@@ -146,7 +147,7 @@ public final class DateRanges {
     /**
      * {@return a lazy stream of business dates in ascending order}
      *
-     * @param range the dates to enumerate
+     * @param range    the dates to enumerate
      * @param calendar the business day rules
      * @throws IllegalArgumentException if the range is unbounded or uses another ordering
      */
@@ -229,7 +230,7 @@ public final class DateRanges {
     private static Range<LocalDate> interval(long start, long end) {
         LocalDate first = LocalDate.ofEpochDay(start);
         return end == AFTER_MAX ? Range.closed(first, LocalDate.MAX)
-                : Range.closedOpen(first, LocalDate.ofEpochDay(end));
+            : Range.closedOpen(first, LocalDate.ofEpochDay(end));
     }
 
     // Epoch days let us represent an exclusive end one day beyond LocalDate.MAX.

@@ -12,7 +12,9 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Apply the same examples to each public overload, including reference arrays with a concrete runtime type. */
+/**
+ * Apply the same examples to each public overload, including reference arrays with a concrete runtime type.
+ */
 class ArrayOverloadTest {
     private record Kind(Class<?> component, Object a, Object b) {
         Object array(Object... values) {

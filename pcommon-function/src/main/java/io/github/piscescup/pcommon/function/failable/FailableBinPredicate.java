@@ -24,9 +24,8 @@ import java.util.function.Function;
  * @param <X1> the type of the first argument to the predicate
  * @param <X2> the type of the second argument to the predicate
  * @param <E>  the type of exception that may be thrown by this predicate
- *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -37,7 +36,7 @@ public interface FailableBinPredicate<X1, X2, E extends Throwable> {
      * Transforms the first argument before invoking this predicate.
      *
      * @param before the transformation to apply to the first argument
-     * @param <V> the new first argument type
+     * @param <V>    the new first argument type
      * @return the composed predicate
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -50,7 +49,7 @@ public interface FailableBinPredicate<X1, X2, E extends Throwable> {
      * Transforms the second argument before invoking this predicate.
      *
      * @param before the transformation to apply to the second argument
-     * @param <V> the new second argument type
+     * @param <V>    the new second argument type
      * @return the composed predicate
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -65,7 +64,7 @@ public interface FailableBinPredicate<X1, X2, E extends Throwable> {
      * @param x1 the first input argument
      * @param x2 the second input argument
      * @return {@code true} if the input arguments match the predicate,
-     *         otherwise {@code false}
+     * otherwise {@code false}
      * @throws E if an error occurs during predicate evaluation
      */
     boolean testOrThrow(X1 x1, X2 x2) throws E;
@@ -82,7 +81,7 @@ public interface FailableBinPredicate<X1, X2, E extends Throwable> {
      *
      * @param other a predicate that will be logically ANDed with this predicate
      * @return a composed {@code FailableBinPredicate} that represents the
-     *         short-circuiting logical AND of this predicate and the {@code other}
+     * short-circuiting logical AND of this predicate and the {@code other}
      * @throws NullPointerException if {@code other} is {@code null}
      */
     default FailableBinPredicate<X1, X2, E> andTry(
@@ -104,7 +103,7 @@ public interface FailableBinPredicate<X1, X2, E extends Throwable> {
      *
      * @param other a predicate that will be logically ANDed with this predicate
      * @return a composed {@code FailableBinPredicate} that represents the
-     *         short-circuiting logical AND of this predicate and the {@code other}
+     * short-circuiting logical AND of this predicate and the {@code other}
      * @throws NullPointerException if {@code other} is {@code null}
      */
     default FailableBinPredicate<X1, X2, E> and(
@@ -126,7 +125,7 @@ public interface FailableBinPredicate<X1, X2, E extends Throwable> {
      *
      * @param other a predicate that will be logically ORed with this predicate
      * @return a composed {@code FailableBinPredicate} that represents the
-     *         short-circuiting logical OR of this predicate and the {@code other}
+     * short-circuiting logical OR of this predicate and the {@code other}
      * @throws NullPointerException if {@code other} is {@code null}
      */
     default FailableBinPredicate<X1, X2, E> orTry(
@@ -148,7 +147,7 @@ public interface FailableBinPredicate<X1, X2, E extends Throwable> {
      *
      * @param other a predicate that will be logically ORed with this predicate
      * @return a composed {@code FailableBinPredicate} that represents the
-     *         short-circuiting logical OR of this predicate and the {@code other}
+     * short-circuiting logical OR of this predicate and the {@code other}
      * @throws NullPointerException if {@code other} is {@code null}
      */
     default FailableBinPredicate<X1, X2, E> or(
@@ -200,9 +199,9 @@ public interface FailableBinPredicate<X1, X2, E extends Throwable> {
      * Returns the same predicate with narrower input types and a wider exception type.
      *
      * @param predicate the predicate to be narrowed
-     * @param <X1> the type of the first argument to the predicate
-     * @param <X2> the type of the second argument to the predicate
-     * @param <E>  the type of exception that may be thrown by the predicate
+     * @param <X1>      the type of the first argument to the predicate
+     * @param <X2>      the type of the second argument to the predicate
+     * @param <E>       the type of exception that may be thrown by the predicate
      * @return the given predicate with the requested types
      * @throws NullPointerException if {@code predicate} is {@code null}
      */

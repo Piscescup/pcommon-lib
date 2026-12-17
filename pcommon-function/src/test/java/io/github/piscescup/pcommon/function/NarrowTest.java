@@ -30,7 +30,9 @@ class NarrowTest {
     @Test
     void allowsWiderExceptionTypesAndPreservesTheOriginalException() {
         IOException failure = new IOException();
-        FailableFunction<Number, Integer, IOException> source = n -> { throw failure; };
+        FailableFunction<Number, Integer, IOException> source = n -> {
+            throw failure;
+        };
         FailableFunction<Integer, Number, Exception> narrowed = FailableFunction.narrow(source);
         assertSame(failure, assertThrows(IOException.class, () -> narrowed.applyOrThrow(1)));
     }
@@ -50,7 +52,7 @@ class NarrowTest {
         "FailablePredicate | String, Exception                | String, IOException"
     })
     void rejectsUnsafeAssignmentsAtCompileTime(String type, String from, String to, @TempDir Path dir)
-            throws IOException {
+        throws IOException {
         String example = """
             import io.github.piscescup.pcommon.function.*;
             import io.github.piscescup.pcommon.function.failable.*;

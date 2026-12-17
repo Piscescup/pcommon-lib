@@ -11,9 +11,13 @@
  *     <li>{@code pcommon-util} uses {@code pcommon-lang}, {@code pcommon-contract}
  *         and {@code pcommon-function}.</li>
  *     <li>{@code pcommon-text} provides standalone text processing.</li>
+ *     <li>{@code pcommon-dump} captures and displays object snapshots using
+ *         {@code pcommon-lang} and {@code pcommon-text}.</li>
  *     <li>{@code pcommon-time} provides calendars, time ranges, formatting and elapsed time
  *         measurement using {@code pcommon-lang}.</li>
  *     <li>{@code pcommon-collection} provides collection operations and depends on {@code pcommon-lang}.</li>
+ *     <li>{@code pcommon-diff} compares maps, collections and sets using
+ *         {@code pcommon-contract} and {@code pcommon-collection}.</li>
  *     <li>{@code pcommon-stream} provides stream operations, gatherers and collectors using
  *         {@code pcommon-lang}, {@code pcommon-function} and {@code pcommon-collection}.</li>
  *     <li>{@code pcommon-io} provides stream adapters, text readers, file statistics, checked transfers,
@@ -22,7 +26,7 @@
  * </ul>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */

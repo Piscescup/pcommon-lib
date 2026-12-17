@@ -19,7 +19,8 @@ class ObjectComparisonTest {
 
     @Test
     void aCustomComparatorCanOrderObjectsWithoutNaturalOrdering() {
-        record Item(int rank) {}
+        record Item(int rank) {
+        }
         var low = new Item(1);
         var high = new Item(2);
         assertTrue(ObjectComparison.compare(low, high, Comparator.comparingInt(Item::rank)) < 0);

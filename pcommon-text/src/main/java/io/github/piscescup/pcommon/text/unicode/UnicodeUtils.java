@@ -11,14 +11,15 @@ import java.util.regex.Pattern;
  * Substring indices are zero-based with an exclusive end.
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
 public final class UnicodeUtils {
-    private static final Pattern GRAPHEME = Pattern.compile("\\X");
+    static final Pattern GRAPHEME = Pattern.compile("\\X");
 
-    private UnicodeUtils() {}
+    private UnicodeUtils() {
+    }
 
     /**
      * Counts code points, treating a surrogate pair as one code point.
@@ -35,7 +36,7 @@ public final class UnicodeUtils {
      *
      * @param input the text
      * @param start the first code point
-     * @param end the exclusive end
+     * @param end   the exclusive end
      * @return the selected text
      * @throws IndexOutOfBoundsException if the range is invalid
      */
@@ -74,7 +75,7 @@ public final class UnicodeUtils {
      *
      * @param input the text
      * @param start the first grapheme
-     * @param end the exclusive end
+     * @param end   the exclusive end
      * @return the selected text
      * @throws IndexOutOfBoundsException if the range is invalid
      */

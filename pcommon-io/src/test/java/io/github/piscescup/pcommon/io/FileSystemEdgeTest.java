@@ -25,7 +25,10 @@ class FileSystemEdgeTest {
                 return unwrap(path).equals(alias) ? wrap(alias.getRoot()) : super.absolutePath(path);
             }
 
-            @Override public void delete(Path path) { fail("no deletion should be attempted"); }
+            @Override
+            public void delete(Path path) {
+                fail("no deletion should be attempted");
+            }
         };
         assertThrows(IllegalArgumentException.class, () -> FileUtils.deleteRecursively(fs.wrap(alias)));
         assertEquals("keep", Files.readString(alias));
@@ -66,7 +69,7 @@ class FileSystemEdgeTest {
         var fs = new FaultFileSystem(directory) {
             @Override
             public SeekableByteChannel newByteChannel(Path path, Set<? extends OpenOption> options,
-                                                       FileAttribute<?>... attrs) throws IOException {
+                                                      FileAttribute<?>... attrs) throws IOException {
                 if (unwrap(path).equals(folder)) throw collision;
                 return super.newByteChannel(path, options, attrs);
             }

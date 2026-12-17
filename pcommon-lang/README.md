@@ -1,19 +1,29 @@
 # pcommon-lang
 
-Core Java 25 building blocks: immutable ranges, pairs and fixed-arity tuple entries, natural/numeric comparators, reflection and generic type capture, meta-annotation lookup, enum/number/exception/OS helpers, and fail-fast validation.
+Core Java 25 building blocks: immutable ranges, pairs and fixed-arity tuple entries, natural/numeric comparators,
+reflection and generic type capture, meta-annotation lookup, enum/number/exception/OS helpers, and fail-fast validation.
 
 ## Features
 
-- **Intervals (`range`)**: Immutable `Range<T>` with `BoundType` (`OPEN` / `CLOSED`), natural or custom `Comparator` ordering, set operations (`contains`, `containsRange`, `overlaps`, `intersection`, `span`), and discrete integer-domain awareness.
-- **Comparators (`compare`)**: `CommonComparators` (`NATURAL_STRING`, `NATURAL_STRING_IGNORE_CASE`, `STRING_LENGTH`, `NUMBER`) and null-safe `ObjectComparison`.
-- **Pairs & Entries (`pair`, `entry`)**: `ImmutablePair`, `MutablePair`, and fixed-arity records `BinEntry`..`QuinEntry` for composite keys and multi-value returns.
-- **Fail-fast validation (`validation`)**: `NullValidation`, `ArgumentValidation`, and `StateValidation` with lazy message suppliers and range checks.
-- **Reflection, generics & annotations (`reflect`, `type`, `annotation`)**: `TypeReference<T>`, `TypeUtils`, `FieldUtils`, `MethodUtils`, `ClassUtils`, and breadth-first meta-annotation lookup in `AnnotationUtils`.
-- **Everyday JDK helpers (`enums`, `exception`, `number`, `system`)**: `EnumUtils`, cycle-safe `ExceptionUtils`, `OptionalInt`/`OptionalLong` parsing and exact `BigDecimal` conversion in `NumberUtils`, and `OperatingSystem` detection.
+- **Intervals (`range`)**: Immutable `Range<T>` with `BoundType` (`OPEN` / `CLOSED`), natural or custom `Comparator`
+  ordering, set operations (`contains`, `containsRange`, `overlaps`, `intersection`, `span`), and discrete
+  integer-domain awareness.
+- **Comparators (`compare`)**: `CommonComparators` (`NATURAL_STRING`, `NATURAL_STRING_IGNORE_CASE`, `STRING_LENGTH`,
+  `NUMBER`) and null-safe `ObjectComparison`.
+- **Pairs & Entries (`pair`, `entry`)**: `ImmutablePair`, `MutablePair`, and fixed-arity records `BinEntry`..`QuinEntry`
+  for composite keys and multi-value returns.
+- **Fail-fast validation (`validation`)**: `NullValidation`, `ArgumentValidation`, and `StateValidation` with lazy
+  message suppliers and range checks.
+- **Reflection, generics & annotations (`reflect`, `type`, `annotation`)**: `TypeReference<T>`, `TypeUtils`,
+  `FieldUtils`, `MethodUtils`, `ClassUtils`, and breadth-first meta-annotation lookup in `AnnotationUtils`.
+- **Everyday JDK helpers (`enums`, `exception`, `number`, `system`)**: `EnumUtils`, cycle-safe `ExceptionUtils`,
+  `OptionalInt`/`OptionalLong` parsing and exact `BigDecimal` conversion in `NumberUtils`, and `OperatingSystem`
+  detection.
 
 ## Installation
 
-> The current development version is `1.0.0-SNAPSHOT` and targets **JDK 25**. Run `mvn clean install` from the repository root first to install the parent POM and modules into your local Maven repository.
+> The current development version is `1.0.0-SNAPSHOT` and targets **JDK 25**. Run `mvn clean install` from the
+> repository root first to install the parent POM and modules into your local Maven repository.
 
 ### Maven
 
@@ -91,9 +101,13 @@ var aToM = Range.closed("a", "m", ci);
 aToM.contains("Hello");                        // true
 ```
 
-- Equal endpoints with any open bound (such as `Range.closedOpen(5, 5)`) produce `Range.empty()` instead of throwing; `lower > upper` throws `IllegalArgumentException`.
-- Binary operations (`containsRange`, `overlaps`, `intersection`, `span`) require equal comparators (except with `Range.empty()` or `Range.all()`, which interoperate with any ordering). Reuse a single `Comparator` instance rather than creating inline lambdas twice.
-- Calling `getLowerEndpoint()` / `getUpperEndpoint()` on an unbounded side or `Range.empty()` throws `IllegalStateException`.
+- Equal endpoints with any open bound (such as `Range.closedOpen(5, 5)`) produce `Range.empty()` instead of throwing;
+  `lower > upper` throws `IllegalArgumentException`.
+- Binary operations (`containsRange`, `overlaps`, `intersection`, `span`) require equal comparators (except with
+  `Range.empty()` or `Range.all()`, which interoperate with any ordering). Reuse a single `Comparator` instance rather
+  than creating inline lambdas twice.
+- Calling `getLowerEndpoint()` / `getUpperEndpoint()` on an unbounded side or `Range.empty()` throws
+  `IllegalStateException`.
 
 ### Comparators (`CommonComparators` & `ObjectComparison`)
 
@@ -121,8 +135,11 @@ ObjectComparison.compare(null, "a");                             // -1
 ObjectComparison.compare("a", "B", String.CASE_INSENSITIVE_ORDER); // < 0
 ```
 
-- All `CommonComparators` constants sort `null` first. `NUMBER` reads each `DoubleAdder` or `DoubleAccumulator` once per comparison and orders negative infinity, finite values, positive infinity and NaN in that order. Keep inputs stable while sorting.
-- `CommonComparators.NATURAL_STRING_IGNORE_CASE` uses locale-independent Unicode code-point case folding; chain `.thenComparing(...)` if you want deterministic tie-breaking between strings differing only in case.
+- All `CommonComparators` constants sort `null` first. `NUMBER` reads each `DoubleAdder` or `DoubleAccumulator` once per
+  comparison and orders negative infinity, finite values, positive infinity and NaN in that order. Keep inputs stable
+  while sorting.
+- `CommonComparators.NATURAL_STRING_IGNORE_CASE` uses locale-independent Unicode code-point case folding; chain
+  `.thenComparing(...)` if you want deterministic tie-breaking between strings differing only in case.
 
 ### Pairs & Fixed-Arity Entries
 
@@ -153,7 +170,8 @@ key.toList(); // ["us-east", "orders", 2026]
 
 - `BinEntry` through `QuinEntry` preserve null components in their unmodifiable `toList()` results.
 - `Pair.mapped*` always returns a new `ImmutablePair`, even when invoked on a `MutablePair`.
-- `Pair.compareTo` compares lexicographically (left then right, `null` first) via `ObjectComparison`. Avoid mutating a `MutablePair` while it is stored in a `Set` or used as a `Map` key.
+- `Pair.compareTo` compares lexicographically (left then right, `null` first) via `ObjectComparison`. Avoid mutating a
+  `MutablePair` while it is stored in a `Set` or used as a `Map` key.
 
 ### Fail-Fast Validation
 
@@ -181,7 +199,8 @@ StateValidation.checkState(connected, "Client %s is not connected", host);
 ```
 
 - Message and exception `Supplier`s are evaluated lazily only when a check fails.
-- `ArgumentValidation.requiresInRange(int/long, minInclusive, maxExclusive)` uses a half-open `[min, max)` interval, whereas `requiresInClosedRange` uses a closed `[min, max]` interval.
+- `ArgumentValidation.requiresInRange(int/long, minInclusive, maxExclusive)` uses a half-open `[min, max)` interval,
+  whereas `requiresInClosedRange` uses a closed `[min, max]` interval.
 
 ### Generics, Reflection & Meta-Annotations
 
@@ -214,8 +233,10 @@ boolean isPubStatic = MethodUtils.isPublicStatic(
 var deprecated = AnnotationUtils.findAnnotation(String.class, Deprecated.class);
 ```
 
-- `ClassUtils.getClass` and `getComponentType` return runtime types as `Class<? extends T>`. A `Number[]` reference can hold an `Integer[]`.
-- `AnnotationUtils` searches both a repeatable annotation's container and any repeated annotation type present in it, including inherited annotations.
+- `ClassUtils.getClass` and `getComponentType` return runtime types as `Class<? extends T>`. A `Number[]` reference can
+  hold an `Integer[]`.
+- `AnnotationUtils` searches both a repeatable annotation's container and any repeated annotation type present in it,
+  including inherited annotations.
 - `TypeReference` requires the direct subclass to specify a fully resolved type (no unresolved `TypeVariable`s).
 - `FieldUtils.findField` walks superclasses only (not interfaces) and never calls `setAccessible(true)`.
 
@@ -251,23 +272,25 @@ OperatingSystem current = OperatingSystem.current();
 OperatingSystem parsed = OperatingSystem.fromName("Mac OS X"); // OperatingSystem.MACOS
 ```
 
-- Pass an enum declaration to `EnumUtils`. Use `constant.getDeclaringClass()` for a constant with a class body. Invalid classes throw `IllegalArgumentException`. A missing constant in a valid enum yields `Optional.empty()`.
-- `NumberUtils.parseInt` and `parseLong` validate `radix` in `[2, 36]` eagerly (throwing `IllegalArgumentException`) even when `text` is `null`.
+- Pass an enum declaration to `EnumUtils`. Use `constant.getDeclaringClass()` for a constant with a class body. Invalid
+  classes throw `IllegalArgumentException`. A missing constant in a valid enum yields `Optional.empty()`.
+- `NumberUtils.parseInt` and `parseLong` validate `radix` in `[2, 36]` eagerly (throwing `IllegalArgumentException`)
+  even when `text` is `null`.
 - `ExceptionUtils` tracks visited throwables by identity so self-referential cause chains terminate safely.
 
 ## Package Overview
 
-| Package | Key Types | Purpose |
-| --- | --- | --- |
-| `io.github.piscescup.pcommon.lang.range` | `Range`, `BoundType` | Immutable intervals and interval algebra |
-| `io.github.piscescup.pcommon.lang.compare` | `CommonComparators`, `ObjectComparison` | Natural string, code-point length, numeric, and null-safe comparison |
-| `io.github.piscescup.pcommon.lang.pair` | `Pair`, `AbstractPair`, `ImmutablePair`, `MutablePair` | Two-element value containers with functional transforms |
-| `io.github.piscescup.pcommon.lang.entry` | `Entry`, `BinEntry`, `TriEntry`, `QuadEntry`, `QuinEntry` | Fixed-arity tuple records (arities 2–5) |
-| `io.github.piscescup.pcommon.lang.validation` | `NullValidation`, `ArgumentValidation`, `StateValidation` | Fail-fast precondition and state assertions |
-| `io.github.piscescup.pcommon.lang.reflect` | `TypeReference`, `FieldUtils`, `MethodUtils`, `ClassUtils` | Generic type capture and reflection helpers |
-| `io.github.piscescup.pcommon.lang.type` | `TypeUtils` | Generic `Type` resolution checks and raw-type erasure |
-| `io.github.piscescup.pcommon.lang.annotation` | `AnnotationUtils` | Breadth-first direct and meta-annotation search |
-| `io.github.piscescup.pcommon.lang.enums` | `EnumUtils` | Safe enum lookup by exact/case-insensitive name or ordinal |
-| `io.github.piscescup.pcommon.lang.exception` | `ExceptionUtils` | Cycle-safe cause chains, root cause, and typed cause search |
-| `io.github.piscescup.pcommon.lang.number` | `NumberUtils` | `OptionalInt`/`OptionalLong` parsing and `BigDecimal` conversion |
-| `io.github.piscescup.pcommon.lang.system` | `OperatingSystem` | Current OS detection and `os.name` classification |
+| Package                                       | Key Types                                                  | Purpose                                                              |
+|-----------------------------------------------|------------------------------------------------------------|----------------------------------------------------------------------|
+| `io.github.piscescup.pcommon.lang.range`      | `Range`, `BoundType`                                       | Immutable intervals and interval algebra                             |
+| `io.github.piscescup.pcommon.lang.compare`    | `CommonComparators`, `ObjectComparison`                    | Natural string, code-point length, numeric, and null-safe comparison |
+| `io.github.piscescup.pcommon.lang.pair`       | `Pair`, `AbstractPair`, `ImmutablePair`, `MutablePair`     | Two-element value containers with functional transforms              |
+| `io.github.piscescup.pcommon.lang.entry`      | `Entry`, `BinEntry`, `TriEntry`, `QuadEntry`, `QuinEntry`  | Fixed-arity tuple records (arities 2–5)                              |
+| `io.github.piscescup.pcommon.lang.validation` | `NullValidation`, `ArgumentValidation`, `StateValidation`  | Fail-fast precondition and state assertions                          |
+| `io.github.piscescup.pcommon.lang.reflect`    | `TypeReference`, `FieldUtils`, `MethodUtils`, `ClassUtils` | Generic type capture and reflection helpers                          |
+| `io.github.piscescup.pcommon.lang.type`       | `TypeUtils`                                                | Generic `Type` resolution checks and raw-type erasure                |
+| `io.github.piscescup.pcommon.lang.annotation` | `AnnotationUtils`                                          | Breadth-first direct and meta-annotation search                      |
+| `io.github.piscescup.pcommon.lang.enums`      | `EnumUtils`                                                | Safe enum lookup by exact/case-insensitive name or ordinal           |
+| `io.github.piscescup.pcommon.lang.exception`  | `ExceptionUtils`                                           | Cycle-safe cause chains, root cause, and typed cause search          |
+| `io.github.piscescup.pcommon.lang.number`     | `NumberUtils`                                              | `OptionalInt`/`OptionalLong` parsing and `BigDecimal` conversion     |
+| `io.github.piscescup.pcommon.lang.system`     | `OperatingSystem`                                          | Current OS detection and `os.name` classification                    |

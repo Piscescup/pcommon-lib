@@ -1,16 +1,22 @@
 # pcommon-stream
 
-Java 25 stream utilities, sequential `Gatherer`s, and parallel-safe `Collector`s for combining, windowing, deduplicating, ranking, and grouping streams.
+Java 25 stream utilities, sequential `Gatherer`s, and parallel-safe `Collector`s for combining, windowing,
+deduplicating, ranking, and grouping streams.
 
 ## Features
 
-- **Stream constructors & combinators (`StreamUtils`)**: `ofNullable`, infinite `cycle`, 2-to-5-way `zip`, `interleave`, and lazy-cached `cartesianProduct` with automatic close propagation across all input streams.
-- **Java 25 `Gatherer`s (`MoreGatherers`)**: `distinctBy`, `distinctUntilChanged`, `pairwise`, `withIndex`, `mapIndexed`, `filterIndexed`, `chunkBy`, `takeUntil`, `intersperse`, and `collapse`.
-- **Parallel-safe `Collector`s (`MoreCollectors`)**: Bounded-heap `topK` and `bottomK` (preserving encounter-order tie-breaking even in parallel), single-pass `minMax`, ordered `frequencies`, strict `onlyElement`, and ordered `toListMultimap`.
+- **Stream constructors & combinators (`StreamUtils`)**: `ofNullable`, infinite `cycle`, 2-to-5-way `zip`, `interleave`,
+  and lazy-cached `cartesianProduct` with automatic close propagation across all input streams.
+- **Java 25 `Gatherer`s (`MoreGatherers`)**: `distinctBy`, `distinctUntilChanged`, `pairwise`, `withIndex`,
+  `mapIndexed`, `filterIndexed`, `chunkBy`, `takeUntil`, `intersperse`, and `collapse`.
+- **Parallel-safe `Collector`s (`MoreCollectors`)**: Bounded-heap `topK` and `bottomK` (preserving encounter-order
+  tie-breaking even in parallel), single-pass `minMax`, ordered `frequencies`, strict `onlyElement`, and ordered
+  `toListMultimap`.
 
 ## Installation
 
-> The current development version is `1.0.0-SNAPSHOT` and targets **JDK 25**. Run `mvn clean install` from the repository root first to install the parent POM and modules into your local Maven repository.
+> The current development version is `1.0.0-SNAPSHOT` and targets **JDK 25**. Run `mvn clean install` from the
+> repository root first to install the parent POM and modules into your local Maven repository.
 
 ### Maven
 
@@ -33,9 +39,9 @@ To include every `pcommon` module at once, depend on `io.github.piscescup:pcommo
 ## Dependencies
 
 - **Project modules (compile/runtime)**:
-  - `io.github.piscescup:pcommon-lang` — `Pair<L, R>` and null validation.
-  - `io.github.piscescup:pcommon-function` — `TriFunction`, `QuadFunction`, `QuinFunction` for multi-stream `zip`.
-  - `io.github.piscescup:pcommon-collection` — `CollectionUtils.emptyIfNull` used by `StreamUtils.ofNullable`.
+    - `io.github.piscescup:pcommon-lang` — `Pair<L, R>` and null validation.
+    - `io.github.piscescup:pcommon-function` — `TriFunction`, `QuadFunction`, `QuinFunction` for multi-stream `zip`.
+    - `io.github.piscescup:pcommon-collection` — `CollectionUtils.emptyIfNull` used by `StreamUtils.ofNullable`.
 - **Third-party runtime dependencies**: None.
 
 ## Quick Start
@@ -95,9 +101,12 @@ try (Stream<Pair<String, String>> pairs = StreamUtils.zip(Stream.of("x"), Stream
 }
 ```
 
-- All combining methods (`zip`, `interleave`, `cartesianProduct`) require distinct, unconsumed input streams and produce sequential `ORDERED` streams.
-- Closing the resulting stream closes every input stream in argument order (attaching additional failures as suppressed exceptions). Always use try-with-resources when any input stream holds I/O resources.
-- `zip` checks exact known sizes before pulling elements, avoiding unnecessary peeks into infinite streams when a shorter sized peer ends.
+- All combining methods (`zip`, `interleave`, `cartesianProduct`) require distinct, unconsumed input streams and produce
+  sequential `ORDERED` streams.
+- Closing the resulting stream closes every input stream in argument order (attaching additional failures as suppressed
+  exceptions). Always use try-with-resources when any input stream holds I/O resources.
+- `zip` checks exact known sizes before pulling elements, avoiding unnecessary peeks into infinite streams when a
+  shorter sized peer ends.
 
 ### Sequential Gatherers (`MoreGatherers`)
 
@@ -147,7 +156,9 @@ List<Range<Integer>> merged = Stream.of(
 // [[9, 14), [15, 17)]
 ```
 
-- Every gatherer in `MoreGatherers` is created via `Gatherer.ofSequential(...)`: each evaluation gets fresh state, executes in strict encounter order even on parallel streams, honors downstream short-circuiting (e.g. `.limit(...)`), and supports `null` elements and keys.
+- Every gatherer in `MoreGatherers` is created via `Gatherer.ofSequential(...)`: each evaluation gets fresh state,
+  executes in strict encounter order even on parallel streams, honors downstream short-circuiting (e.g. `.limit(...)`),
+  and supports `null` elements and keys.
 
 ### Parallel-Safe Collectors (`MoreCollectors`)
 
@@ -188,13 +199,17 @@ Map<Integer, List<String>> byLength = Stream.of("red", "blue", "sky")
 // {3=["RED", "SKY"], 4=["BLUE"]}
 ```
 
-- All collectors in `MoreCollectors` support both sequential and parallel streams with associative, encounter-order-preserving combiners and return unmodifiable shallow snapshots (including nested lists in `toListMultimap`).
-- The natural-order overloads `topK(k)`, `bottomK(k)`, and `minMax()` reject `null` stream elements (even when `k == 0` or the stream has a single element). Use the `Comparator` overloads with `Comparator.nullsFirst(...)` / `nullsLast(...)` when nulls are expected.
+- All collectors in `MoreCollectors` support both sequential and parallel streams with associative,
+  encounter-order-preserving combiners and return unmodifiable shallow snapshots (including nested lists in
+  `toListMultimap`).
+- The natural-order overloads `topK(k)`, `bottomK(k)`, and `minMax()` reject `null` stream elements (even when `k == 0`
+  or the stream has a single element). Use the `Comparator` overloads with `Comparator.nullsFirst(...)` /
+  `nullsLast(...)` when nulls are expected.
 
 ## Package Overview
 
-| Package | Class | Purpose |
-| --- | --- | --- |
-| `io.github.piscescup.pcommon.stream` | `StreamUtils` | `ofNullable`, `cycle`, 2–5-way `zip`, `interleave`, `cartesianProduct` |
-| `io.github.piscescup.pcommon.stream` | `MoreGatherers` | Sequential Java 25 `Gatherer`s for deduplication, indexing, chunking, and folding |
+| Package                              | Class            | Purpose                                                                                                 |
+|--------------------------------------|------------------|---------------------------------------------------------------------------------------------------------|
+| `io.github.piscescup.pcommon.stream` | `StreamUtils`    | `ofNullable`, `cycle`, 2–5-way `zip`, `interleave`, `cartesianProduct`                                  |
+| `io.github.piscescup.pcommon.stream` | `MoreGatherers`  | Sequential Java 25 `Gatherer`s for deduplication, indexing, chunking, and folding                       |
 | `io.github.piscescup.pcommon.stream` | `MoreCollectors` | Parallel-safe collectors for `topK`/`bottomK`, `minMax`, `frequencies`, `onlyElement`, `toListMultimap` |

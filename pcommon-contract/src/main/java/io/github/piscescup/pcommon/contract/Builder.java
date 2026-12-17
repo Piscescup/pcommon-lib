@@ -25,9 +25,8 @@ import java.util.function.Function;
  * is simple or stateless.
  *
  * @param <T> the type of object produced by this builder
- *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -42,9 +41,8 @@ public interface Builder<T> {
      * configuration has been completed.
      *
      * @return a newly built instance of {@code T}
-     *
      * @throws IllegalBuilderConfigurationException if the object cannot be built due to
-     *         invalid state or configuration
+     *                                              invalid state or configuration
      */
     T build() throws IllegalBuilderConfigurationException;
 
@@ -52,7 +50,7 @@ public interface Builder<T> {
      * Transforms the result each time the returned builder is invoked.
      *
      * @param mapper the transformation applied after a successful build
-     * @param <R> the transformed result type
+     * @param <R>    the transformed result type
      * @return the composed builder
      */
     default <R> Builder<R> map(Function<? super T, ? extends R> mapper) {
@@ -64,10 +62,10 @@ public interface Builder<T> {
      * Builds the left value, then the right value, and combines the results on each build.
      * If either build fails, the exception propagates immediately.
      *
-     * @param other the builder of the right value
+     * @param other    the builder of the right value
      * @param combiner the function combining the left and right values
-     * @param <U> the right value type
-     * @param <R> the combined result type
+     * @param <U>      the right value type
+     * @param <R>      the combined result type
      * @return the composed builder
      */
     default <U, R> Builder<R> zip(Builder<? extends U> other,

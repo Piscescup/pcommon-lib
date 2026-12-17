@@ -12,12 +12,10 @@ import java.util.function.Function;
  * whose functional method is {@link #applyAsFloat(Object)}.
  *
  * @param <T> the type of the input to the function
- *
- * @see Function
- *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see Function
  * @since 1.0.0
  */
 @FunctionalInterface

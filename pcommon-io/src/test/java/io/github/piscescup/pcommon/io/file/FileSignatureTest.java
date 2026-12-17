@@ -51,8 +51,8 @@ class FileSignatureTest {
 
     @Test
     void matchesAtOffsetsAndDefensivelyCopiesPatterns() throws IOException {
-        var path = Files.write(directory.resolve("binary"), new byte[] {1, 2, 3});
-        var bytes = new byte[] {2, 3};
+        var path = Files.write(directory.resolve("binary"), new byte[]{1, 2, 3});
+        var bytes = new byte[]{2, 3};
         var signature = FileSignature.of(1, bytes);
         bytes[0] = 7;
         assertTrue(signature.matches(path));

@@ -11,7 +11,9 @@
 
     <artifactId>pcommon-io</artifactId>
     <name>pcommon-io</name>
-    <description>Stream adapters, file queries and statistics, checked transfers, snapshots, watching and synchronization.</description>
+    <description>Stream adapters, file queries and statistics, checked transfers, snapshots, watching and
+        synchronization.
+    </description>
 
     <dependencies>
         <dependency>

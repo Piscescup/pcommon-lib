@@ -20,9 +20,8 @@ import java.util.function.Function;
  *
  * @param <X1> the type of the first argument to the operation
  * @param <X2> the type of the second argument to the operation
- *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -33,7 +32,7 @@ public interface BinConsumer<X1, X2> extends BiConsumer<X1, X2> {
      * Transforms the first argument before invoking this consumer.
      *
      * @param before the transformation to apply to the first argument
-     * @param <V> the new first argument type
+     * @param <V>    the new first argument type
      * @return the composed consumer
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -46,7 +45,7 @@ public interface BinConsumer<X1, X2> extends BiConsumer<X1, X2> {
      * Transforms the second argument before invoking this consumer.
      *
      * @param before the transformation to apply to the second argument
-     * @param <V> the new second argument type
+     * @param <V>    the new second argument type
      * @return the composed consumer
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -80,7 +79,7 @@ public interface BinConsumer<X1, X2> extends BiConsumer<X1, X2> {
      * Returns a curried version of this {@code BinConsumer} as a function.
      *
      * @return a function that takes the first argument and returns a consumer
-     *         which accepts the second argument to perform the operation
+     * which accepts the second argument to perform the operation
      */
     default Function<X1, Consumer<X2>> curried() {
         return x1 -> x2 -> this.accept(x1, x2);
@@ -94,15 +93,16 @@ public interface BinConsumer<X1, X2> extends BiConsumer<X1, X2> {
      * @return a {@code BinConsumer} that does nothing when its {@link #accept(Object, Object)} method is called
      */
     static <X1, X2> BinConsumer<X1, X2> empty() {
-        return (x1, x2) -> {};
+        return (x1, x2) -> {
+        };
     }
 
     /**
      * Narrows the given {@code BinConsumer} with wildcard type parameters to a specific
      * type.
      *
-     * @param <X1> the type of the first argument to the operation
-     * @param <X2> the type of the second argument to the operation
+     * @param <X1>        the type of the first argument to the operation
+     * @param <X2>        the type of the second argument to the operation
      * @param binConsumer the consumer to be narrowwed, must not be {@code null}
      * @return a narrowed version of the input {@code BinConsumer}
      * @throws NullPointerException if the provided {@code binConsumer} is {@code null}
@@ -117,8 +117,8 @@ public interface BinConsumer<X1, X2> extends BiConsumer<X1, X2> {
      * Takes a snapshot of the consumers in iteration order. Each invocation
      * calls the same consumer instances, even if the original collection changes.
      *
-     * @param <X1> the type of the first argument to the operation
-     * @param <X2> the type of the second argument to the operation
+     * @param <X1>      the type of the first argument to the operation
+     * @param <X2>      the type of the second argument to the operation
      * @param consumers a collection of {@code BinConsumer} instances that will be scheduled, must not be null
      * @return a consumer that executes the snapshot in sequence
      * @throws NullPointerException if the provided collection or any of its elements is null

@@ -1,7 +1,7 @@
 package io.github.piscescup.pcommon.function;
 
-import io.github.piscescup.pcommon.lang.entry.BinEntry;
 import io.github.piscescup.pcommon.function.primitive.BytePredicate;
+import io.github.piscescup.pcommon.lang.entry.BinEntry;
 import io.github.piscescup.pcommon.lang.validation.NullValidation;
 
 import java.util.Map;
@@ -16,9 +16,8 @@ import java.util.function.Function;
  * whose functional method is {@link #test(Object, byte)}.
  *
  * @param <X> the type of the object argument
- *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -28,7 +27,7 @@ public interface ObjBytePredicate<X> {
     /**
      * Evaluates this predicate on the given arguments.
      *
-     * @param x the object argument
+     * @param x     the object argument
      * @param value the {@code byte}-valued argument
      * @return {@code true} if the arguments match the predicate
      */
@@ -83,7 +82,7 @@ public interface ObjBytePredicate<X> {
      * Returns the curried form of this predicate.
      *
      * @return a function that accepts the object argument and returns a
-     *         predicate accepting the primitive argument
+     * predicate accepting the primitive argument
      */
     default Function<X, BytePredicate> curried() {
         return x -> value -> test(x, value);
@@ -142,7 +141,7 @@ public interface ObjBytePredicate<X> {
      * Narrows the given predicate to a specific object argument type.
      *
      * @param predicate the predicate to narrow
-     * @param <X> the target object argument type
+     * @param <X>       the target object argument type
      * @return the narrowed predicate
      * @throws NullPointerException if {@code predicate} is {@code null}
      */
