@@ -1,6 +1,6 @@
 # 版本管理与 Maven Central 发布
 
-项目使用同一版本发布父 POM、10 个功能模块和 `pcommon-lib`。基准模块仅供开发使用。以下命令从仓库根目录执行，以首次发布 `1.0.0` 为例。
+项目使用同一版本发布父 POM、所有功能模块和 `pcommon-lib`。基准模块仅供开发使用。以下命令从仓库根目录执行，以首次发布 `1.0.0` 为例。
 
 ## 版本规则
 
@@ -48,7 +48,7 @@ mvn -B -ntp -Prelease "-Drevision=1.0.0" "-Dgpg.skip=true" clean verify
 mvn -B -ntp -Prelease "-Drevision=1.0.0" "-Dcentral.skipUpload=true" clean deploy
 ```
 
-检查根目录下的 `target/central-publishing/central-bundle.zip`。其中应有 12 个 POM、11 组主包/源码包/Javadoc 包、对应的 `.asc` 签名和校验文件。检查 POM 的版本和父版本均已解析，包中不应出现 `pcommon-benchmarks`。可以用 `gpg --verify` 抽查签名。
+检查根目录下的 `target/central-publishing/central-bundle.zip`。其中应有父 POM，以及[根 POM](pom.xml) 默认模块列表中每个模块的 POM、主包、源码包、Javadoc 包和对应的 `.asc` 签名与校验文件。检查 POM 的版本和父版本均已解析，包中不应出现 `pcommon-benchmarks`。可以用 `gpg --verify` 抽查签名。
 
 ## 上传并手动确认
 

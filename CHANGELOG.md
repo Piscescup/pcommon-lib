@@ -4,6 +4,13 @@
 
 ### 新增功能
 
+- 新增 [pcommon-config](pcommon-config/README.md)，已纳入 `pcommon-lib`。`ConfigSource.load()` 按映射后的配置键返回 `Map<String, ConfigEntry>`。每条记录保留原始字符串、来源名称、映射前的键和只读元数据快照，`toString()` 隐藏原始值。
+- `MapConfigSource` 在构造时按输入 Map 的迭代顺序生成不可变配置快照。后续修改原始 Map 不影响快照，每次调用 `load()` 都返回同一份结果。
+- `EnvironmentConfigSource` 按显式映射读取环境变量并保留原始变量名。`SystemPropertiesConfigSource` 可读取全部或指定的 JVM 字符串属性。每次加载都生成新的只读快照，缺失项跳过，空字符串保留。
+- `PropertiesConfigSource` 支持从文件和 Classpath 资源（包括 JAR）加载 UTF-8 配置，可识别开头的 BOM，并记录路径或资源名。单次加载中，重复键保留首次出现的位置和最后一次赋值。
+- `ConfigProperty` 按传入列表的顺序保存同一配置键的不可变赋值历史，最后一条记录生效。重复来源和相同赋值均保留。`ConfigOrigin.Definition` 标识提供默认值的配置定义。
+- `Config.builder()` 按注册顺序加载配置源，每次 `build()` 都创建独立的不可变快照。`trace(key)` 返回原始赋值历史，`keys()` 按首次出现顺序列出配置键。
+- `ConfigDefinition<T>` 支持字符串、整数、严格布尔值和自定义转换，提供类型化默认值及按顺序执行的校验规则。`get()` 直接取值，`resolve()` 区分成功、缺失和失败，并保留实际来源和失败阶段。无效配置不会回退到低优先级的值或定义默认值。
 - `pcommon-contract` 新增 `Snapshotable<S, E>`、`Diffable<T, D>`、`Difference<T>` 和 `StatisticsProvider<S, E>`，分别表示快照采集、定向比较、元素差异和统计能力。
 - 新增 [pcommon-diff](pcommon-diff/README.md)，已纳入 `pcommon-lib`。`MapDiff.between` 比较映射，`CollectionDiff.byKey` 按标识符匹配记录，`CollectionDiff.byCount` 比较元素出现次数。三者都可按标识符查询修改前后的值。`SetDiff.between` 列出集合中新增和删除的元素。
 - `MapSnapshot` 和 `CollectionSnapshot` 支持浅快照以及自定义复制或投影。详细差异和变化组支持 `filter()`、`filterIdentifiers()` 和 `reverse()`，单条变化也可反转。
@@ -29,6 +36,7 @@
 
 ### 迁移说明
 
+- `ConfigOrigin.Source` 移除 `order()`，调用 `ConfigOrigin.source(...)` 时请去掉序号参数。构建 `ConfigProperty` 时按优先级从低到高传入记录。
 - 开发版坐标由 `1.0-SNAPSHOT` 调整为 `1.0.0-SNAPSHOT`。从本地仓库使用时，重新执行 `mvn clean install`，同步更新应用里的依赖版本。
 - `Difference<T>` 取代 `ChangeSet<K>`。`Diffable` 和 `Difference` 位于 `io.github.piscescup.pcommon.contract.diff` 包，请更新导入和类型声明并重新编译。`Diffable<T, D>` 仍允许任意结果类型。
 - `Difference<T>` 的 `created()`、`modified()`、`deleted()` 返回只读的 `Collection<? extends T>`。`size()` 计入重复元素，可通过 `hasChanges()` 判断是否有变化。需要 `Set<Path>` 的调用方可直接使用 `FileChangeSet`，其三个路径集合仍然只读且互斥。

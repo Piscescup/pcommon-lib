@@ -23,6 +23,7 @@
  *     <li>{@code pcommon-io} provides stream adapters, text readers, file statistics, checked transfers,
  *         snapshots, watching and synchronization using {@code pcommon-lang}, {@code pcommon-contract}
  *         and {@code pcommon-function}.</li>
+ *     <li>{@code pcommon-config} loads configuration snapshots with typed validation and origin tracking.</li>
  * </ul>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
