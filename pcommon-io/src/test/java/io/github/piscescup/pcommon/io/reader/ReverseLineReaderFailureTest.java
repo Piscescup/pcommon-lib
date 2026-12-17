@@ -46,7 +46,7 @@ class ReverseLineReaderFailureTest {
         assertEquals(1, stalled.closes);
     }
 
-    enum FailurePoint { PARTIAL_BLOCK, SPLIT_CRLF, LINE_REREAD, ONLY_LINE }
+    enum FailurePoint {PARTIAL_BLOCK, SPLIT_CRLF, LINE_REREAD, ONLY_LINE}
 
     @ParameterizedTest
     @EnumSource(FailurePoint.class)
@@ -73,7 +73,8 @@ class ReverseLineReaderFailureTest {
                     boolean interrupt = switch (point) {
                         case PARTIAL_BLOCK -> position == 2 && target.position() == 2;
                         case SPLIT_CRLF -> position == 0 && target.remaining() == 2;
-                        case LINE_REREAD, ONLY_LINE -> position == prefix.length() && target.remaining() == last.length();
+                        case LINE_REREAD, ONLY_LINE ->
+                            position == prefix.length() && target.remaining() == last.length();
                     };
                     if (interrupt) {
                         failed = true;
@@ -125,7 +126,9 @@ class ReverseLineReaderFailureTest {
         assertEquals(1, file.closes);
     }
 
-    /** Seekable test input. By default it supplies NUL code points from one reusable block. */
+    /**
+     * Seekable test input. By default it supplies NUL code points from one reusable block.
+     */
     private class VirtualFile extends FaultFileSystem {
         private final byte[] zeros = new byte[8192];
         private final long length;
@@ -149,23 +152,53 @@ class ReverseLineReaderFailureTest {
 
         @Override
         public SeekableByteChannel newByteChannel(Path path, Set<? extends OpenOption> options,
-                                                   FileAttribute<?>... attrs) {
+                                                  FileAttribute<?>... attrs) {
             assertEquals(path(), path);
             return new SeekableByteChannel() {
                 long offset;
 
-                @Override public int read(ByteBuffer target) throws IOException {
+                @Override
+                public int read(ByteBuffer target) throws IOException {
                     int count = readAt(offset, target);
                     if (count > 0) offset += count;
                     return count;
                 }
-                @Override public long size() { return length; }
-                @Override public long position() { return offset; }
-                @Override public SeekableByteChannel position(long position) { offset = position; return this; }
-                @Override public boolean isOpen() { return closes == 0; }
-                @Override public void close() { closes++; }
-                @Override public int write(ByteBuffer buffer) { return fail("unexpected write"); }
-                @Override public SeekableByteChannel truncate(long size) { return fail("unexpected truncate"); }
+
+                @Override
+                public long size() {
+                    return length;
+                }
+
+                @Override
+                public long position() {
+                    return offset;
+                }
+
+                @Override
+                public SeekableByteChannel position(long position) {
+                    offset = position;
+                    return this;
+                }
+
+                @Override
+                public boolean isOpen() {
+                    return closes == 0;
+                }
+
+                @Override
+                public void close() {
+                    closes++;
+                }
+
+                @Override
+                public int write(ByteBuffer buffer) {
+                    return fail("unexpected write");
+                }
+
+                @Override
+                public SeekableByteChannel truncate(long size) {
+                    return fail("unexpected truncate");
+                }
             };
         }
     }

@@ -50,7 +50,7 @@ class BusinessCalendarTest {
 
     @Test
     void snapshotsWeekendRulesAndSupportsEveryDayOfTheWeek() {
-        DayOfWeek[] days = { FRIDAY, SATURDAY };
+        DayOfWeek[] days = {FRIDAY, SATURDAY};
         var builder = BusinessCalendar.builder().weekends(days);
         days[0] = MONDAY;
         var fridayWeekend = builder.build();
@@ -88,7 +88,7 @@ class BusinessCalendarTest {
     void weeklyShortcutsMatchDayByDayTraversalEvenFromWeekends() {
         var weekly = BusinessCalendar.builder().weekends(TUESDAY, THURSDAY, SUNDAY).build();
         var daily = BusinessCalendar.builder().weekends(TUESDAY, THURSDAY, SUNDAY)
-                .holidayProvider(day -> false).build();
+            .holidayProvider(day -> false).build();
         for (int i = 0; i < 7; i++) {
             var start = FRIDAY_DATE.plusDays(i);
             for (int n = -30; n <= 30; n++) {

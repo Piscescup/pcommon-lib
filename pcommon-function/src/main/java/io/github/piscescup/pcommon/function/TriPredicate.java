@@ -20,9 +20,8 @@ import java.util.function.Predicate;
  * @param <X1> the type of the first argument to the predicate
  * @param <X2> the type of the second argument to the predicate
  * @param <X3> the type of the third argument to the predicate
- *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -33,7 +32,7 @@ public interface TriPredicate<X1, X2, X3> {
      * Transforms the first argument before invoking this predicate.
      *
      * @param before the transformation to apply to the first argument
-     * @param <V> the new first argument type
+     * @param <V>    the new first argument type
      * @return the composed predicate
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -46,7 +45,7 @@ public interface TriPredicate<X1, X2, X3> {
      * Transforms the second argument before invoking this predicate.
      *
      * @param before the transformation to apply to the second argument
-     * @param <V> the new second argument type
+     * @param <V>    the new second argument type
      * @return the composed predicate
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -59,7 +58,7 @@ public interface TriPredicate<X1, X2, X3> {
      * Transforms the third argument before invoking this predicate.
      *
      * @param before the transformation to apply to the third argument
-     * @param <V> the new third argument type
+     * @param <V>    the new third argument type
      * @return the composed predicate
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -166,8 +165,8 @@ public interface TriPredicate<X1, X2, X3> {
      * Returns a predicate that tests the arguments in reverse order.
      *
      * @return a new {@code TriPredicate} that evaluates this predicate with the
-     *         arguments in reverse order, i.e., the first argument becomes the third,
-     *         the second becomes the second, and the third becomes the first.
+     * arguments in reverse order, i.e., the first argument becomes the third,
+     * the second becomes the second, and the third becomes the first.
      */
     default TriPredicate<X3, X2, X1> reversed() {
         return (x3, x2, x1) -> this.test(x1, x2, x3);
@@ -192,7 +191,7 @@ public interface TriPredicate<X1, X2, X3> {
     default TriPredicate<X1, X2, X3> memorized() {
         if (isMemorized()) return this;
         final Map<TriEntry<X1, X2, X3>, Boolean> cache = new ConcurrentHashMap<>();
-        return (TriPredicate<X1, X2, X3> & Memorized) (X1 x1, X2  x2, X3 x3) -> {
+        return (TriPredicate<X1, X2, X3> & Memorized) (X1 x1, X2 x2, X3 x3) -> {
             TriEntry<X1, X2, X3> triEntry = new TriEntry<>(x1, x2, x3);
             return cache.computeIfAbsent(triEntry, entry -> this.test(entry.x1(), entry.x2(), entry.x3()));
         };
@@ -227,9 +226,9 @@ public interface TriPredicate<X1, X2, X3> {
     /**
      * Returns a {@code TriPredicate} that is ensured to be non-null.
      *
-     * @param <X1> the type of the first argument to the predicate
-     * @param <X2> the type of the second argument to the predicate
-     * @param <X3> the type of the third argument to the predicate
+     * @param <X1>         the type of the first argument to the predicate
+     * @param <X2>         the type of the second argument to the predicate
+     * @param <X3>         the type of the third argument to the predicate
      * @param triPredicate the predicate to ensure non-null
      * @return the non-null {@code TriPredicate}
      * @throws NullPointerException if the provided {@code triPredicate} is {@code null}
@@ -242,9 +241,9 @@ public interface TriPredicate<X1, X2, X3> {
     /**
      * Narrows the given tri-predicate to the specified type parameters.
      *
-     * @param <X1> the type of the first argument to the predicate
-     * @param <X2> the type of the second argument to the predicate
-     * @param <X3> the type of the third argument to the predicate
+     * @param <X1>         the type of the first argument to the predicate
+     * @param <X2>         the type of the second argument to the predicate
+     * @param <X3>         the type of the third argument to the predicate
      * @param triPredicate the tri-predicate to narrow
      * @return a narrowed {@code TriPredicate} with the specified type parameters
      * @throws NullPointerException if the provided {@code triPredicate} is {@code null}

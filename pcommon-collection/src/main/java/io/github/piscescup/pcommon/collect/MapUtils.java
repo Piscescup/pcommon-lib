@@ -25,23 +25,24 @@ import static io.github.piscescup.pcommon.lang.validation.NullValidation.require
  * }</pre>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
 public final class MapUtils {
-    private MapUtils() {}
+    private MapUtils() {
+    }
 
     /**
      * Indexes each element by its extracted key. Each key must be unique,
      * including a possible null key.
      *
-     * @param elements the elements to index
+     * @param elements     the elements to index
      * @param keyExtractor the function that computes a key for each element
-     * @param <T> the element type
-     * @param <K> the key type
+     * @param <T>          the element type
+     * @param <K>          the key type
      * @return an unmodifiable index in encounter order
-     * @throws NullPointerException if the source or key extractor is null
+     * @throws NullPointerException     if the source or key extractor is null
      * @throws IllegalArgumentException if two elements produce the same key
      */
     public static <T, K> Map<K, T> indexBy(
@@ -67,11 +68,11 @@ public final class MapUtils {
      *         (first, next) -> first + "," + next); // {3=one,two, 2=to}
      * }</pre>
      *
-     * @param elements the elements to index
-     * @param keyExtractor the function that computes a key for each element
+     * @param elements      the elements to index
+     * @param keyExtractor  the function that computes a key for each element
      * @param mergeFunction the function that combines values for duplicate keys
-     * @param <T> the element and merged value type
-     * @param <K> the key type
+     * @param <T>           the element and merged value type
+     * @param <K>           the key type
      * @return an unmodifiable index in first-key encounter order
      * @throws NullPointerException if the source or either function is null
      */
@@ -96,10 +97,10 @@ public final class MapUtils {
      * Exchanges keys and values, requiring each source value to be unique.
      *
      * @param source the map to invert
-     * @param <K> the source key type
-     * @param <V> the source value type
+     * @param <K>    the source key type
+     * @param <V>    the source value type
      * @return an unmodifiable inverse in source entry order
-     * @throws NullPointerException if the source is null
+     * @throws NullPointerException     if the source is null
      * @throws IllegalArgumentException if two entries have the same value
      */
     public static <K, V> Map<V, K> invert(Map<? extends K, ? extends V> source) {
@@ -114,11 +115,11 @@ public final class MapUtils {
      *
      * @param source the map to transform
      * @param mapper the function to apply to each key
-     * @param <K> the source key type
-     * @param <V> the value type
-     * @param <R> the result key type
+     * @param <K>    the source key type
+     * @param <V>    the value type
+     * @param <R>    the result key type
      * @return an unmodifiable map with the new keys in source entry order
-     * @throws NullPointerException if the source or mapper is null
+     * @throws NullPointerException     if the source or mapper is null
      * @throws IllegalArgumentException if two keys map to the same key
      */
     public static <K, V, R> Map<R, V> mapKeys(
@@ -132,15 +133,16 @@ public final class MapUtils {
     }
 
     /**
-     * Transforms each value while retaining its key.
+     * Transforms each value while retaining its key. A duplicate key is
+     * rejected before the mapper is called for that entry.
      *
      * @param source the map to transform
      * @param mapper the function to apply to each value
-     * @param <K> the key type
-     * @param <V> the source value type
-     * @param <R> the result value type
+     * @param <K>    the key type
+     * @param <V>    the source value type
+     * @param <R>    the result value type
      * @return an unmodifiable map with the new values in source entry order
-     * @throws NullPointerException if the source or mapper is null
+     * @throws NullPointerException     if the source or mapper is null
      * @throws IllegalArgumentException if two source keys are equal in the result map
      */
     public static <K, V, R> Map<K, R> mapValues(
@@ -149,19 +151,22 @@ public final class MapUtils {
         requireNonNull(source, "source");
         requireNonNull(mapper, "mapper");
         Map<K, R> result = new LinkedHashMap<>();
-        source.forEach((key, value) -> putUnique(result, key, mapper.apply(value)));
+        source.forEach((key, value) -> {
+            requireUniqueKey(result, key);
+            result.put(key, mapper.apply(value));
+        });
         return Collections.unmodifiableMap(result);
     }
 
     /**
      * Keeps the entries whose keys satisfy the predicate.
      *
-     * @param source the map to filter
+     * @param source    the map to filter
      * @param predicate the condition to test on each key
-     * @param <K> the key type
-     * @param <V> the value type
+     * @param <K>       the key type
+     * @param <V>       the value type
      * @return an unmodifiable map of matching entries in source order
-     * @throws NullPointerException if the source or predicate is null
+     * @throws NullPointerException     if the source or predicate is null
      * @throws IllegalArgumentException if two retained keys are equal in the result map
      */
     public static <K, V> Map<K, V> filterKeys(
@@ -179,12 +184,12 @@ public final class MapUtils {
     /**
      * Keeps the entries whose values satisfy the predicate.
      *
-     * @param source the map to filter
+     * @param source    the map to filter
      * @param predicate the condition to test on each value
-     * @param <K> the key type
-     * @param <V> the value type
+     * @param <K>       the key type
+     * @param <V>       the value type
      * @return an unmodifiable map of matching entries in source order
-     * @throws NullPointerException if the source or predicate is null
+     * @throws NullPointerException     if the source or predicate is null
      * @throws IllegalArgumentException if two retained keys are equal in the result map
      */
     public static <K, V> Map<K, V> filterValues(
@@ -200,7 +205,11 @@ public final class MapUtils {
     }
 
     private static <K, V> void putUnique(Map<K, V> result, K key, V value) {
-        if (result.containsKey(key)) throw new IllegalArgumentException("Duplicate key " + key);
+        requireUniqueKey(result, key);
         result.put(key, value);
+    }
+
+    private static <K> void requireUniqueKey(Map<K, ?> result, K key) {
+        if (result.containsKey(key)) throw new IllegalArgumentException("Duplicate key " + key);
     }
 }

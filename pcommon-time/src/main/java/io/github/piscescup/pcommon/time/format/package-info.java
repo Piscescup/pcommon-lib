@@ -4,7 +4,7 @@
  * {@link java.time.Clock} for deterministic output.
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */

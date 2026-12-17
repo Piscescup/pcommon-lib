@@ -18,9 +18,8 @@ import java.util.function.Predicate;
  *
  * @param <X1> the type of the first argument to the predicate
  * @param <X2> the type of the second argument the predicate
- *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -31,7 +30,7 @@ public interface BinPredicate<X1, X2> extends BiPredicate<X1, X2> {
      * Transforms the first argument before invoking this predicate.
      *
      * @param before the transformation to apply to the first argument
-     * @param <V> the new first argument type
+     * @param <V>    the new first argument type
      * @return the composed predicate
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -44,7 +43,7 @@ public interface BinPredicate<X1, X2> extends BiPredicate<X1, X2> {
      * Transforms the second argument before invoking this predicate.
      *
      * @param before the transformation to apply to the second argument
-     * @param <V> the new second argument type
+     * @param <V>    the new second argument type
      * @return the composed predicate
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -52,6 +51,7 @@ public interface BinPredicate<X1, X2> extends BiPredicate<X1, X2> {
         NullValidation.requireNonNull(before);
         return (x1, x2) -> test(x1, before.apply(x2));
     }
+
     /**
      * Partially applies the first argument to this predicate.
      *
@@ -144,8 +144,8 @@ public interface BinPredicate<X1, X2> extends BiPredicate<X1, X2> {
     /**
      * Narrows the given binary predicate to a specific type.
      *
-     * @param <X1> the type of the first argument
-     * @param <X2> the type of the second argument
+     * @param <X1>         the type of the first argument
+     * @param <X2>         the type of the second argument
      * @param binPredicate the binary predicate to narrow, must not be {@code null}
      * @return a narrowed version of the binary predicate
      * @throws NullPointerException if the provided binary predicate is {@code null}

@@ -14,14 +14,13 @@ import java.io.Serializable;
  * concurrent updates.
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
 public class SimpleCounter
     extends Number
-    implements Comparable<SimpleCounter>, Counter, Serializable
-{
+    implements Comparable<SimpleCounter>, Counter, Serializable {
     /**
      * Serial version UID for serialization compatibility.
      */
@@ -195,7 +194,7 @@ public class SimpleCounter
      *
      * @param other the counter to be compared
      * @return a negative integer, zero, or a positive integer as this counter
-     *         is less than, equal to, or greater than the specified counter
+     * is less than, equal to, or greater than the specified counter
      */
     @Override
     public int compareTo(@NotNull SimpleCounter other) {

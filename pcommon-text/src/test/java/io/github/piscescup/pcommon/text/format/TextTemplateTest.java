@@ -42,7 +42,7 @@ class TextTemplateTest {
         var count = new AtomicInteger();
         var template = TextTemplate.of("${x}${x} ${url:https://example.org}${optional:}");
         assertEquals("12 https://example.org", template.render(key ->
-                key.equals("x") ? count.incrementAndGet() : null));
+            key.equals("x") ? count.incrementAndGet() : null));
         assertEquals(2, count.get());
     }
 

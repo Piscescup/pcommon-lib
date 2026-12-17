@@ -1,7 +1,7 @@
 package io.github.piscescup.pcommon.function;
 
-import io.github.piscescup.pcommon.lang.entry.BinEntry;
 import io.github.piscescup.pcommon.function.primitive.CharUnaryOperator;
+import io.github.piscescup.pcommon.lang.entry.BinEntry;
 import io.github.piscescup.pcommon.lang.validation.NullValidation;
 
 import java.util.Map;
@@ -17,9 +17,8 @@ import java.util.function.Function;
  * whose functional method is {@link #applyAsChar(Object, char)}.
  *
  * @param <X> the type of the object argument
- *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -29,7 +28,7 @@ public interface ObjCharToCharFunction<X> {
     /**
      * Applies this function to the given arguments.
      *
-     * @param x the object argument
+     * @param x     the object argument
      * @param value the {@code char}-valued argument
      * @return the function result
      */
@@ -38,7 +37,7 @@ public interface ObjCharToCharFunction<X> {
     /**
      * Applies this function and returns its result as a {@link Character}.
      *
-     * @param x the object argument
+     * @param x     the object argument
      * @param value the {@code char}-valued argument
      * @return the boxed function result
      * @throws NullPointerException if {@code x} is {@code null}
@@ -77,7 +76,7 @@ public interface ObjCharToCharFunction<X> {
      * Returns the curried form of this function.
      *
      * @return a function that accepts the object argument and returns an
-     *         operator accepting the primitive argument
+     * operator accepting the primitive argument
      */
     default Function<X, CharUnaryOperator> curried() {
         return x -> value -> applyAsChar(x, value);
@@ -116,7 +115,7 @@ public interface ObjCharToCharFunction<X> {
      * Returns a function that always returns the given constant.
      *
      * @param constant the constant result
-     * @param <X> the type of the object argument
+     * @param <X>      the type of the object argument
      * @return a constant function
      */
     static <X> ObjCharToCharFunction<X> constant(char constant) {
@@ -127,7 +126,7 @@ public interface ObjCharToCharFunction<X> {
      * Returns the given function.
      *
      * @param function the function to return
-     * @param <X> the type of the object argument
+     * @param <X>      the type of the object argument
      * @return the given function
      * @throws NullPointerException if {@code function} is {@code null}
      */
@@ -140,7 +139,7 @@ public interface ObjCharToCharFunction<X> {
      * Narrows the given function to a specific object argument type.
      *
      * @param function the function to narrow
-     * @param <X> the target object argument type
+     * @param <X>      the target object argument type
      * @return the narrowed function
      * @throws NullPointerException if {@code function} is {@code null}
      */

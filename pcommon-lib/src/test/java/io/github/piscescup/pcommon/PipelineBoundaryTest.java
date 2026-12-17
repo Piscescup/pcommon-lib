@@ -45,7 +45,7 @@ class PipelineBoundaryTest {
         };
         try (var lines = LineReader.builder().maxLineLength(8192).skipBlankLines().open(input).stream()) {
             var lengths = lines.map(Line::content).map(UnicodeUtils::graphemeCount)
-                    .collect(MoreCollectors.frequencies());
+                .collect(MoreCollectors.frequencies());
             assertEquals(Map.of(4096, 2L, 1, 1L), lengths);
         }
         assertEquals(1, input.closes);
@@ -53,7 +53,7 @@ class PipelineBoundaryTest {
 
     @Test
     void aLateOverlongLinePreservesTheOriginalFileAndPhysicalLineNumber(@TempDir Path directory)
-            throws Exception {
+        throws Exception {
         var target = Files.writeString(directory.resolve("output.txt"), "previous");
         String body = "ok\r\n\r\n".repeat(4096) + "😀".repeat(4096) + "X";
         var input = new ByteArrayInputStream(body.getBytes(UTF_8));

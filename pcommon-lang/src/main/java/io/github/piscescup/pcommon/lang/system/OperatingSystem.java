@@ -6,30 +6,44 @@ import java.util.Locale;
  * Operating system families identified from the JVM's {@code os.name} property.
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
 public enum OperatingSystem {
-    /** Microsoft Windows. */
+    /**
+     * Microsoft Windows.
+     */
     WINDOWS,
 
-    /** macOS, including older Mac OS X and Darwin names. */
+    /**
+     * macOS, including older Mac OS X and Darwin names.
+     */
     MACOS,
 
-    /** Linux. */
+    /**
+     * Linux.
+     */
     LINUX,
 
-    /** FreeBSD, OpenBSD, NetBSD or DragonFly BSD. */
+    /**
+     * FreeBSD, OpenBSD, NetBSD or DragonFly BSD.
+     */
     BSD,
 
-    /** Solaris or SunOS. */
+    /**
+     * Solaris or SunOS.
+     */
     SOLARIS,
 
-    /** IBM AIX. */
+    /**
+     * IBM AIX.
+     */
     AIX,
 
-    /** Missing or unrecognized operating system name. */
+    /**
+     * Missing or unrecognized operating system name.
+     */
     UNKNOWN;
 
     /**
@@ -52,10 +66,10 @@ public enum OperatingSystem {
         String normalized = name.strip().toLowerCase(Locale.ROOT);
         if (normalized.startsWith("windows")) return WINDOWS;
         if (normalized.startsWith("mac os") || normalized.startsWith("macos")
-                || normalized.startsWith("darwin")) return MACOS;
+            || normalized.startsWith("darwin")) return MACOS;
         if (normalized.startsWith("linux") || normalized.startsWith("gnu/linux")) return LINUX;
         if (normalized.startsWith("freebsd") || normalized.startsWith("openbsd")
-                || normalized.startsWith("netbsd") || normalized.startsWith("dragonfly")) return BSD;
+            || normalized.startsWith("netbsd") || normalized.startsWith("dragonfly")) return BSD;
         if (normalized.startsWith("sunos") || normalized.startsWith("solaris")) return SOLARIS;
         if (normalized.startsWith("aix")) return AIX;
         return UNKNOWN;

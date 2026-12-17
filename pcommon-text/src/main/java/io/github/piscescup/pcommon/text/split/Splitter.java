@@ -2,13 +2,7 @@ package io.github.piscescup.pcommon.text.split;
 
 import io.github.piscescup.pcommon.text.match.CharMatcher;
 
-import java.util.Collections;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Spliterator;
-import java.util.Spliterators;
+import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.regex.Matcher;
@@ -26,12 +20,13 @@ import java.util.stream.StreamSupport;
  * }</pre>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
 public final class Splitter {
-    private record Boundary(int start, int end) {}
+    private record Boundary(int start, int end) {
+    }
 
     @FunctionalInterface
     private interface Finder {
@@ -118,7 +113,7 @@ public final class Splitter {
      * @param pattern the delimiter pattern
      * @return the splitter
      * @throws IllegalArgumentException if the pattern matches empty input or a
-     *         zero-length delimiter is encountered while splitting
+     *                                  zero-length delimiter is encountered while splitting
      */
     public static Splitter on(Pattern pattern) {
         if (pattern.matcher("").find()) throw new IllegalArgumentException("Pattern matches empty input");
@@ -152,7 +147,9 @@ public final class Splitter {
         });
     }
 
-    /** {@return a splitter that trims Java whitespace from each piece} */
+    /**
+     * {@return a splitter that trims Java whitespace from each piece}
+     */
     public Splitter trimResults() {
         return trimResults(CharMatcher.whitespace());
     }
@@ -167,7 +164,9 @@ public final class Splitter {
         return new Splitter(finderFactory, Objects.requireNonNull(matcher, "matcher"), omitEmpty, limit);
     }
 
-    /** {@return a splitter that discards pieces empty after trimming} */
+    /**
+     * {@return a splitter that discards pieces empty after trimming}
+     */
     public Splitter omitEmptyStrings() {
         return new Splitter(finderFactory, trimmer, true, limit);
     }
@@ -214,7 +213,7 @@ public final class Splitter {
         String text = input.toString();
         Finder finder = finderFactory.apply(text);
         var pieces = new Spliterators.AbstractSpliterator<String>(Long.MAX_VALUE,
-                Spliterator.ORDERED | Spliterator.NONNULL) {
+            Spliterator.ORDERED | Spliterator.NONNULL) {
             private int start;
             private int remaining = limit;
 
@@ -273,7 +272,7 @@ public final class Splitter {
      * splitter's trimming rule to both sides. Empty values are retained.
      *
      * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
-     *                Name: <b>Yuantong Ren</b>
+     * Name: <b>Yuantong Ren</b>
      * @version 1.0.0
      * @since 1.0.0
      */

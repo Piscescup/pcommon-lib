@@ -25,12 +25,13 @@ import static java.util.Objects.requireNonNull;
  * }</pre>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
 public final class DateTimeRanges {
-    private DateTimeRanges() {}
+    private DateTimeRanges() {
+    }
 
     /**
      * {@return the local day from midnight up to the following midnight}
@@ -73,7 +74,7 @@ public final class DateTimeRanges {
      * following excluded date to instants using {@link LocalDate#atStartOfDay(ZoneId)}.
      *
      * @param dates the calendar dates
-     * @param zone the zone whose rules apply
+     * @param zone  the zone whose rules apply
      * @return a start-inclusive, end-exclusive range on the timeline
      * @throws IllegalArgumentException if the range is unbounded or not naturally ordered
      */
@@ -83,8 +84,8 @@ public final class DateTimeRanges {
         if (days.start() == days.end()) return Range.empty();
         Instant start = LocalDate.ofEpochDay(days.start()).atStartOfDay(zone).toInstant();
         Instant end = days.end() > LocalDate.MAX.toEpochDay()
-                ? LocalDateTime.MAX.atZone(zone).withLaterOffsetAtOverlap().toInstant().plusNanos(1)
-                : LocalDate.ofEpochDay(days.end()).atStartOfDay(zone).toInstant();
+            ? LocalDateTime.MAX.atZone(zone).withLaterOffsetAtOverlap().toInstant().plusNanos(1)
+            : LocalDate.ofEpochDay(days.end()).atStartOfDay(zone).toInstant();
         return Range.closedOpen(start, end);
     }
 }

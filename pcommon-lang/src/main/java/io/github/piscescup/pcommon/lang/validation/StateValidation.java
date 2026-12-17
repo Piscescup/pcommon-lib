@@ -27,7 +27,7 @@ import java.util.function.Supplier;
  * }</pre>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -62,9 +62,8 @@ public final class StateValidation {
      * );
      * }</pre>
      *
-     * @param expression            the state condition to check
-     * @param errorMessageSupplier  supplier of the exception message
-     *
+     * @param expression           the state condition to check
+     * @param errorMessageSupplier supplier of the exception message
      * @throws IllegalStateException if {@code expression} is {@code false}
      * @throws NullPointerException  if {@code errorMessageSupplier} is {@code null}
      */
@@ -96,7 +95,6 @@ public final class StateValidation {
      *
      * @param expression   the state condition to check
      * @param errorMessage the error message, may be {@code null}
-     *
      * @throws IllegalStateException if {@code expression} is {@code false}
      */
     public static void checkState(
@@ -128,10 +126,9 @@ public final class StateValidation {
      * );
      * }</pre>
      *
-     * @param expression     the state condition to check
-     * @param errorTemplate  the format string
-     * @param args           arguments referenced by the format specifiers
-     *
+     * @param expression    the state condition to check
+     * @param errorTemplate the format string
+     * @param args          arguments referenced by the format specifiers
      * @throws IllegalStateException if {@code expression} is {@code false}
      * @throws NullPointerException  if {@code errorTemplate} is {@code null}
      */
@@ -166,10 +163,9 @@ public final class StateValidation {
      * );
      * }</pre>
      *
-     * @param expression         the state condition to check
+     * @param expression        the state condition to check
      * @param exceptionSupplier supplier of the exception to be thrown
-     * @param <E>                the type of runtime exception
-     *
+     * @param <E>               the type of runtime exception
      * @throws E                    if {@code expression} is {@code false}
      * @throws NullPointerException if {@code exceptionSupplier} is {@code null}
      */
@@ -195,7 +191,6 @@ public final class StateValidation {
      * }</pre>
      *
      * @param expression the state condition to check
-     *
      * @throws IllegalStateException if {@code expression} is {@code false}
      */
     public static void checkState(boolean expression) {

@@ -19,7 +19,7 @@ import java.util.Objects;
  * }</pre>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -32,7 +32,9 @@ public final class RelativeTimeFormatter {
         this.chinese = chinese;
     }
 
-    /** {@return an English formatter using the system clock} */
+    /**
+     * {@return an English formatter using the system clock}
+     */
     public static RelativeTimeFormatter english() {
         return english(Clock.systemUTC());
     }
@@ -48,7 +50,9 @@ public final class RelativeTimeFormatter {
         return new RelativeTimeFormatter(clock, false);
     }
 
-    /** {@return a Chinese formatter using the system clock} */
+    /**
+     * {@return a Chinese formatter using the system clock}
+     */
     public static RelativeTimeFormatter chinese() {
         return chinese(Clock.systemUTC());
     }

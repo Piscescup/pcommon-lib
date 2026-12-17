@@ -2,7 +2,8 @@ package io.github.piscescup.pcommon.text.escape;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class EscaperTest {
     @Test
@@ -25,7 +26,7 @@ class EscaperTest {
     @Test
     void snapshotsRulesAndDoesNotEscapeReplacementTextAgain() {
         var builder = Escaper.builder().addEscape('a', "&").addEscape('&', "and")
-                .addEscape('!', "").addEscape(0x1F600, "smile");
+            .addEscape('!', "").addEscape(0x1F600, "smile");
         var first = builder.build();
         builder.addEscape('a', "$1\\");
         assertEquals("&andsmile", first.escape("a&!😀"));

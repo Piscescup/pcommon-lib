@@ -69,7 +69,9 @@ class CharsetProgressTest {
         assertEquals(shift ? 2 : 1, charset.attempts);
     }
 
-    /** Models a third-party codec that cannot fit a single unit in the adapter's buffers. */
+    /**
+     * Models a third-party codec that cannot fit a single unit in the adapter's buffers.
+     */
     private static final class StalledCharset extends Charset {
         private final CoderResult result;
         private int attempts;
@@ -79,7 +81,10 @@ class CharsetProgressTest {
             this.result = result;
         }
 
-        @Override public boolean contains(Charset charset) { return charset == this; }
+        @Override
+        public boolean contains(Charset charset) {
+            return charset == this;
+        }
 
         private CoderResult stalledResult() {
             if (++attempts > 2) fail("codec invoked repeatedly without progress");
@@ -102,7 +107,10 @@ class CharsetProgressTest {
         @Override
         public CharsetEncoder newEncoder() {
             return new CharsetEncoder(this, 1, 1) {
-                @Override public boolean isLegalReplacement(byte[] replacement) { return true; }
+                @Override
+                public boolean isLegalReplacement(byte[] replacement) {
+                    return true;
+                }
 
                 @Override
                 protected CoderResult encodeLoop(CharBuffer in, ByteBuffer out) {

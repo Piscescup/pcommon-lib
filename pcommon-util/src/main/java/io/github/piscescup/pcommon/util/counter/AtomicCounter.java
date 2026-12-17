@@ -14,14 +14,13 @@ import java.util.concurrent.atomic.AtomicLong;
  * use {@link #incrementAndGet()} to obtain the value from that update.
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
 public class AtomicCounter
     extends Number
-    implements Comparable<AtomicCounter>, Counter, Serializable
-{
+    implements Comparable<AtomicCounter>, Counter, Serializable {
     @Serial
     private static final long serialVersionUID = 112445645L;
 
@@ -45,8 +44,10 @@ public class AtomicCounter
     }
 
     // --- Factory Methods ---
+
     /**
      * Creates a new AtomicCounter starting at zero.
+     *
      * @return a new counter instance.
      */
     @Contract(" -> new")
@@ -56,6 +57,7 @@ public class AtomicCounter
 
     /**
      * Creates a new AtomicCounter with a specified initial value.
+     *
      * @param initialValue the initial value.
      * @return a new counter instance.
      */
@@ -66,6 +68,7 @@ public class AtomicCounter
 
     /**
      * Creates a new AtomicCounter from a Number object.
+     *
      * @param initialValue the initial value, must not be null.
      * @return a new counter instance.
      */
@@ -76,6 +79,7 @@ public class AtomicCounter
 
     /**
      * Creates a new AtomicCounter from a String representation of a number.
+     *
      * @param initialValue the string to be converted to a long.
      * @return a new counter instance.
      * @throws NumberFormatException if the string cannot be parsed as a long.
@@ -87,8 +91,10 @@ public class AtomicCounter
 
 
     // --- Core Atomic Operations ---
+
     /**
      * Atomically adds the given value to the current value.
+     *
      * @param delta the value to add.
      * @return the updated value.
      */
@@ -141,6 +147,7 @@ public class AtomicCounter
 
     /**
      * Gets the current value.
+     *
      * @return the current value.
      */
     @Override
@@ -150,6 +157,7 @@ public class AtomicCounter
 
     /**
      * Sets the value to a new value.
+     *
      * @param newValue the new value.
      */
     public void set(long newValue) {

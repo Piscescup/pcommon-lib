@@ -2,11 +2,7 @@ package io.github.piscescup.pcommon.time.clock;
 
 import org.junit.jupiter.api.Test;
 
-import java.time.DateTimeException;
-import java.time.Duration;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.ZoneOffset;
+import java.time.*;
 import java.util.Objects;
 import java.util.stream.IntStream;
 
@@ -47,7 +43,7 @@ class MutableClockTest {
         var clock = MutableClock.of(Instant.EPOCH, UTC);
         var east = clock.withZone(ZoneOffset.ofHours(8));
         IntStream.range(0, 1000).parallel().forEach(i ->
-                (i % 2 == 0 ? clock : east).advance(Duration.ofNanos(1)));
+            (i % 2 == 0 ? clock : east).advance(Duration.ofNanos(1)));
         assertEquals(Instant.EPOCH.plusNanos(1000), clock.instant());
     }
 

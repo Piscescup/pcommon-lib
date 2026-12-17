@@ -10,7 +10,7 @@ package io.github.piscescup.pcommon.function.primitive;
  * {@link #applyAsChar}.
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -19,6 +19,7 @@ public interface CharTriOperator {
 
     /**
      * Applies this function to the given arguments.
+     *
      * @param a the first char operand
      * @param b the second char operand
      * @param c the third char operand

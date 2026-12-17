@@ -54,7 +54,7 @@ public final class FileChecksums {
      * @param algorithm the digest algorithm name
      * @return the lower-case hexadecimal digest
      * @throws IllegalArgumentException if the algorithm is unavailable
-     * @throws IOException if the file cannot be read
+     * @throws IOException              if the file cannot be read
      */
     public static String digest(Path path, String algorithm) throws IOException {
         try {

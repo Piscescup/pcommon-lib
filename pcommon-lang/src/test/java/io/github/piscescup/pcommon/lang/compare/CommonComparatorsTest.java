@@ -34,7 +34,7 @@ class CommonComparatorsTest {
     void comparesLongZeroRunsBeforeLookingAtTheNextNumber() {
         String zeros = "0".repeat(8192);
         var values = List.of("0", zeros, "1", zeros + "1a2", zeros + "1a10", "2",
-                "9".repeat(8192), "1" + zeros);
+            "9".repeat(8192), "1" + zeros);
         String upper = Character.toString(0x10400);
         String lower = Character.toString(0x10428);
         for (int i = 0; i < values.size(); i++) {
@@ -61,7 +61,7 @@ class CommonComparatorsTest {
         assertEquals(0, NUMBER.compare(-0.0d, 0));
         assertEquals(0, NUMBER.compare(Float.NaN, Double.NaN));
         List<Number> ordered = Arrays.asList(null, Float.NEGATIVE_INFINITY, -1L, 0, 1.5d,
-                BigInteger.TEN.pow(500), Double.POSITIVE_INFINITY, Double.NaN);
+            BigInteger.TEN.pow(500), Double.POSITIVE_INFINITY, Double.NaN);
         for (int i = 0; i < ordered.size(); i++) {
             for (int j = 0; j < ordered.size(); j++) {
                 assertEquals(Integer.compare(i, j), Integer.signum(NUMBER.compare(ordered.get(i), ordered.get(j))));

@@ -64,7 +64,9 @@ class BuilderTest {
     @Test
     void checksArgumentsEagerlyAndPropagatesBuildFailures() {
         var failure = IllegalBuilderConfigurationException.missing("name");
-        Builder<String> source = () -> { throw failure; };
+        Builder<String> source = () -> {
+            throw failure;
+        };
         assertThrows(NullPointerException.class, () -> source.map(null));
         assertThrows(NullPointerException.class, () -> source.zip(source, null));
         var mapped = source.map(String::length);

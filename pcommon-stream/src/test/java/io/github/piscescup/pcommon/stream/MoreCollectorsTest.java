@@ -3,12 +3,7 @@ package io.github.piscescup.pcommon.stream;
 import io.github.piscescup.pcommon.lang.pair.Pair;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
-import java.util.NoSuchElementException;
+import java.util.*;
 import java.util.stream.Collector;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -63,7 +58,8 @@ class MoreCollectorsTest {
 
     @Test
     void retainsTheEarliestTiesEvenAcrossParallelPartitions() {
-        record Score(int id, int points) {}
+        record Score(int id, int points) {
+        }
         var scores = IntStream.range(0, 4096).mapToObj(i -> new Score(i, i * 13 % 17)).toList();
         var byPoints = Comparator.comparingInt(Score::points);
         var greatest = MoreCollectors.topK(257, byPoints);

@@ -4,15 +4,22 @@ Encounter-order-preserving, null-friendly collection transformations, set algebr
 
 ## Features
 
-- **Consistent immutability & order**: Every transformation returns an unmodifiable shallow snapshot preserving encounter order (`ArrayList`, `LinkedHashSet`, or `LinkedHashMap`), and accepts `null` elements, keys, and values unless stated otherwise.
-- **Collection helpers (`CollectionUtils`)**: Null-safe `isEmpty`, `emptyIfNull`, single-pass `findFirst`, strict `onlyElement`, and ordered `frequencyMap`.
-- **List transformations (`ListUtils`)**: `partition`, `zip`, `zipStrict`, `zipLongest`, `unzip`, `distinctBy`, `rotate`, and independent `slice`.
-- **Set algebra & power sets (`SetUtils`)**: `union`, `intersection`, `difference`, `symmetricDifference`, and lazy O(1)-size `powerSet` (up to 30 elements).
-- **Map indexing & transforms (`MapUtils`)**: `indexBy` (unique or with `BinaryOperator` merge), `invert`, `mapKeys`, `mapValues`, `filterKeys`, and `filterValues`, all enforcing key uniqueness under standard `equals`/`hashCode`.
+- **Consistent immutability & order**: Every transformation returns an unmodifiable shallow snapshot preserving
+  encounter order (`ArrayList`, `LinkedHashSet`, or `LinkedHashMap`), and accepts `null` elements, keys, and values
+  unless stated otherwise.
+- **Collection helpers (`CollectionUtils`)**: Null-safe `isEmpty`, `emptyIfNull`, single-pass `findFirst`, strict
+  `onlyElement`, and ordered `frequencyMap`.
+- **List transformations (`ListUtils`)**: `partition`, `zip`, `zipStrict`, `zipLongest`, `unzip`, `distinctBy`,
+  `rotate`, and independent `slice`.
+- **Set algebra & power sets (`SetUtils`)**: `union`, `intersection`, `difference`, `symmetricDifference`, and lazy O(1)
+  -size `powerSet` (up to 30 elements).
+- **Map indexing & transforms (`MapUtils`)**: `indexBy` (unique or with `BinaryOperator` merge), `invert`, `mapKeys`,
+  `mapValues`, `filterKeys`, and `filterValues`, all enforcing key uniqueness under standard `equals`/`hashCode`.
 
 ## Installation
 
-> The current development version is `1.0.0-SNAPSHOT` and targets **JDK 25**. Run `mvn clean install` from the repository root first to install the parent POM and modules into your local Maven repository.
+> The current development version is `1.0.0-SNAPSHOT` and targets **JDK 25**. Run `mvn clean install` from the
+> repository root first to install the parent POM and modules into your local Maven repository.
 
 ### Maven
 
@@ -35,7 +42,7 @@ To include every `pcommon` module at once, depend on `io.github.piscescup:pcommo
 ## Dependencies
 
 - **Project modules (compile/runtime)**:
-  - `io.github.piscescup:pcommon-lang` — `Pair<L, R>` and null validation.
+    - `io.github.piscescup:pcommon-lang` — `Pair<L, R>` and null validation.
 - **Third-party runtime dependencies**: None.
 
 ## Quick Start
@@ -85,8 +92,10 @@ Map<String, Long> counts = CollectionUtils.frequencyMap(Arrays.asList("red", nul
 // {red=2, null=1, blue=1}
 ```
 
-- `findFirst` throws `NullPointerException` if the first matching element is `null` (because `Optional` cannot hold `null`).
-- `onlyElement` throws `NoSuchElementException` on an empty iterable and `IllegalArgumentException` if more than one element exists (without consuming the second element's value via `next()`).
+- `findFirst` throws `NullPointerException` if the first matching element is `null` (because `Optional` cannot hold
+  `null`).
+- `onlyElement` throws `NoSuchElementException` on an empty iterable and `IllegalArgumentException` if more than one
+  element exists (without consuming the second element's value via `next()`).
 
 ### List Batching, Zipping, Deduplication & Slicing (`ListUtils`)
 
@@ -114,9 +123,11 @@ ListUtils.rotate(List.of("a", "b", "c", "d"), 1); // ["d", "a", "b", "c"]
 ListUtils.slice(List.of("a", "b", "c", "d"), 1, 3); // ["b", "c"]
 ```
 
-- Unlike `List.subList`, `ListUtils.slice` returns an independent copy so changes to the source list do not affect the slice and the parent list is not pinned in memory.
+- Unlike `List.subList`, `ListUtils.slice` returns an independent copy so changes to the source list do not affect the
+  slice and the parent list is not pinned in memory.
 - `zipStrict` validates both lists and the mapper before checking for equal lengths.
-- In `zipLongest`, fill values occupy missing trailing positions only; existing `null` elements in either input list are preserved untouched.
+- In `zipLongest`, fill values occupy missing trailing positions only; existing `null` elements in either input list are
+  preserved untouched.
 
 ### Set Operations & Lazy Power Sets (`SetUtils`)
 
@@ -141,8 +152,11 @@ subsets.size();                     // 4
 subsets.contains(Set.of("a", "b")); // true
 ```
 
-- Set operations use standard `equals`/`hashCode` semantics, permit `null` elements, and preserve left-then-right encounter order.
-- `powerSet` accepts at most 30 elements (`2^30` subsets fit in a positive `int`) and snapshots the input set up front. Pass the returned view directly as the second argument of `intersection` or `difference` to test only the candidate subsets in the first argument.
+- Set operations use standard `equals`/`hashCode` semantics, permit `null` elements, and preserve left-then-right
+  encounter order.
+- `powerSet` accepts at most 30 elements (`2^30` subsets fit in a positive `int`) and snapshots the input set up front.
+  Pass the returned view directly as the second argument of `intersection` or `difference` to test only the candidate
+  subsets in the first argument.
 
 ### Map Indexing, Inversion & Filtering (`MapUtils`)
 
@@ -184,9 +198,9 @@ Map<String, Integer> secureOnly = MapUtils.filterKeys(ports, k -> k.endsWith("s"
 
 ## Package Overview
 
-| Package | Class | Purpose |
-| --- | --- | --- |
-| `io.github.piscescup.pcommon.collect` | `CollectionUtils` | Null-safe emptiness checks, `findFirst`, `onlyElement`, `frequencyMap` |
-| `io.github.piscescup.pcommon.collect` | `ListUtils` | `partition`, `zip*`, `unzip`, `distinctBy`, `rotate`, `slice` |
-| `io.github.piscescup.pcommon.collect` | `SetUtils` | `union`, `intersection`, `difference`, `symmetricDifference`, lazy `powerSet` |
-| `io.github.piscescup.pcommon.collect` | `MapUtils` | `indexBy`, `invert`, `mapKeys`, `mapValues`, `filterKeys`, `filterValues` |
+| Package                               | Class             | Purpose                                                                       |
+|---------------------------------------|-------------------|-------------------------------------------------------------------------------|
+| `io.github.piscescup.pcommon.collect` | `CollectionUtils` | Null-safe emptiness checks, `findFirst`, `onlyElement`, `frequencyMap`        |
+| `io.github.piscescup.pcommon.collect` | `ListUtils`       | `partition`, `zip*`, `unzip`, `distinctBy`, `rotate`, `slice`                 |
+| `io.github.piscescup.pcommon.collect` | `SetUtils`        | `union`, `intersection`, `difference`, `symmetricDifference`, lazy `powerSet` |
+| `io.github.piscescup.pcommon.collect` | `MapUtils`        | `indexBy`, `invert`, `mapKeys`, `mapValues`, `filterKeys`, `filterValues`     |

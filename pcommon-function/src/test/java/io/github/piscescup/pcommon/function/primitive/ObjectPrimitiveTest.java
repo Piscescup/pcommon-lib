@@ -15,7 +15,9 @@ import java.util.stream.Stream;
 import static io.github.piscescup.pcommon.function.primitive.PrimitiveFixtures.*;
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Contracts shared by callbacks taking an object followed by one primitive value. */
+/**
+ * Contracts shared by callbacks taking an object followed by one primitive value.
+ */
 class ObjectPrimitiveTest {
     private record Api(Primitive primitive, Class<?> type, Method method, String partialName, Object result) {
         Object call(Object target, Object key, Object value) throws ReflectiveOperationException {
@@ -101,7 +103,8 @@ class ObjectPrimitiveTest {
     @MethodSource({"predicates", "objectFunctions", "primitiveFunctions"})
     void memoizationRetriesFailuresAndKeysOnBothInputs(Api api) throws ReflectiveOperationException {
         var type = api.type();
-        record Arguments(Object key, Object value) {}
+        record Arguments(Object key, Object value) {
+        }
         var attempts = new ArrayList<Arguments>();
         var failure = new IllegalStateException("retry");
         var original = callback(type, args -> {
@@ -160,7 +163,9 @@ class ObjectPrimitiveTest {
         assertEquals(List.of("before", "after"), calls);
         calls.clear();
         var failure = new IllegalArgumentException();
-        var broken = callback(type, args -> { throw failure; });
+        var broken = callback(type, args -> {
+            throw failure;
+        });
         var combined = chain.invoke(broken, after);
         assertSame(failure, assertThrows(InvocationTargetException.class, () -> api.call(combined)).getCause());
         assertTrue(calls.isEmpty());

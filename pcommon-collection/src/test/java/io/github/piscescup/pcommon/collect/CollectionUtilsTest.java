@@ -2,12 +2,7 @@ package io.github.piscescup.pcommon.collect;
 
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -39,7 +34,7 @@ class CollectionUtilsTest {
         assertTrue(CollectionUtils.findFirst(List.of(1, 2), value -> value > 2).isEmpty());
         assertTrue(CollectionUtils.findFirst(List.of(), value -> fail()).isEmpty());
         assertThrows(NullPointerException.class,
-                () -> CollectionUtils.findFirst(Arrays.asList(null, 1), Objects::isNull));
+            () -> CollectionUtils.findFirst(Arrays.asList(null, 1), Objects::isNull));
     }
 
     @Test

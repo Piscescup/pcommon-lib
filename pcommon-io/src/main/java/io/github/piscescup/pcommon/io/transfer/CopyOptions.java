@@ -88,6 +88,11 @@ public record CopyOptions(DataSize bufferSize, DataSize maxSize,
 
     /**
      * Configures options independently of previously built instances.
+     *
+     * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
+     * Name: <b>Yuantong Ren</b>
+     * @version 1.0.0
+     * @since 1.0.0
      */
     public static final class Builder implements io.github.piscescup.pcommon.contract.Builder<CopyOptions> {
         private DataSize bufferSize = DataSize.ofKibibytes(8);

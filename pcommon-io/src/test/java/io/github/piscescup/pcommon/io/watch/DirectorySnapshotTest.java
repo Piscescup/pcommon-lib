@@ -1,8 +1,8 @@
 package io.github.piscescup.pcommon.io.watch;
 
-import io.github.piscescup.pcommon.contract.ChangeSet;
-import io.github.piscescup.pcommon.contract.Diffable;
 import io.github.piscescup.pcommon.contract.Snapshotable;
+import io.github.piscescup.pcommon.contract.diff.Diffable;
+import io.github.piscescup.pcommon.contract.diff.Difference;
 import io.github.piscescup.pcommon.io.FileUtils;
 import io.github.piscescup.pcommon.io.file.FileInfo;
 import io.github.piscescup.pcommon.io.file.FileQuery;
@@ -65,7 +65,8 @@ class DirectorySnapshotTest {
         var after = source.snapshot();
         Files.delete(database);
         Diffable<DirectorySnapshot, FileChangeSet> baseline = before;
-        ChangeSet<Path> changes = baseline.diff(after);
+        Difference<Path> changes = baseline.diff(after);
+        assertTrue(changes.hasChanges());
         assertEquals(Set.of(Path.of("oss.yaml")), changes.created());
         assertEquals(Set.of(Path.of("sub/db.yaml")), changes.modified());
         assertEquals(Set.of(Path.of("mail.yaml")), changes.deleted());

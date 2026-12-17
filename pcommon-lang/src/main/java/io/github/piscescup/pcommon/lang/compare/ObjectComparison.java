@@ -7,21 +7,22 @@ import java.util.Comparator;
  * Identical references compare as equal and null sorts before any non-null value.
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
 public final class ObjectComparison {
-    private ObjectComparison() {}
+    private ObjectComparison() {
+    }
 
     /**
      * Compares two values using their natural ordering.
      *
-     * @param self the first value
+     * @param self  the first value
      * @param other the second value
      * @return a negative value, zero, or a positive value according to the ordering
      * @throws IllegalArgumentException if distinct non-null values are not comparable
-     * @throws ClassCastException if the values have incompatible natural orderings
+     * @throws ClassCastException       if the values have incompatible natural orderings
      */
     public static int compare(Object self, Object other) {
         return compare(self, other, null);
@@ -30,13 +31,13 @@ public final class ObjectComparison {
     /**
      * Compares distinct non-null values with the supplied comparator or their natural ordering.
      *
-     * @param self the first value
-     * @param other the second value
+     * @param self       the first value
+     * @param other      the second value
      * @param comparator the comparator, or null for natural ordering
-     * @param <T> the value type
+     * @param <T>        the value type
      * @return a negative value, zero, or a positive value according to the ordering
      * @throws IllegalArgumentException if natural ordering requires a missing Comparable implementation
-     * @throws ClassCastException if the values have incompatible natural orderings
+     * @throws ClassCastException       if the values have incompatible natural orderings
      */
     public static <T> int compare(T self, T other, Comparator<? super T> comparator) {
         if (self == other) return 0;

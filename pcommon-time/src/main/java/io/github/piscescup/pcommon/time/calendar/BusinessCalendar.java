@@ -29,7 +29,7 @@ import static java.util.Objects.requireNonNull;
  * for each business day. Counting between fixed endpoints has no such limit.</p>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -51,7 +51,9 @@ public final class BusinessCalendar {
         repeatsWeekly = holidays.isEmpty() && workdays.isEmpty() && holidayProvider == NO_HOLIDAYS;
     }
 
-    /** {@return a builder with Saturday and Sunday weekends and no holidays} */
+    /**
+     * {@return a builder with Saturday and Sunday weekends and no holidays}
+     */
     public static Builder builder() {
         return new Builder();
     }
@@ -125,7 +127,7 @@ public final class BusinessCalendar {
      * @param date the starting date
      * @param days the number of business days, negative to move backward
      * @return the resulting date
-     * @throws DateTimeException if the search limit or supported date range is exceeded
+     * @throws DateTimeException   if the search limit or supported date range is exceeded
      * @throws ArithmeticException if {@code days} is {@link Long#MIN_VALUE}
      */
     public LocalDate plusBusinessDays(LocalDate date, long days) {
@@ -155,7 +157,7 @@ public final class BusinessCalendar {
      * @param date the starting date
      * @param days the number of business days, negative to move forward
      * @return the resulting date
-     * @throws DateTimeException if the search limit or supported date range is exceeded
+     * @throws DateTimeException   if the search limit or supported date range is exceeded
      * @throws ArithmeticException if {@code days} is {@link Long#MIN_VALUE}
      */
     public LocalDate minusBusinessDays(LocalDate date, long days) {
@@ -167,7 +169,7 @@ public final class BusinessCalendar {
      * negates the count. A calendar with date-specific rules checks each date.
      *
      * @param start the inclusive start for a forward interval
-     * @param end the exclusive end for a forward interval
+     * @param end   the exclusive end for a forward interval
      * @return the signed business day count
      */
     public long businessDaysBetween(LocalDate start, LocalDate end) {
@@ -186,14 +188,22 @@ public final class BusinessCalendar {
         return count;
     }
 
-    /** Configures a calendar. Each build takes a snapshot of the configured dates. */
+    /**
+     * Configures a calendar. Each build takes a snapshot of the configured dates.
+     *
+     * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
+     * Name: <b>Yuantong Ren</b>
+     * @version 1.0.0
+     * @since 1.0.0
+     */
     public static final class Builder {
         private Set<DayOfWeek> weekends = Set.of(SATURDAY, SUNDAY);
         private final Set<LocalDate> holidays = new HashSet<>();
         private final Set<LocalDate> workdays = new HashSet<>();
         private HolidayProvider holidayProvider = NO_HOLIDAYS;
 
-        private Builder() {}
+        private Builder() {
+        }
 
         /**
          * Replaces the weekend rule. Providing no days enables a seven-day work week.
@@ -243,7 +253,9 @@ public final class BusinessCalendar {
             return this;
         }
 
-        /** {@return a calendar with the current rules} */
+        /**
+         * {@return a calendar with the current rules}
+         */
         public BusinessCalendar build() {
             return new BusinessCalendar(this);
         }

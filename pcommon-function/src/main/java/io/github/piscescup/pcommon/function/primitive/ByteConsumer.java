@@ -11,7 +11,7 @@ import java.util.function.Consumer;
  * <p>This is a <a href="package-summary.html">functional interface</a> whose functional method is {@link #accept(byte)}.</p>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */

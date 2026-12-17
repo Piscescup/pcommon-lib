@@ -1,12 +1,6 @@
 package io.github.piscescup.pcommon.time;
 
-import java.time.DateTimeException;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
+import java.time.*;
 
 /**
  * Calendar day boundaries and conversions between wall time and the timeline.
@@ -14,12 +8,13 @@ import java.time.ZonedDateTime;
  * Use {@link #toInstantStrict(LocalDateTime, ZoneId)} when guessing is undesirable.
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
 public final class DateTimeUtils {
-    private DateTimeUtils() {}
+    private DateTimeUtils() {
+    }
 
     /**
      * {@return midnight on the given date, without a time zone}
@@ -57,7 +52,7 @@ public final class DateTimeUtils {
      * of the two instants is selected.
      *
      * @param dateTime the wall time
-     * @param zone the zone whose rules apply
+     * @param zone     the zone whose rules apply
      * @return the resolved instant
      */
     public static Instant toInstant(LocalDateTime dateTime, ZoneId zone) {
@@ -68,7 +63,7 @@ public final class DateTimeUtils {
      * Resolves only local times with exactly one valid offset.
      *
      * @param dateTime the wall time
-     * @param zone the zone whose rules apply
+     * @param zone     the zone whose rules apply
      * @return the unique instant
      * @throws DateTimeException if the local time falls in a gap or overlap
      */

@@ -15,7 +15,7 @@ import org.jetbrains.annotations.NotNull;
  * concurrent updates.
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -33,30 +33,35 @@ public interface Counter {
 
     /**
      * Gets the current value of the counter.
+     *
      * @return the current value.
      */
     long getValue();
 
     /**
      * Sets the counter to a new value.
+     *
      * @param newValue the value to set.
      */
     void set(long newValue);
 
     /**
      * Increments the value by one and returns the new value.
+     *
      * @return the updated value.
      */
     long incrementAndGet();
 
     /**
      * Decrements the value by one and returns the new value.
+     *
      * @return the updated value.
      */
     long decrementAndGet();
 
     /**
      * Adds the given amount and returns the new value.
+     *
      * @param delta the amount to add.
      * @return the updated value.
      */
@@ -64,6 +69,7 @@ public interface Counter {
 
     /**
      * Subtracts the given amount and returns the new value.
+     *
      * @param delta the amount to subtract.
      * @return the updated value.
      */
@@ -76,12 +82,14 @@ public interface Counter {
 
     /**
      * Retrieves the current value of the counter.
+     *
      * @return the current value of the counter.
      */
     long get();
 
     /**
      * Creates a thread-safe counter with atomic updates.
+     *
      * @return a new {@link AtomicCounter} initialized to zero
      */
     @Contract(" -> new")
@@ -92,6 +100,7 @@ public interface Counter {
     /**
      * Creates a counter for single-threaded use. Sharing it across threads
      * requires external synchronization.
+     *
      * @return a new {@link SimpleCounter} initialized to zero
      */
     @Contract(" -> new")

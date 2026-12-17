@@ -13,12 +13,13 @@ import static io.github.piscescup.pcommon.lang.validation.NullValidation.require
  * declarations and leave Java access checks unchanged.
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
 public final class FieldUtils {
-    private FieldUtils() {}
+    private FieldUtils() {
+    }
 
     /**
      * Searches from the supplied class towards its superclasses. A field declared

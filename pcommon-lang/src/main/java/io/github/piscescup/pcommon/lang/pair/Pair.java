@@ -20,12 +20,10 @@ import java.util.function.Function;
  *
  * <p>The pair can be converted to a {@link Map.Entry} using {@link #toMapEntry()}.</p>
  *
- *
  * @param <L> the left element type, recommend to implement {@link Comparable}
  * @param <R> the right element type, recommend to implement {@link Comparable}
- *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */

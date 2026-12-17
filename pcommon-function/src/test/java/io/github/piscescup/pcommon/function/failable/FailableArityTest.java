@@ -83,7 +83,9 @@ class FailableArityTest {
             .composeX4(tag(4)).composeX5(tag(5)).acceptOrThrow("a", "b", "c", "d", "e");
 
         var failure = new IOException("stop");
-        var chain = one.andThen(value -> { throw failure; }).andThen(one);
+        var chain = one.andThen(value -> {
+            throw failure;
+        }).andThen(one);
         assertSame(failure, assertThrows(IOException.class, () -> chain.acceptOrThrow("last")));
         assertEquals(List.of("1a", "1a2b", "1a2b3c", "1a2b3c4d", "1a2b3c4d5e", "last"), events);
     }

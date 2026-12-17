@@ -11,21 +11,22 @@ import static io.github.piscescup.pcommon.lang.validation.NullValidation.require
  * to look up values in its declaring enum.
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
 public final class EnumUtils {
-    private EnumUtils() {}
+    private EnumUtils() {
+    }
 
     /**
      * Matches the exact {@link Enum#name()} of a constant.
      *
      * @param type the declaring enum class
      * @param name the name, possibly null
-     * @param <E> the enum type
+     * @param <E>  the enum type
      * @return the matching constant, if present
-     * @throws NullPointerException if type is null
+     * @throws NullPointerException     if type is null
      * @throws IllegalArgumentException if type is not an enum declaration
      */
     public static <E extends Enum<E>> Optional<E> findByName(Class<E> type, String name) {
@@ -44,9 +45,9 @@ public final class EnumUtils {
      *
      * @param type the declaring enum class
      * @param name the name, possibly null
-     * @param <E> the enum type
+     * @param <E>  the enum type
      * @return the matching constant, if present
-     * @throws NullPointerException if type is null
+     * @throws NullPointerException     if type is null
      * @throws IllegalArgumentException if type is not an enum declaration
      */
     public static <E extends Enum<E>> Optional<E> findByNameIgnoreCase(Class<E> type, String name) {
@@ -64,11 +65,11 @@ public final class EnumUtils {
      * Looks up a constant by its zero-based position. Ordinals can change when
      * constants are reordered and should only be used within a known declaration.
      *
-     * @param type the declaring enum class
+     * @param type    the declaring enum class
      * @param ordinal the position
-     * @param <E> the enum type
+     * @param <E>     the enum type
      * @return the corresponding constant, if present
-     * @throws NullPointerException if type is null
+     * @throws NullPointerException     if type is null
      * @throws IllegalArgumentException if type is not an enum declaration
      */
     public static <E extends Enum<E>> Optional<E> findByOrdinal(Class<E> type, int ordinal) {

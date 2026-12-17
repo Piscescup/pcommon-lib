@@ -11,12 +11,11 @@ import io.github.piscescup.pcommon.lang.validation.NullValidation;
  * <p>This is a <a href="package-summary.html">functional interface</a>
  * whose functional method is {@link #apply(float, float, float, float, float)}.
  *
- * @see QuinFunction
  * @param <R> the type of the result of the function
- *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see QuinFunction
  * @since 1.0.0
  */
 @FunctionalInterface

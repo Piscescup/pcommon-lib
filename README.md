@@ -3,11 +3,11 @@
 [![CI](https://github.com/Piscescup/pcommon-lib/actions/workflows/ci.yml/badge.svg)](https://github.com/Piscescup/pcommon-lib/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
-A modular Java 25 utility library with zero third-party runtime dependencies. Depend on individual modules (such as `pcommon-text` or `pcommon-stream`) for a minimal footprint, or add `pcommon-lib` to bring in all 9 feature modules at once.
+A modular Java 25 utility library with zero third-party runtime dependencies. Depend on individual modules (such as `pcommon-text` or `pcommon-stream`) for a minimal footprint, or add `pcommon-lib` to bring in all 10 feature modules at once.
 
 ## Features
 
-- **Modular by design**: Clean dependency graph with 3 zero-dependency leaf modules (`pcommon-lang`, `pcommon-contract`, `pcommon-text`) and 6 focused higher-level modules (`pcommon-function`, `pcommon-util`, `pcommon-time`, `pcommon-collection`, `pcommon-stream`, `pcommon-io`).
+- **Modular dependencies** let you choose from three standalone modules (`pcommon-lang`, `pcommon-contract`, `pcommon-text`) and seven higher-level modules (`pcommon-function`, `pcommon-util`, `pcommon-time`, `pcommon-collection`, `pcommon-diff`, `pcommon-stream`, `pcommon-io`).
 - **Modern Java 25 APIs**: Leverages records, sealed hierarchies (`Try<T>`), Java 25 `Stream.gather(...)` (`MoreGatherers`), and strict `java.time` / NIO.2 semantics.
 - **Zero third-party runtime dependencies**: Every published functional module relies solely on the JDK 25 standard library (`org.jetbrains:annotations` is `provided` scope only).
 - **Predictable contracts**: Encounter-order-preserving unmodifiable snapshots, explicit null semantics, bounded I/O limits, atomic file staging, and JMH benchmarks verifying performance against JDK baselines.
@@ -17,15 +17,16 @@ A modular Java 25 utility library with zero third-party runtime dependencies. De
 | Module | Key Entry Points | Direct `pcommon` Dependencies |
 | --- | --- | --- |
 | [pcommon-lang](pcommon-lang/README.md) | `Range`, `Pair`, `TypeReference`, `CommonComparators`, validation | None |
-| [pcommon-contract](pcommon-contract/README.md) | `Builder`, `Snapshotable`, `Diffable`, `ChangeSet`, `StatisticsProvider` | None |
+| [pcommon-contract](pcommon-contract/README.md) | `Builder`, `Snapshotable`, `Diffable`, `Difference`, `StatisticsProvider` | None |
 | [pcommon-function](pcommon-function/README.md) | Arity 1–5 functions, primitive specializations, `FailableFunction`, `Memorized` | `pcommon-lang` |
 | [pcommon-util](pcommon-util/README.md) | `Try`, `ArrayUtils`, `CompareUtils`, `Counter`, `PairUtils`, `StringUtils` | `pcommon-lang`, `pcommon-contract`, `pcommon-function` |
 | [pcommon-text](pcommon-text/README.md) | `Splitter`, `Joiner`, `TextTemplate`, `WildcardMatcher`, `CaseFormat`, `UnicodeUtils` | None |
 | [pcommon-time](pcommon-time/README.md) | `DateTimeRanges`, `BusinessCalendar`, `WorkSchedule`, `Stopwatch`, `DurationFormatter` | `pcommon-lang` |
 | [pcommon-collection](pcommon-collection/README.md) | `CollectionUtils`, `ListUtils`, `SetUtils`, `MapUtils` | `pcommon-lang` |
+| [pcommon-diff](pcommon-diff/README.md) | `MapDiff`, `CollectionDiff`, `SetDiff`, `ObjectDiffer`, `MapSnapshot`, `CollectionSnapshot`, `MapPatch` | `pcommon-contract`, `pcommon-collection` |
 | [pcommon-stream](pcommon-stream/README.md) | `StreamUtils`, `MoreGatherers`, `MoreCollectors` | `pcommon-lang`, `pcommon-function`, `pcommon-collection` |
 | [pcommon-io](pcommon-io/README.md) | `FileUtils`, `FileQuery`, `FileStatistics`, `FileWatcher`, `DirectorySynchronizer`, `DataSize` | `pcommon-lang`, `pcommon-contract`, `pcommon-function` |
-| [pcommon-lib](pcommon-lib/README.md) | Aggregate dependency pulling in all 9 feature modules | All 9 modules above |
+| [pcommon-lib](pcommon-lib/README.md) | Aggregate dependency pulling in all 10 feature modules | All 10 modules above |
 | [pcommon-benchmarks](pcommon-benchmarks/README.md) | Local JMH benchmarks (optional `-Pbenchmarks` profile, not published) | `pcommon-collection`, `pcommon-stream`, JMH |
 
 ## Installation
@@ -39,7 +40,7 @@ mvn clean install
 
 ### Maven
 
-Add the aggregate module to pull in all 9 feature JARs transitively, or replace `pcommon-lib` with any single module name from the table above:
+Add the aggregate module to pull in all 10 feature JARs transitively, or replace `pcommon-lib` with any single module name from the table above.
 
 ```xml
 <dependency>
@@ -168,7 +169,7 @@ var merged = Stream.of(Range.closedOpen(9, 12), Range.closedOpen(11, 14), Range.
 ### `pcommon-io` — Atomic Writes, Snapshot Diffs & Sync Previews
 
 ```java
-import io.github.piscescup.pcommon.contract.ChangeSet;
+import io.github.piscescup.pcommon.contract.diff.Difference;
 import io.github.piscescup.pcommon.io.FileUtils;
 import io.github.piscescup.pcommon.io.file.FileQuery;
 import io.github.piscescup.pcommon.io.size.DataSize;
@@ -186,7 +187,7 @@ var configs = FileQuery.from(Path.of("config")).recursive()
         .excludeDirectory("target").filesOnly().extension("yaml");
 var before = configs.snapshot();
 FileUtils.writeAtomically(configs.root().resolve("app.yaml"), "port: 8080");
-ChangeSet<Path> changes = before.diff(configs.snapshot()); // created: [app.yaml]
+Difference<Path> changes = before.diff(configs.snapshot()); // created: [app.yaml]
 
 // Dry-run preview of incremental directory synchronization
 var preview = DirectorySynchronizer.sync(
@@ -196,6 +197,26 @@ System.out.println(preview.changes());
 ```
 
 See [pcommon-io/README.md](pcommon-io/README.md) for stream adapters, file signatures, splitting/merging, watching, and log tailing.
+
+### `pcommon-diff` — Compare Users by ID
+
+```java
+import io.github.piscescup.pcommon.diff.CollectionDiff;
+import java.util.List;
+
+record User(long id, String name) {}
+var before = List.of(new User(1, "Bob"), new User(2, "Tom"));
+var after = List.of(new User(1, "Alice"), new User(3, "Sam"));
+var diff = CollectionDiff.byKey(before, after, User::id);
+
+diff.created().items();        // [User[id=3, name=Sam]]
+var modified = diff.modified().find(1L).orElseThrow();
+modified.before();             // User[id=1, name=Bob]
+modified.after();              // User[id=1, name=Alice]
+diff.deleted().identifiers();  // [2]
+```
+
+See the [pcommon-diff examples](pcommon-diff/README.md) to capture mutable values, compare individual fields, filter changes and apply reversible patches with conflict checks.
 
 ### Cross-Module — Largest Logs Modified Today & Indexed Error Reporting
 

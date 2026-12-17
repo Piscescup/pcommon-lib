@@ -1,10 +1,6 @@
 package io.github.piscescup.pcommon.lang.type;
 
-import java.lang.reflect.GenericArrayType;
-import java.lang.reflect.ParameterizedType;
-import java.lang.reflect.Type;
-import java.lang.reflect.TypeVariable;
-import java.lang.reflect.WildcardType;
+import java.lang.reflect.*;
 
 import static io.github.piscescup.pcommon.lang.validation.NullValidation.requireNonNull;
 
@@ -12,12 +8,13 @@ import static io.github.piscescup.pcommon.lang.validation.NullValidation.require
  * Inspects generic types returned by Java reflection.
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
 public final class TypeUtils {
-    private TypeUtils() {}
+    private TypeUtils() {
+    }
 
     /**
      * Checks the full signature for unbound type variables, including enclosing
@@ -34,7 +31,7 @@ public final class TypeUtils {
             case TypeVariable<?> ignored -> false;
             case GenericArrayType array -> isResolved(array.getGenericComponentType());
             case WildcardType wildcard -> allResolved(wildcard.getUpperBounds())
-                    && allResolved(wildcard.getLowerBounds());
+                && allResolved(wildcard.getLowerBounds());
             case ParameterizedType parameterized -> {
                 Type owner = parameterized.getOwnerType();
                 yield (owner == null || isResolved(owner)) && allResolved(parameterized.getActualTypeArguments());

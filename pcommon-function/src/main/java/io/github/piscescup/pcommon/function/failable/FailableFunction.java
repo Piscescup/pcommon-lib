@@ -20,9 +20,8 @@ import java.util.function.Function;
  * @param <X> the type of the input to the function
  * @param <Y> the type of the result of the function
  * @param <E> the type of exception that may be thrown by this function
- *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -43,7 +42,7 @@ public interface FailableFunction<X, Y, E extends Throwable> {
      * step propagate to the caller.
      *
      * @param before the input transformation
-     * @param <V> the input type of the composed function
+     * @param <V>    the input type of the composed function
      * @return the composed function
      * @throws NullPointerException if the transformation is null
      */
@@ -81,7 +80,7 @@ public interface FailableFunction<X, Y, E extends Throwable> {
      *              composed function
      * @param after a function that may throw {@code E} when processing the result
      * @return a composed {@code FailableFunction} that first applies this function
-     *         and then applies the {@code after} function
+     * and then applies the {@code after} function
      * @throws NullPointerException if {@code after} is {@code null}
      * @see #andThen(Function)
      */
@@ -96,9 +95,9 @@ public interface FailableFunction<X, Y, E extends Throwable> {
      * Creates a {@code FailableFunction} that always returns the same constant value,
      * regardless of the input it receives.
      *
-     * @param <X> the type of the input to the function
-     * @param <Y> the type of the result of the function
-     * @param <E> the type of exception that may be thrown by this function, though in this case, no exception is expected to be thrown
+     * @param <X>      the type of the input to the function
+     * @param <Y>      the type of the result of the function
+     * @param <E>      the type of exception that may be thrown by this function, though in this case, no exception is expected to be thrown
      * @param constant the constant value to return
      * @return a {@code FailableFunction} which always returns the given constant value
      */
@@ -110,9 +109,9 @@ public interface FailableFunction<X, Y, E extends Throwable> {
     /**
      * Returns the same function with narrower input types and wider result and exception types.
      *
-     * @param <X> the narrowed input type of the function
-     * @param <Y> the target result type
-     * @param <E> the target exception type
+     * @param <X>              the narrowed input type of the function
+     * @param <Y>              the target result type
+     * @param <E>              the target exception type
      * @param failableFunction the function to narrow
      * @return the given function with the requested types
      * @throws NullPointerException if the provided function is null
@@ -133,7 +132,7 @@ public interface FailableFunction<X, Y, E extends Throwable> {
      * @return a {@code FailableFunction} which always returns the input argument it receives
      */
     @Contract(pure = true)
-    static <Y,  E extends Throwable> @NotNull FailableFunction<Y, Y, E> identity() {
+    static <Y, E extends Throwable> @NotNull FailableFunction<Y, Y, E> identity() {
         return y -> y;
     }
 }

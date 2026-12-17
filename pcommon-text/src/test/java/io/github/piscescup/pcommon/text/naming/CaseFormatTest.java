@@ -12,17 +12,17 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class CaseFormatTest {
     @ParameterizedTest
     @CsvSource({
-            "LOWER_CAMEL, xmlHttpRequestId",
-            "UPPER_CAMEL, XmlHttpRequestId",
-            "LOWER_SNAKE, xml_http_request_id",
-            "UPPER_SNAKE, XML_HTTP_REQUEST_ID",
-            "TITLE_SNAKE, Xml_Http_Request_Id",
-            "LOWER_KEBAB, xml-http-request-id",
-            "UPPER_KEBAB, XML-HTTP-REQUEST-ID",
-            "TITLE_KEBAB, Xml-Http-Request-Id",
-            "LOWER_SPACE, xml http request id",
-            "UPPER_SPACE, XML HTTP REQUEST ID",
-            "TITLE_SPACE, Xml Http Request Id"
+        "LOWER_CAMEL, xmlHttpRequestId",
+        "UPPER_CAMEL, XmlHttpRequestId",
+        "LOWER_SNAKE, xml_http_request_id",
+        "UPPER_SNAKE, XML_HTTP_REQUEST_ID",
+        "TITLE_SNAKE, Xml_Http_Request_Id",
+        "LOWER_KEBAB, xml-http-request-id",
+        "UPPER_KEBAB, XML-HTTP-REQUEST-ID",
+        "TITLE_KEBAB, Xml-Http-Request-Id",
+        "LOWER_SPACE, xml http request id",
+        "UPPER_SPACE, XML HTTP REQUEST ID",
+        "TITLE_SPACE, Xml Http Request Id"
     })
     void formatsMixedInput(CaseFormat format, String expected) {
         assertEquals(expected, format.convert("XMLHttp-request_ID"));
@@ -37,15 +37,15 @@ class CaseFormatTest {
 
     @ParameterizedTest
     @CsvSource({
-            "XMLFile, xml_file",
-            "STATIC_FINAL, static_final",
-            "v2HTTPServer, v2_http_server",
-            "HTTP2Server, http2_server",
-            "userID, user_id",
-            "version.ID, version.id",
-            "aB, a_b",
-            "123, 123",
-            "already_snake, already_snake"
+        "XMLFile, xml_file",
+        "STATIC_FINAL, static_final",
+        "v2HTTPServer, v2_http_server",
+        "HTTP2Server, http2_server",
+        "userID, user_id",
+        "version.ID, version.id",
+        "aB, a_b",
+        "123, 123",
+        "already_snake, already_snake"
     })
     void detectsWordBoundaries(String input, String expected) {
         assertEquals(expected, CaseFormat.LOWER_SNAKE.convert(input));

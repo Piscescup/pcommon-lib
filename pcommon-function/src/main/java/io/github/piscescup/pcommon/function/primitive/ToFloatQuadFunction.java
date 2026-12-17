@@ -1,25 +1,25 @@
 package io.github.piscescup.pcommon.function.primitive;
 
 
-import io.github.piscescup.pcommon.function.BinFunction;
+import io.github.piscescup.pcommon.function.QuadFunction;
 import io.github.piscescup.pcommon.lang.validation.NullValidation;
 
 /**
- * Represents a function that accepts two arguments and produces a float-valued
- * result.  This is the {@code float}-producing primitive specialization for
- * {@link BinFunction}.
+ * Represents a function that accepts four arguments and produces a {@code float}-valued result.
+ *
+ * <p>This is the {@code float}-producing primitive specialization for {@link QuadFunction}.
  *
  * <p>This is a <a href="package-summary.html">functional interface</a>
  * whose functional method is {@link #applyAsFloat(Object, Object, Object, Object)}.
  *
  * @param <X1> the type of the first argument to the function
  * @param <X2> the type of the second argument to the function
- *
- * @see BinFunction
- *
+ * @param <X3> the type of the third argument to the function
+ * @param <X4> the type of the fourth argument to the function
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see QuadFunction
  * @since 1.0.0
  */
 @FunctionalInterface

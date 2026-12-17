@@ -13,12 +13,10 @@ import java.util.function.Function;
  * whose functional method is {@link #apply(byte)}.
  *
  * @param <R> the type of the result of the function
- *
- * @see Function
- *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see Function
  * @since 1.0.0
  */
 @FunctionalInterface

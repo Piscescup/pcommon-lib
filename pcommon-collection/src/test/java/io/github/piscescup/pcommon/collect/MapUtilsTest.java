@@ -2,13 +2,7 @@ package io.github.piscescup.pcommon.collect;
 
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.IdentityHashMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -31,9 +25,9 @@ class MapUtilsTest {
     @Test
     void rejectsDuplicateKeysEvenWhenTheFirstValueIsNull() {
         assertThrows(IllegalArgumentException.class,
-                () -> MapUtils.indexBy(Arrays.asList(null, "word"), word -> null));
+            () -> MapUtils.indexBy(Arrays.asList(null, "word"), word -> null));
         assertThrows(IllegalArgumentException.class,
-                () -> MapUtils.indexBy(List.of("red", "sky"), String::length));
+            () -> MapUtils.indexBy(List.of("red", "sky"), String::length));
 
         Map<String, Integer> source = new LinkedHashMap<>();
         source.put(null, null);
@@ -56,15 +50,15 @@ class MapUtilsTest {
     @Test
     void keepsNullMergeResultsAndPassesThemToSubsequentMerges() {
         var result = MapUtils.indexBy(List.of("red", "sky", "sea"), word -> null,
-                (left, right) -> left == null ? "after-null-" + right : null);
+            (left, right) -> left == null ? "after-null-" + right : null);
         assertEquals("after-null-sea", result.get(null));
 
         var merged = MapUtils.indexBy(Arrays.asList(null, "red", null), word -> 1,
-                (left, right) -> right == null ? null : "merged-" + right);
+            (left, right) -> right == null ? null : "merged-" + right);
         assertTrue(merged.containsKey(1));
         assertNull(merged.get(1));
         var firstNull = MapUtils.indexBy(Arrays.asList(null, "red"), word -> 1,
-                (left, right) -> left == null ? "merged-" + right : left);
+            (left, right) -> left == null ? "merged-" + right : left);
         assertEquals("merged-red", firstNull.get(1));
     }
 
@@ -116,7 +110,12 @@ class MapUtilsTest {
         var source = new IdentityHashMap<String, Integer>();
         source.put(new String("key"), 1);
         source.put(new String("key"), 2);
-        assertThrows(IllegalArgumentException.class, () -> MapUtils.mapValues(source, Function.identity()));
+        var mapped = new ArrayList<Integer>();
+        assertThrows(IllegalArgumentException.class, () -> MapUtils.mapValues(source, value -> {
+            mapped.add(value);
+            return null;
+        }));
+        assertEquals(1, mapped.size());
         assertThrows(IllegalArgumentException.class, () -> MapUtils.filterKeys(source, key -> true));
         assertThrows(IllegalArgumentException.class, () -> MapUtils.filterValues(source, value -> true));
         assertEquals(Map.of("key", 2), MapUtils.filterValues(source, value -> value == 2));

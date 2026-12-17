@@ -22,9 +22,8 @@ import java.util.function.Predicate;
  *
  * @param <X> the type of the input to the predicate
  * @param <E> the type of exception that may be thrown by this predicate
- *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -36,7 +35,7 @@ public interface FailablePredicate<X, E extends Throwable> {
      *
      * @param x the input argument
      * @return {@code true} if the input argument matches the predicate,
-     *         otherwise {@code false}
+     * otherwise {@code false}
      * @throws E if an error occurs during predicate evaluation
      */
     boolean testOrThrow(X x) throws E;
@@ -46,7 +45,7 @@ public interface FailablePredicate<X, E extends Throwable> {
      * step propagate to the caller.
      *
      * @param before the transformation to apply to the input
-     * @param <V> the new input type
+     * @param <V>    the new input type
      * @return the composed predicate
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -67,7 +66,7 @@ public interface FailablePredicate<X, E extends Throwable> {
      *
      * @param other a predicate that will be logically ANDed with this predicate
      * @return a composed {@code FailablePredicate} that represents the
-     *         short-circuiting logical AND of this predicate and the {@code other}
+     * short-circuiting logical AND of this predicate and the {@code other}
      * @throws NullPointerException if {@code other} is {@code null}
      */
     default FailablePredicate<X, E> andTry(
@@ -89,7 +88,7 @@ public interface FailablePredicate<X, E extends Throwable> {
      *
      * @param other a predicate that will be logically ANDed with this predicate
      * @return a composed {@code FailablePredicate} that represents the
-     *         short-circuiting logical AND of this predicate and the {@code other}
+     * short-circuiting logical AND of this predicate and the {@code other}
      * @throws NullPointerException if {@code other} is {@code null}
      */
     default FailablePredicate<X, E> and(
@@ -111,7 +110,7 @@ public interface FailablePredicate<X, E extends Throwable> {
      *
      * @param other a predicate that will be logically ORed with this predicate
      * @return a composed {@code FailablePredicate} that represents the
-     *         short-circuiting logical OR of this predicate and the {@code other}
+     * short-circuiting logical OR of this predicate and the {@code other}
      * @throws NullPointerException if {@code other} is {@code null}
      */
     default FailablePredicate<X, E> orTry(
@@ -133,7 +132,7 @@ public interface FailablePredicate<X, E extends Throwable> {
      *
      * @param other a predicate that will be logically ORed with this predicate
      * @return a composed {@code FailablePredicate} that represents the
-     *         short-circuiting logical OR of this predicate and the {@code other}
+     * short-circuiting logical OR of this predicate and the {@code other}
      * @throws NullPointerException if {@code other} is {@code null}
      */
     default FailablePredicate<X, E> or(
@@ -184,8 +183,8 @@ public interface FailablePredicate<X, E extends Throwable> {
      * Returns the same predicate with narrower input types and a wider exception type.
      *
      * @param failablePredicate the predicate to be narrowed
-     * @param <X> the type of the input to the predicate
-     * @param <E> the type of exception that may be thrown by the predicate
+     * @param <X>               the type of the input to the predicate
+     * @param <E>               the type of exception that may be thrown by the predicate
      * @return the given predicate with the requested types
      * @throws NullPointerException if {@code failablePredicate} is {@code null}
      */

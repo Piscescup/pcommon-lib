@@ -55,16 +55,18 @@ class FunctionBoundaryTest {
     void aLongScheduleUsesItsSnapshotAndStopsAtTheFirstException() {
         var calls = new AtomicInteger();
         QuinConsumer<Integer, Integer, Integer, Integer, Integer> step =
-                (a, b, c, d, e) -> calls.addAndGet(a + b + c + d + e);
+            (a, b, c, d, e) -> calls.addAndGet(a + b + c + d + e);
         var steps = new ArrayList<>(Collections.nCopies(32_768, step));
         var failure = new IllegalArgumentException("stop");
-        steps.add((a, b, c, d, e) -> { throw failure; });
+        steps.add((a, b, c, d, e) -> {
+            throw failure;
+        });
         steps.add((a, b, c, d, e) -> fail("A step ran after the failure"));
         var schedule = QuinConsumer.schedule(steps);
         steps.clear();
 
         assertSame(failure, assertThrows(IllegalArgumentException.class,
-                () -> schedule.accept(1, 2, 3, 4, 5)));
+            () -> schedule.accept(1, 2, 3, 4, 5)));
         assertEquals(32_768 * 15, calls.get());
     }
 }

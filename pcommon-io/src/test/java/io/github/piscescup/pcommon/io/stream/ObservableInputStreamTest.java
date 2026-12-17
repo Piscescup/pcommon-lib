@@ -50,7 +50,7 @@ class ObservableInputStreamTest {
     void readsInOrderIgnoresSkipsAndSignalsOneEofUntilReset() throws IOException {
         var log = new ArrayList<String>();
         var data = new ByteArrayOutputStream();
-        var source = new ByteArrayInputStream(new byte[] {1, 2, 3, 4});
+        var source = new ByteArrayInputStream(new byte[]{1, 2, 3, 4});
         var builder = ObservableInputStream.builder(source).observe(new InputStreamObserver() {
             @Override
             public void onRead(byte[] buffer, int offset, int length) {
@@ -92,7 +92,7 @@ class ObservableInputStreamTest {
         assertEquals(2, input.transferTo(OutputStream.nullOutputStream()));
         input.close();
         input.close();
-        assertArrayEquals(new byte[] {1, 3, 4, 3, 4}, data.toByteArray());
+        assertArrayEquals(new byte[]{1, 3, 4, 3, 4}, data.toByteArray());
         assertEquals(List.of("first:1", "second:1", "first:2", "second:2",
             "eof", "first:2", "second:2", "eof", "close"), log);
         assertThrows(IOException.class, input::read);
@@ -182,7 +182,8 @@ class ObservableInputStreamTest {
             }
         };
         try (var input = ObservableInputStream.builder(source)
-            .observe(new InputStreamObserver() {}).observe(observer).build()) {
+            .observe(new InputStreamObserver() {
+            }).observe(observer).build()) {
             var available = assertThrows(IOException.class, input::available);
             var skip = assertThrows(IOException.class, () -> input.skip(1));
             var reset = assertThrows(IOException.class, input::reset);
@@ -237,7 +238,7 @@ class ObservableInputStreamTest {
         try (var input = ObservableInputStream.builder(source)
             .observe(new BrokenObserver(first)).observe(new BrokenObserver(second)).build()) {
             assertSame(first, assertThrows(IOException.class, input::read));
-            assertArrayEquals(new Throwable[] {second}, first.getSuppressed());
+            assertArrayEquals(new Throwable[]{second}, first.getSuppressed());
             assertEquals(-1, input.read());
         }
     }

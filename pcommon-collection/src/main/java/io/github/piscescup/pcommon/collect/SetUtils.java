@@ -1,13 +1,6 @@
 package io.github.piscescup.pcommon.collect;
 
-import java.util.AbstractSet;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Iterator;
-import java.util.LinkedHashSet;
-import java.util.Set;
-import java.util.Spliterator;
-import java.util.Spliterators;
+import java.util.*;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 
@@ -26,19 +19,20 @@ import static io.github.piscescup.pcommon.lang.validation.NullValidation.require
  * }</pre>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
 public final class SetUtils {
-    private SetUtils() {}
+    private SetUtils() {
+    }
 
     /**
      * Combines two sets, keeping the first occurrence of each element.
      *
-     * @param left the first set
+     * @param left  the first set
      * @param right the second set
-     * @param <T> the element type
+     * @param <T>   the element type
      * @return the elements present in either set
      * @throws NullPointerException if either set is null
      */
@@ -53,9 +47,9 @@ public final class SetUtils {
     /**
      * Selects the elements of the first set that also occur in the second.
      *
-     * @param left the elements to select from
+     * @param left  the elements to select from
      * @param right the elements to retain
-     * @param <T> the element type of the first set
+     * @param <T>   the element type of the first set
      * @return the common elements in the order of the first set
      * @throws NullPointerException if either set is null
      */
@@ -75,9 +69,9 @@ public final class SetUtils {
     /**
      * Excludes elements of the second set from the first.
      *
-     * @param left the elements to select from
+     * @param left  the elements to select from
      * @param right the elements to exclude
-     * @param <T> the element type of the first set
+     * @param <T>   the element type of the first set
      * @return the elements unique to the first set, in its encounter order
      * @throws NullPointerException if either set is null
      */
@@ -100,9 +94,9 @@ public final class SetUtils {
     /**
      * Keeps elements occurring in exactly one of the two sets.
      *
-     * @param left the first set
+     * @param left  the first set
      * @param right the second set
-     * @param <T> the element type
+     * @param <T>   the element type
      * @return the elements unique to the first set followed by those unique to the second
      * @throws NullPointerException if either set is null
      */
@@ -128,9 +122,9 @@ public final class SetUtils {
      * are tested for membership.
      *
      * @param elements the set to snapshot
-     * @param <T> the element type
+     * @param <T>      the element type
      * @return an unmodifiable set of unmodifiable subsets
-     * @throws NullPointerException if the input is null
+     * @throws NullPointerException     if the input is null
      * @throws IllegalArgumentException if the input contains more than 30 elements
      */
     public static <T> Set<Set<T>> powerSet(Set<? extends T> elements) {

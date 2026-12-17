@@ -19,9 +19,8 @@ import java.util.function.Function;
  * whose functional method is {@link #accept(Object, byte)}.
  *
  * @param <X> the type of the object argument
- *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -31,7 +30,7 @@ public interface ObjByteConsumer<X> {
     /**
      * Performs this operation on the given arguments.
      *
-     * @param x the object argument
+     * @param x     the object argument
      * @param value the {@code byte}-valued argument
      */
     void accept(X x, byte value);
@@ -68,7 +67,7 @@ public interface ObjByteConsumer<X> {
      * Returns the curried form of this consumer.
      *
      * @return a function that accepts the object argument and returns a
-     *         consumer accepting the primitive argument
+     * consumer accepting the primitive argument
      */
     default Function<X, ByteConsumer> curried() {
         return x -> value -> accept(x, value);
@@ -81,14 +80,15 @@ public interface ObjByteConsumer<X> {
      * @return an empty consumer
      */
     static <X> ObjByteConsumer<X> empty() {
-        return (x, value) -> {};
+        return (x, value) -> {
+        };
     }
 
     /**
      * Returns the given consumer.
      *
      * @param consumer the consumer to return
-     * @param <X> the type of the object argument
+     * @param <X>      the type of the object argument
      * @return the given consumer
      * @throws NullPointerException if {@code consumer} is {@code null}
      */
@@ -101,7 +101,7 @@ public interface ObjByteConsumer<X> {
      * Narrows the given consumer to a specific object argument type.
      *
      * @param consumer the consumer to narrow
-     * @param <X> the target object argument type
+     * @param <X>      the target object argument type
      * @return the narrowed consumer
      * @throws NullPointerException if {@code consumer} is {@code null}
      */
@@ -118,10 +118,10 @@ public interface ObjByteConsumer<X> {
      * calls the same consumer instances, even if the original collection changes.
      *
      * @param consumers the consumers to execute
-     * @param <X> the type of the object argument
+     * @param <X>       the type of the object argument
      * @return a consumer that executes all supplied consumers
      * @throws NullPointerException if the collection or any consumer is
-     *         {@code null}
+     *                              {@code null}
      */
     static <X> @NotNull ObjByteConsumer<X> schedule(
         Collection<? extends ObjByteConsumer<? super X>> consumers

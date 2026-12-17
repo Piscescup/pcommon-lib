@@ -13,12 +13,13 @@ import static io.github.piscescup.pcommon.lang.validation.NullValidation.require
  * Searches runtime annotations on classes, methods, fields and other annotated elements.
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
 public final class AnnotationUtils {
-    private AnnotationUtils() {}
+    private AnnotationUtils() {
+    }
 
     /**
      * Finds the first matching annotation, searching the element before its
@@ -29,8 +30,8 @@ public final class AnnotationUtils {
      * Each annotation type is visited at most once.
      *
      * @param element the element to inspect
-     * @param type the requested annotation type
-     * @param <A> the annotation type
+     * @param type    the requested annotation type
+     * @param <A>     the annotation type
      * @return the nearest match, or an empty result
      */
     public static <A extends Annotation> Optional<A> findAnnotation(AnnotatedElement element, Class<A> type) {
@@ -60,7 +61,7 @@ public final class AnnotationUtils {
      * Checks for an annotation using the same search as {@link #findAnnotation}.
      *
      * @param element the element to inspect
-     * @param type the requested annotation type
+     * @param type    the requested annotation type
      * @return whether the annotation was found
      */
     public static boolean hasAnnotation(AnnotatedElement element, Class<? extends Annotation> type) {

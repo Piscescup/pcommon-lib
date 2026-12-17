@@ -2,11 +2,7 @@ package io.github.piscescup.pcommon.time.clock;
 
 import org.junit.jupiter.api.Test;
 
-import java.time.Clock;
-import java.time.DateTimeException;
-import java.time.Duration;
-import java.time.Instant;
-import java.time.ZoneOffset;
+import java.time.*;
 import java.util.stream.IntStream;
 
 import static java.time.ZoneOffset.UTC;
@@ -49,7 +45,7 @@ class OffsetClockTest {
         var clock = OffsetClock.of(Clock.fixed(Instant.EPOCH, UTC), Duration.ZERO);
         var east = clock.withZone(ZoneOffset.ofHours(8));
         IntStream.range(0, 1000).parallel().forEach(i ->
-                (i % 2 == 0 ? clock : east).adjust(Duration.ofNanos(1)));
+            (i % 2 == 0 ? clock : east).adjust(Duration.ofNanos(1)));
         assertEquals(Duration.ofNanos(1000), clock.offset());
     }
 

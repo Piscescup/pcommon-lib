@@ -9,9 +9,8 @@ import java.util.concurrent.Callable;
  *
  * @param <T> the result type
  * @param <E> the type of exception that may be thrown
- *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -26,7 +25,9 @@ public interface FailableCallable<T, E extends Exception> extends Callable<T> {
      */
     T callOrThrow() throws E;
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     default T call() throws E {
         return callOrThrow();

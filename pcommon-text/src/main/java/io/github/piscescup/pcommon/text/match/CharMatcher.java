@@ -14,58 +14,78 @@ import java.util.function.IntPredicate;
  * }</pre>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
 @FunctionalInterface
 public interface CharMatcher extends IntPredicate {
-    /** {@return a matcher accepting every code point} */
+    /**
+     * {@return a matcher accepting every code point}
+     */
     static CharMatcher any() {
         return cp -> true;
     }
 
-    /** {@return a matcher accepting no code points} */
+    /**
+     * {@return a matcher accepting no code points}
+     */
     static CharMatcher none() {
         return cp -> false;
     }
 
-    /** {@return a matcher for Unicode decimal digits} */
+    /**
+     * {@return a matcher for Unicode decimal digits}
+     */
     static CharMatcher digit() {
         return Character::isDigit;
     }
 
-    /** {@return a matcher for ASCII digits from 0 through 9} */
+    /**
+     * {@return a matcher for ASCII digits from 0 through 9}
+     */
     static CharMatcher asciiDigit() {
         return inRange('0', '9');
     }
 
-    /** {@return a matcher for Unicode letters} */
+    /**
+     * {@return a matcher for Unicode letters}
+     */
     static CharMatcher letter() {
         return Character::isLetter;
     }
 
-    /** {@return a matcher for Unicode letters and digits} */
+    /**
+     * {@return a matcher for Unicode letters and digits}
+     */
     static CharMatcher letterOrDigit() {
         return Character::isLetterOrDigit;
     }
 
-    /** {@return a matcher for uppercase code points} */
+    /**
+     * {@return a matcher for uppercase code points}
+     */
     static CharMatcher upperCase() {
         return Character::isUpperCase;
     }
 
-    /** {@return a matcher for lowercase code points} */
+    /**
+     * {@return a matcher for lowercase code points}
+     */
     static CharMatcher lowerCase() {
         return Character::isLowerCase;
     }
 
-    /** {@return a matcher following {@link Character#isWhitespace(int)}} */
+    /**
+     * {@return a matcher following {@link Character#isWhitespace(int)}}
+     */
     static CharMatcher whitespace() {
         return Character::isWhitespace;
     }
 
-    /** {@return a matcher for the 128 ASCII code points} */
+    /**
+     * {@return a matcher for the 128 ASCII code points}
+     */
     static CharMatcher ascii() {
         return inRange(0, 127);
     }
@@ -116,7 +136,7 @@ public interface CharMatcher extends IntPredicate {
      * Matches a closed interval of code points.
      *
      * @param first the lower endpoint
-     * @param last the upper endpoint
+     * @param last  the upper endpoint
      * @return the range matcher
      * @throws IllegalArgumentException if an endpoint is invalid or the range is reversed
      */
@@ -275,7 +295,7 @@ public interface CharMatcher extends IntPredicate {
     /**
      * Replaces each match.
      *
-     * @param input the text
+     * @param input       the text
      * @param replacement the new code point
      * @return the transformed text
      */
@@ -286,7 +306,7 @@ public interface CharMatcher extends IntPredicate {
     /**
      * Replaces each contiguous run of matches with one code point.
      *
-     * @param input the text
+     * @param input       the text
      * @param replacement the new code point
      * @return the transformed text
      */

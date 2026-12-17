@@ -5,9 +5,7 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.time.temporal.IsoFields;
 
-import static java.time.DayOfWeek.MONDAY;
-import static java.time.DayOfWeek.SATURDAY;
-import static java.time.DayOfWeek.SUNDAY;
+import static java.time.DayOfWeek.*;
 import static java.time.temporal.TemporalAdjusters.nextOrSame;
 import static java.time.temporal.TemporalAdjusters.previousOrSame;
 
@@ -24,12 +22,13 @@ import static java.time.temporal.TemporalAdjusters.previousOrSame;
  * }</pre>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
 public final class DateUtils {
-    private DateUtils() {}
+    private DateUtils() {
+    }
 
     /**
      * {@return the Monday of that week}
@@ -145,7 +144,7 @@ public final class DateUtils {
      * in a non-leap year.
      *
      * @param birthday the date of birth
-     * @param today the date on which to determine the age
+     * @param today    the date on which to determine the age
      * @return the number of complete years
      * @throws IllegalArgumentException if the birthday is after today
      */
@@ -158,7 +157,7 @@ public final class DateUtils {
      * {@return the age according to {@link #age(LocalDate, LocalDate)}}
      *
      * @param birthday the date of birth
-     * @param clock the source of today's date and time zone
+     * @param clock    the source of today's date and time zone
      * @throws IllegalArgumentException if the birthday is after today
      */
     public static int age(LocalDate birthday, Clock clock) {
@@ -168,7 +167,7 @@ public final class DateUtils {
     /**
      * {@return whether the dates are in the same Monday-to-Sunday week}
      *
-     * @param first the first date
+     * @param first  the first date
      * @param second the second date
      */
     public static boolean isSameWeek(LocalDate first, LocalDate second) {
@@ -178,7 +177,7 @@ public final class DateUtils {
     /**
      * {@return whether the dates share a calendar year and month}
      *
-     * @param first the first date
+     * @param first  the first date
      * @param second the second date
      */
     public static boolean isSameMonth(LocalDate first, LocalDate second) {
@@ -188,7 +187,7 @@ public final class DateUtils {
     /**
      * {@return whether the dates share a calendar year and quarter}
      *
-     * @param first the first date
+     * @param first  the first date
      * @param second the second date
      */
     public static boolean isSameQuarter(LocalDate first, LocalDate second) {

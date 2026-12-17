@@ -41,25 +41,45 @@ class FailableFunctionsTest {
         var runtime = new IllegalStateException();
         var error = new AssertionError();
         assertSame(checked, assertThrows(RuntimeException.class,
-            () -> uncheckedFunction(x -> { throw checked; }).apply(1)).getCause());
+            () -> uncheckedFunction(x -> {
+                throw checked;
+            }).apply(1)).getCause());
         assertSame(checked, assertThrows(RuntimeException.class,
-            () -> uncheckedConsumer(x -> { throw checked; }).accept(1)).getCause());
+            () -> uncheckedConsumer(x -> {
+                throw checked;
+            }).accept(1)).getCause());
         assertSame(checked, assertThrows(RuntimeException.class,
-            () -> uncheckedSupplier(() -> { throw checked; }).get()).getCause());
+            () -> uncheckedSupplier(() -> {
+                throw checked;
+            }).get()).getCause());
         assertSame(checked, assertThrows(RuntimeException.class,
-            () -> uncheckedRunnable(() -> { throw checked; }).run()).getCause());
+            () -> uncheckedRunnable(() -> {
+                throw checked;
+            }).run()).getCause());
         assertSame(checked, assertThrows(RuntimeException.class,
-            () -> uncheckedPredicate(x -> { throw checked; }).test(1)).getCause());
+            () -> uncheckedPredicate(x -> {
+                throw checked;
+            }).test(1)).getCause());
         assertSame(runtime, assertThrows(IllegalStateException.class,
-            () -> uncheckedPredicate(x -> { throw runtime; }).test(1)));
+            () -> uncheckedPredicate(x -> {
+                throw runtime;
+            }).test(1)));
         assertSame(runtime, assertThrows(IllegalStateException.class,
-            () -> uncheckedFunction(x -> { throw runtime; }).apply(1)));
+            () -> uncheckedFunction(x -> {
+                throw runtime;
+            }).apply(1)));
         assertSame(runtime, assertThrows(IllegalStateException.class,
-            () -> uncheckedConsumer(x -> { throw runtime; }).accept(1)));
+            () -> uncheckedConsumer(x -> {
+                throw runtime;
+            }).accept(1)));
         assertSame(error, assertThrows(AssertionError.class,
-            () -> uncheckedSupplier(() -> { throw error; }).get()));
+            () -> uncheckedSupplier(() -> {
+                throw error;
+            }).get()));
         assertSame(error, assertThrows(AssertionError.class,
-            () -> uncheckedRunnable(() -> { throw error; }).run()));
+            () -> uncheckedRunnable(() -> {
+                throw error;
+            }).run()));
     }
 
     @Test
@@ -68,7 +88,9 @@ class FailableFunctionsTest {
         Callable<String> callable = success;
         assertEquals("read", callable.call());
         var failure = new IOException("read failed");
-        FailableCallable<String, IOException> broken = () -> { throw failure; };
+        FailableCallable<String, IOException> broken = () -> {
+            throw failure;
+        };
         assertSame(failure, assertThrows(IOException.class, broken::call));
     }
 

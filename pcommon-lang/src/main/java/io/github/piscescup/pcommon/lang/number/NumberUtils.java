@@ -12,12 +12,13 @@ import static io.github.piscescup.pcommon.lang.validation.NullValidation.require
  * Parsing follows the JDK integer syntax, including an optional sign and no surrounding whitespace.
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
 public final class NumberUtils {
-    private NumberUtils() {}
+    private NumberUtils() {
+    }
 
     /**
      * Parses a signed decimal integer.
@@ -32,7 +33,7 @@ public final class NumberUtils {
     /**
      * Parses a signed integer in the specified radix.
      *
-     * @param text the input, possibly null
+     * @param text  the input, possibly null
      * @param radix the base, from 2 to 36
      * @return an empty result for missing, malformed or overflowing input
      * @throws IllegalArgumentException if the radix is out of range
@@ -60,7 +61,7 @@ public final class NumberUtils {
     /**
      * Parses a signed long in the specified radix.
      *
-     * @param text the input, possibly null
+     * @param text  the input, possibly null
      * @param radix the base, from 2 to 36
      * @return an empty result for missing, malformed or overflowing input
      * @throws IllegalArgumentException if the radix is out of range

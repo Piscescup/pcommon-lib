@@ -23,20 +23,20 @@ class NumberUtilsTest {
         for (int radix = Character.MIN_RADIX; radix <= Character.MAX_RADIX; radix++) {
             String label = "radix " + radix;
             assertEquals(Integer.MAX_VALUE, NumberUtils.parseInt(
-                    intLimit.subtract(BigInteger.ONE).toString(radix), radix).orElseThrow(), label);
+                intLimit.subtract(BigInteger.ONE).toString(radix), radix).orElseThrow(), label);
             assertEquals(Integer.MIN_VALUE, NumberUtils.parseInt(
-                    intLimit.negate().toString(radix), radix).orElseThrow(), label);
+                intLimit.negate().toString(radix), radix).orElseThrow(), label);
             assertTrue(NumberUtils.parseInt(intLimit.toString(radix), radix).isEmpty(), label);
             assertTrue(NumberUtils.parseInt(intLimit.negate().subtract(BigInteger.ONE).toString(radix), radix)
-                    .isEmpty(), label);
+                .isEmpty(), label);
 
             assertEquals(Long.MAX_VALUE, NumberUtils.parseLong(
-                    longLimit.subtract(BigInteger.ONE).toString(radix), radix).orElseThrow(), label);
+                longLimit.subtract(BigInteger.ONE).toString(radix), radix).orElseThrow(), label);
             assertEquals(Long.MIN_VALUE, NumberUtils.parseLong(
-                    longLimit.negate().toString(radix), radix).orElseThrow(), label);
+                longLimit.negate().toString(radix), radix).orElseThrow(), label);
             assertTrue(NumberUtils.parseLong(longLimit.toString(radix), radix).isEmpty(), label);
             assertTrue(NumberUtils.parseLong(longLimit.negate().subtract(BigInteger.ONE).toString(radix), radix)
-                    .isEmpty(), label);
+                .isEmpty(), label);
         }
     }
 

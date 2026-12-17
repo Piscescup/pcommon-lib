@@ -8,7 +8,8 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class RelativeTimeFormatterTest {
     private static final Instant NOW = Instant.parse("2025-01-01T00:00:00Z");

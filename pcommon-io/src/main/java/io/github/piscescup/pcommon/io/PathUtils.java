@@ -120,7 +120,7 @@ public final class PathUtils {
      * @param entry     a nonempty relative path, possibly from another provider
      * @return the corresponding path under the destination
      * @throws IllegalArgumentException if the entry is rooted, empty or contains dot or parent components
-     * @throws IOException if a name cannot be represented on the destination file system
+     * @throws IOException              if a name cannot be represented on the destination file system
      */
     public static Path resolveRelative(Path directory, Path entry) throws IOException {
         requireNonNull(directory, "directory");

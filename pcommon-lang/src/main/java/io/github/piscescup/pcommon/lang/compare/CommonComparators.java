@@ -15,30 +15,33 @@ import java.util.concurrent.atomic.DoubleAdder;
  * }</pre>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
 public final class CommonComparators {
-    private CommonComparators() {}
+    private CommonComparators() {
+    }
 
     /**
      * Compares strings by Unicode code point, treating each run of ASCII digits
      * as an unsigned integer of any length. Fewer leading zeros sort first.
      */
     public static final Comparator<String> NATURAL_STRING =
-            Comparator.nullsFirst((left, right) -> compareText(left, right, false));
+        Comparator.nullsFirst((left, right) -> compareText(left, right, false));
 
     /**
      * Uses the same digit rules as {@link #NATURAL_STRING} with locale-independent
      * case folding. Strings differing only in case compare as equal.
      */
     public static final Comparator<String> NATURAL_STRING_IGNORE_CASE =
-            Comparator.nullsFirst((left, right) -> compareText(left, right, true));
+        Comparator.nullsFirst((left, right) -> compareText(left, right, true));
 
-    /** Compares the number of Unicode code points. Strings of equal length compare as equal. */
+    /**
+     * Compares the number of Unicode code points. Strings of equal length compare as equal.
+     */
     public static final Comparator<String> STRING_LENGTH =
-            Comparator.nullsFirst(Comparator.comparingInt(text -> text.codePointCount(0, text.length())));
+        Comparator.nullsFirst(Comparator.comparingInt(text -> text.codePointCount(0, text.length())));
 
     /**
      * Compares mixed numeric types by their {@linkplain NumberUtils#toBigDecimal(Number) decimal values}.

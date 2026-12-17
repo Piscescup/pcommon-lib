@@ -1,10 +1,6 @@
 package io.github.piscescup.pcommon.lang.exception;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.IdentityHashMap;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 import static io.github.piscescup.pcommon.lang.validation.NullValidation.requireNonNull;
 
@@ -14,12 +10,13 @@ import static io.github.piscescup.pcommon.lang.validation.NullValidation.require
  * Suppressed exceptions are outside the cause chain.
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
 public final class ExceptionUtils {
-    private ExceptionUtils() {}
+    private ExceptionUtils() {
+    }
 
     /**
      * Collects the causes from outermost to innermost.
@@ -51,8 +48,8 @@ public final class ExceptionUtils {
      * Finds the first throwable assignable to the requested type.
      *
      * @param error the starting throwable
-     * @param type the requested exception or error class
-     * @param <T> the requested throwable type
+     * @param type  the requested exception or error class
+     * @param <T>   the requested throwable type
      * @return the first match, or an empty result
      */
     public static <T extends Throwable> Optional<T> findCause(Throwable error, Class<T> type) {

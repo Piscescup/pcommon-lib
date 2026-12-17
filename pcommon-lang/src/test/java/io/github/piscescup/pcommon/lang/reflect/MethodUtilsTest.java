@@ -8,18 +8,32 @@ import java.lang.constant.MethodTypeDesc;
 import java.lang.invoke.MethodHandles;
 
 import static java.lang.constant.ConstantDescs.CD_double;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MethodUtilsTest {
     abstract static class Methods {
-        public static final void factory() {}
-        private static final void helper() {}
-        public static void start() {}
-        private static void stop() {}
+        public static final void factory() {
+        }
+
+        private static final void helper() {
+        }
+
+        public static void start() {
+        }
+
+        private static void stop() {
+        }
+
         protected abstract void action();
-        synchronized void update() {}
+
+        synchronized void update() {
+        }
+
         public native void read();
-        private void reset() {}
+
+        private void reset() {
+        }
     }
 
     @Test
@@ -27,8 +41,8 @@ class MethodUtilsTest {
         // Current javac no longer emits ACC_STRICT. Read a Java 16 method in the same VM.
         var name = ClassDesc.of(getClass().getPackageName(), "LegacyFloatingPoint");
         var bytes = ClassFile.of().build(name, builder -> builder.withVersion(ClassFile.JAVA_16_VERSION, 0)
-                .withMethodBody("zero", MethodTypeDesc.of(CD_double), ClassFile.ACC_STATIC | ClassFile.ACC_STRICT,
-                        code -> code.dconst_0().dreturn()));
+            .withMethodBody("zero", MethodTypeDesc.of(CD_double), ClassFile.ACC_STATIC | ClassFile.ACC_STRICT,
+                code -> code.dconst_0().dreturn()));
         var legacy = MethodHandles.lookup().defineHiddenClass(bytes, false).lookupClass();
         var zero = legacy.getDeclaredMethod("zero");
         assertTrue(MethodUtils.isStrict(zero));

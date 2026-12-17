@@ -6,7 +6,8 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class JoinerTest {
     @Test
@@ -41,7 +42,7 @@ class JoinerTest {
         var joiner = Joiner.on('&');
         assertEquals("name=Java&version=25", joiner.skipNulls().withKeyValueSeparator('=').join(map));
         assertEquals("[name:Java&empty:?&?:3&version:25]",
-                joiner.prefix("[").suffix("]").useForNull("?").withKeyValueSeparator(":").join(map));
+            joiner.prefix("[").suffix("]").useForNull("?").withKeyValueSeparator(":").join(map));
         assertThrows(NullPointerException.class, () -> joiner.withKeyValueSeparator('=').join(map));
     }
 }

@@ -15,11 +15,10 @@ import java.util.function.Supplier;
  * <p>This is a <a href="package-summary.html">functional interface</a>
  * whose functional method is {@link #getAsBoolean()}.
  *
- * @see Supplier
- *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see Supplier
  * @since 1.0.0
  */
 @FunctionalInterface
@@ -34,6 +33,7 @@ public interface BooleanSupplier {
 
     /**
      * Returns a {@code BooleanSupplier} that always returns {@code true}.
+     *
      * @return a {@code BooleanSupplier} that always returns {@code true}.
      */
     @Contract(pure = true)
@@ -43,6 +43,7 @@ public interface BooleanSupplier {
 
     /**
      * Returns a {@code BooleanSupplier} that always returns {@code false}.
+     *
      * @return a {@code BooleanSupplier} that always returns {@code false}
      */
     @Contract(pure = true)

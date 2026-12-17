@@ -20,9 +20,8 @@ import java.util.function.Function;
  * @param <X1> the type of the first argument to the operation
  * @param <X2> the type of the second argument to the operation
  * @param <X3> the type of the third argument to the operation
- *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -33,7 +32,7 @@ public interface TriConsumer<X1, X2, X3> {
      * Transforms the first argument before invoking this consumer.
      *
      * @param before the transformation to apply to the first argument
-     * @param <V> the new first argument type
+     * @param <V>    the new first argument type
      * @return the composed consumer
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -46,7 +45,7 @@ public interface TriConsumer<X1, X2, X3> {
      * Transforms the second argument before invoking this consumer.
      *
      * @param before the transformation to apply to the second argument
-     * @param <V> the new second argument type
+     * @param <V>    the new second argument type
      * @return the composed consumer
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -59,7 +58,7 @@ public interface TriConsumer<X1, X2, X3> {
      * Transforms the third argument before invoking this consumer.
      *
      * @param before the transformation to apply to the third argument
-     * @param <V> the new third argument type
+     * @param <V>    the new third argument type
      * @return the composed consumer
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -133,8 +132,8 @@ public interface TriConsumer<X1, X2, X3> {
      * arguments until all arguments are provided and the operation is performed.
      *
      * @return a function that takes the first argument and returns a function
-     *         which takes the second argument and returns a consumer that finally
-     *         accepts the third argument to perform the operation
+     * which takes the second argument and returns a consumer that finally
+     * accepts the third argument to perform the operation
      */
     default Function<X1, Function<X2, Consumer<X3>>> curried() {
         return x1 -> x2 -> x3 -> accept(x1, x2, x3);
@@ -150,15 +149,16 @@ public interface TriConsumer<X1, X2, X3> {
      */
     @Contract(pure = true)
     static <X1, X2, X3> @NotNull TriConsumer<X1, X2, X3> empty() {
-        return (X1, X2, X3) -> {};
+        return (X1, X2, X3) -> {
+        };
     }
 
     /**
      * Narrows the type of the given TriConsumer to the specified generic types.
      *
-     * @param <X1> the type of the first argument to the operation
-     * @param <X2> the type of the second argument to the operation
-     * @param <X3> the type of the third argument to the operation
+     * @param <X1>        the type of the first argument to the operation
+     * @param <X2>        the type of the second argument to the operation
+     * @param <X3>        the type of the third argument to the operation
      * @param triConsumer the TriConsumer to be narrowed, must not be {@code null}
      * @return a TriConsumer whose type parameters are narrowed to {@code X1}, {@code X2}, and {@code X3}
      * @throws NullPointerException if the provided TriConsumer is {@code null}

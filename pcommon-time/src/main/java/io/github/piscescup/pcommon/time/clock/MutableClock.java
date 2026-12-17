@@ -1,10 +1,6 @@
 package io.github.piscescup.pcommon.time.clock;
 
-import java.time.Clock;
-import java.time.DateTimeException;
-import java.time.Duration;
-import java.time.Instant;
-import java.time.ZoneId;
+import java.time.*;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static io.github.piscescup.pcommon.lang.validation.ArgumentValidation.requiresTrue;
@@ -22,7 +18,7 @@ import static io.github.piscescup.pcommon.lang.validation.NullValidation.require
  * }</pre>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -39,7 +35,7 @@ public final class MutableClock extends Clock {
      * Creates a clock at the given instant and zone.
      *
      * @param instant the initial instant
-     * @param zone the zone used for local dates and times
+     * @param zone    the zone used for local dates and times
      * @return a new independently adjustable clock
      * @throws NullPointerException if either argument is null
      */
@@ -66,10 +62,10 @@ public final class MutableClock extends Clock {
      *
      * @param duration the non-negative amount to advance
      * @return the instant produced by this update
-     * @throws NullPointerException if duration is null
+     * @throws NullPointerException     if duration is null
      * @throws IllegalArgumentException if duration is negative
-     * @throws DateTimeException if the resulting instant is outside the supported range
-     * @throws ArithmeticException if the calculation overflows
+     * @throws DateTimeException        if the resulting instant is outside the supported range
+     * @throws ArithmeticException      if the calculation overflows
      */
     public Instant advance(Duration duration) {
         requireNonNull(duration, "duration");

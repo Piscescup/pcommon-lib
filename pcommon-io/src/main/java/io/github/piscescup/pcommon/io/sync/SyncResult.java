@@ -18,7 +18,9 @@ import static java.util.Objects.requireNonNull;
  * @since 1.0.0
  */
 public record SyncResult(FileChangeSet changes, DataSize bytesCopied, boolean dryRun) {
-    /** Validates the change set and byte count. */
+    /**
+     * Validates the change set and byte count.
+     */
     public SyncResult {
         requireNonNull(changes, "changes");
         requireNonNull(bytesCopied, "bytesCopied");

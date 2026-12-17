@@ -14,9 +14,8 @@ import io.github.piscescup.pcommon.lang.validation.NullValidation;
  * @param <X1> the type of the first argument
  * @param <X2> the type of the second argument
  * @param <X3> the type of the third argument
- *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */

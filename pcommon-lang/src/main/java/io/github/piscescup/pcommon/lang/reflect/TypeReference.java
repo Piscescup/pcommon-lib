@@ -20,9 +20,8 @@ import java.lang.reflect.Type;
  * still contains the variable {@code T} at runtime and is rejected.</p>
  *
  * @param <T> the type described by this reference
- *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -46,7 +45,7 @@ public abstract class TypeReference<T> {
         type = parent.getActualTypeArguments()[0];
         if (!TypeUtils.isResolved(type)) {
             throw new IllegalStateException("Unresolved type variable in " + type.getTypeName()
-                    + ". Specify a concrete type in the subclass declaration.");
+                + ". Specify a concrete type in the subclass declaration.");
         }
         rawType = TypeUtils.getRawType(type);
     }

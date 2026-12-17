@@ -2,11 +2,7 @@ package io.github.piscescup.pcommon.collect;
 
 import io.github.piscescup.pcommon.lang.pair.Pair;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
@@ -27,22 +23,23 @@ import static io.github.piscescup.pcommon.lang.validation.NullValidation.require
  * }</pre>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
 public final class ListUtils {
-    private ListUtils() {}
+    private ListUtils() {
+    }
 
     /**
      * Splits a list into consecutive batches. Only the last batch may be
      * shorter than the requested size. An empty list produces no batches.
      *
-     * @param list the source list
+     * @param list      the source list
      * @param batchSize the maximum number of elements per batch
-     * @param <T> the element type
+     * @param <T>       the element type
      * @return the batches in encounter order
-     * @throws NullPointerException if the list is null
+     * @throws NullPointerException     if the list is null
      * @throws IllegalArgumentException if the batch size is not positive
      */
     public static <T> List<List<T>> partition(List<? extends T> list, int batchSize) {
@@ -65,10 +62,10 @@ public final class ListUtils {
     /**
      * Pairs elements at matching positions, stopping at the shorter list.
      *
-     * @param left the left elements
+     * @param left  the left elements
      * @param right the right elements
-     * @param <L> the left element type
-     * @param <R> the right element type
+     * @param <L>   the left element type
+     * @param <R>   the right element type
      * @return the immutable pairs in encounter order
      * @throws NullPointerException if either list is null
      */
@@ -80,12 +77,12 @@ public final class ListUtils {
      * Combines elements at matching positions, stopping at the shorter list.
      * The mapper runs once per matching position and may return null.
      *
-     * @param left the left elements
-     * @param right the right elements
+     * @param left   the left elements
+     * @param right  the right elements
      * @param mapper the function combining each left and right element
-     * @param <L> the left element type
-     * @param <R> the right element type
-     * @param <T> the result element type
+     * @param <L>    the left element type
+     * @param <R>    the right element type
+     * @param <T>    the result element type
      * @return the mapped values in encounter order
      * @throws NullPointerException if either list or the mapper is null
      */
@@ -109,12 +106,12 @@ public final class ListUtils {
     /**
      * Pairs all elements at matching positions in two equal-length lists.
      *
-     * @param left the left elements
+     * @param left  the left elements
      * @param right the right elements
-     * @param <L> the left element type
-     * @param <R> the right element type
+     * @param <L>   the left element type
+     * @param <R>   the right element type
      * @return the immutable pairs in encounter order
-     * @throws NullPointerException if either list is null
+     * @throws NullPointerException     if either list is null
      * @throws IllegalArgumentException if the lists have different sizes
      */
     public static <L, R> List<Pair<L, R>> zipStrict(List<? extends L> left, List<? extends R> right) {
@@ -125,14 +122,14 @@ public final class ListUtils {
      * Rejects null arguments before checking that the lists have equal sizes.
      * The mapper is invoked once at each position and may return null.
      *
-     * @param left the left elements
-     * @param right the right elements
+     * @param left   the left elements
+     * @param right  the right elements
      * @param mapper the function combining each left and right element
-     * @param <L> the left element type
-     * @param <R> the right element type
-     * @param <T> the result element type
+     * @param <L>    the left element type
+     * @param <R>    the right element type
+     * @param <T>    the result element type
      * @return the mapped values in encounter order
-     * @throws NullPointerException if either list or the mapper is null
+     * @throws NullPointerException     if either list or the mapper is null
      * @throws IllegalArgumentException if the lists have different sizes
      */
     public static <L, R, T> List<T> zipStrict(
@@ -151,12 +148,12 @@ public final class ListUtils {
      * Pairs elements through the end of the longer list. Fill values occupy
      * missing positions only. Existing null elements are preserved.
      *
-     * @param left the left elements
-     * @param right the right elements
-     * @param leftFill the value used after the left list ends, possibly null
+     * @param left      the left elements
+     * @param right     the right elements
+     * @param leftFill  the value used after the left list ends, possibly null
      * @param rightFill the value used after the right list ends, possibly null
-     * @param <L> the left element type
-     * @param <R> the right element type
+     * @param <L>       the left element type
+     * @param <R>       the right element type
      * @return the immutable pairs in encounter order
      * @throws NullPointerException if either list is null
      */
@@ -181,8 +178,8 @@ public final class ListUtils {
      * Either component of a pair may be null.
      *
      * @param pairs the source pairs
-     * @param <L> the left element type
-     * @param <R> the right element type
+     * @param <L>   the left element type
+     * @param <R>   the right element type
      * @return an immutable pair of the left and right lists in encounter order
      * @throws NullPointerException if the list or any pair is null
      */
@@ -202,10 +199,10 @@ public final class ListUtils {
      * Keeps the first element for each distinct key. The extractor runs once
      * per element. Multiple null keys form a single group.
      *
-     * @param list the source list
+     * @param list         the source list
      * @param keyExtractor the function producing a key for each element
-     * @param <T> the element type
-     * @param <K> the key type
+     * @param <T>          the element type
+     * @param <K>          the key type
      * @return the first elements in encounter order
      * @throws NullPointerException if the list or key extractor is null
      */
@@ -226,9 +223,9 @@ public final class ListUtils {
      * Rotates a copy of a list, wrapping elements around either end.
      * Rotating an empty list always produces an empty list.
      *
-     * @param list the source list
+     * @param list     the source list
      * @param distance the number of positions to shift, positive for right and negative for left
-     * @param <T> the element type
+     * @param <T>      the element type
      * @return the rotated list
      * @throws NullPointerException if the list is null
      */
@@ -243,12 +240,12 @@ public final class ListUtils {
      * Copies the elements in the half-open range {@code [fromIndex, toIndex)}.
      * Equal endpoints produce an empty list.
      *
-     * @param list the source list
+     * @param list      the source list
      * @param fromIndex the inclusive start index
-     * @param toIndex the exclusive end index
-     * @param <T> the element type
+     * @param toIndex   the exclusive end index
+     * @param <T>       the element type
      * @return the selected elements in encounter order
-     * @throws NullPointerException if the list is null
+     * @throws NullPointerException      if the list is null
      * @throws IndexOutOfBoundsException if {@code fromIndex < 0}, {@code fromIndex > toIndex}
      *                                   or {@code toIndex > list.size()}
      */

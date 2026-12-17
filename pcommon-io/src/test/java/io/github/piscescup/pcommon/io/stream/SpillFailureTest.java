@@ -126,7 +126,10 @@ class SpillFailureTest {
                 throw opening;
             }
 
-            @Override public void delete(Path path) throws IOException { throw cleanup; }
+            @Override
+            public void delete(Path path) throws IOException {
+                throw cleanup;
+            }
         };
         try (var output = new ThresholdOutputStream(DataSize.ZERO, fs.wrap(directory))) {
             assertSame(opening, assertThrows(IOException.class, () -> output.write(1)));
@@ -139,7 +142,10 @@ class SpillFailureTest {
     void replayLimitRemainsPrimaryWhenSpillCleanupFails() {
         var cleanup = new IOException("cleanup");
         var fs = new FaultFileSystem(directory) {
-            @Override public void delete(Path path) throws IOException { throw cleanup; }
+            @Override
+            public void delete(Path path) throws IOException {
+                throw cleanup;
+            }
         };
         var source = new ByteArrayInputStream(new byte[]{1, 2, 3, 4});
         var builder = ReplayableInput.builder().tempDirectory(fs.wrap(directory))

@@ -20,10 +20,9 @@ import java.util.function.Function;
  * @param <X2> the type of the second argument to the function
  * @param <X3> the type of the third argument to the function
  * @param <X4> the type of the fourth argument to the function
- * @param <Y> the type of the result of the function
- *
+ * @param <Y>  the type of the result of the function
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -34,7 +33,7 @@ public interface QuadFunction<X1, X2, X3, X4, Y> {
      * Transforms the first argument before invoking this function.
      *
      * @param before the transformation to apply to the first argument
-     * @param <V> the new first argument type
+     * @param <V>    the new first argument type
      * @return the composed function
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -47,7 +46,7 @@ public interface QuadFunction<X1, X2, X3, X4, Y> {
      * Transforms the second argument before invoking this function.
      *
      * @param before the transformation to apply to the second argument
-     * @param <V> the new second argument type
+     * @param <V>    the new second argument type
      * @return the composed function
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -60,7 +59,7 @@ public interface QuadFunction<X1, X2, X3, X4, Y> {
      * Transforms the third argument before invoking this function.
      *
      * @param before the transformation to apply to the third argument
-     * @param <V> the new third argument type
+     * @param <V>    the new third argument type
      * @return the composed function
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -73,7 +72,7 @@ public interface QuadFunction<X1, X2, X3, X4, Y> {
      * Transforms the fourth argument before invoking this function.
      *
      * @param before the transformation to apply to the fourth argument
-     * @param <V> the new fourth argument type
+     * @param <V>    the new fourth argument type
      * @return the composed function
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -148,13 +147,11 @@ public interface QuadFunction<X1, X2, X3, X4, Y> {
     }
 
 
-
-
     /**
      * Returns a composed function that first applies this function to
      * its input, and then applies the {@code after} function to the result.
      *
-     * @param <V> the type of output of the {@code after} function
+     * @param <V>   the type of output of the {@code after} function
      * @param after the function to apply after this function is applied
      * @return a composed function that first applies this function and then
      * applies the {@code after} function
@@ -210,7 +207,7 @@ public interface QuadFunction<X1, X2, X3, X4, Y> {
      * to the original function in the reversed order (x4, x3, x2, x1).
      *
      * @return a new {@code QuadFunction} that takes four arguments in the reverse order
-     *         compared to this function and then applies them to this function
+     * compared to this function and then applies them to this function
      */
     default QuadFunction<X4, X3, X2, X1, Y> reversed() {
         return (X4 x4, X3 x3, X2 x2, X1 x1) -> apply(x1, x2, x3, x4);
@@ -219,11 +216,11 @@ public interface QuadFunction<X1, X2, X3, X4, Y> {
     /**
      * Returns a {@code QuadFunction} that always returns the given constant value, regardless of the input arguments.
      *
-     * @param <X1> the type of the first argument to the function
-     * @param <X2> the type of the second argument to the function
-     * @param <X3> the type of the third argument to the function
-     * @param <X4> the type of the fourth argument to the function
-     * @param <Y>  the type of the result of the function
+     * @param <X1>     the type of the first argument to the function
+     * @param <X2>     the type of the second argument to the function
+     * @param <X3>     the type of the third argument to the function
+     * @param <X4>     the type of the fourth argument to the function
+     * @param <Y>      the type of the result of the function
      * @param constant the constant value to be returned by the function
      * @return a {@code QuadFunction} that always returns the specified constant value
      * @throws NullPointerException if {@code constant} is {@code null}
@@ -237,11 +234,11 @@ public interface QuadFunction<X1, X2, X3, X4, Y> {
     /**
      * Returns a {@code QuadFunction} that is a reference to the provided function, ensuring it is not {@code null}.
      *
-     * @param <X1> the type of the first argument to the function
-     * @param <X2> the type of the second argument to the function
-     * @param <X3> the type of the third argument to the function
-     * @param <X4> the type of the fourth argument to the function
-     * @param <Y>  the type of the result of the function
+     * @param <X1>     the type of the first argument to the function
+     * @param <X2>     the type of the second argument to the function
+     * @param <X3>     the type of the third argument to the function
+     * @param <X4>     the type of the fourth argument to the function
+     * @param <Y>      the type of the result of the function
      * @param quadFunc the quad function to be returned; must not be {@code null}
      * @return the non-null quad function
      * @throws NullPointerException if the provided quad function is {@code null}
@@ -254,11 +251,11 @@ public interface QuadFunction<X1, X2, X3, X4, Y> {
     /**
      * Returns the same function with narrower input types and a wider result type.
      *
-     * @param <X1> the type of the first argument to the function
-     * @param <X2> the type of the second argument to the function
-     * @param <X3> the type of the third argument to the function
-     * @param <X4> the type of the fourth argument to the function
-     * @param <Y>  the type of the result of the function
+     * @param <X1>     the type of the first argument to the function
+     * @param <X2>     the type of the second argument to the function
+     * @param <X3>     the type of the third argument to the function
+     * @param <X4>     the type of the fourth argument to the function
+     * @param <Y>      the type of the result of the function
      * @param quadFunc the quad function to narrow
      * @return the given function with the requested types
      * @throws NullPointerException if the provided quad function is {@code null}

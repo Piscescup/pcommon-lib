@@ -16,9 +16,8 @@ import java.util.function.Function;
  * @param <X1> the type of the first argument to the operation
  * @param <X2> the type of the second argument to the operation
  * @param <E>  the type of exception that may be thrown by this operation
- *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -29,7 +28,7 @@ public interface FailableBinConsumer<X1, X2, E extends Throwable> {
      * Transforms the first argument before invoking this consumer.
      *
      * @param before the transformation to apply to the first argument
-     * @param <V> the new first argument type
+     * @param <V>    the new first argument type
      * @return the composed consumer
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -42,7 +41,7 @@ public interface FailableBinConsumer<X1, X2, E extends Throwable> {
      * Transforms the second argument before invoking this consumer.
      *
      * @param before the transformation to apply to the second argument
-     * @param <V> the new second argument type
+     * @param <V>    the new second argument type
      * @return the composed consumer
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -72,7 +71,7 @@ public interface FailableBinConsumer<X1, X2, E extends Throwable> {
      *
      * @param after an operation that may throw {@code E} when processing the same arguments
      * @return a composed {@code FailableBinConsumer} that performs in sequence
-     *         this operation followed by the {@code after} operation
+     * this operation followed by the {@code after} operation
      * @throws NullPointerException if {@code after} is {@code null}
      * @see #andThen(BinConsumer)
      */
@@ -98,7 +97,7 @@ public interface FailableBinConsumer<X1, X2, E extends Throwable> {
      *
      * @param after the operation to perform on the same arguments
      * @return a composed {@code FailableBinConsumer} that performs in sequence
-     *         this operation followed by the {@code after} operation
+     * this operation followed by the {@code after} operation
      * @throws NullPointerException if {@code after} is {@code null}
      * @see #andThenTry(FailableBinConsumer)
      */
@@ -121,16 +120,17 @@ public interface FailableBinConsumer<X1, X2, E extends Throwable> {
      * @return a consumer that performs no operation
      */
     static <X1, X2, E extends Throwable> FailableBinConsumer<X1, X2, E> empty() {
-        return (x1, x2) -> {};
+        return (x1, x2) -> {
+        };
     }
 
     /**
      * Returns the same consumer with narrower input types and a wider exception type.
      *
      * @param failableBinConsumer the consumer to be narrowed
-     * @param <X1> the type of the first argument
-     * @param <X2> the type of the second argument
-     * @param <E>  the type of exception that may be thrown by the operation
+     * @param <X1>                the type of the first argument
+     * @param <X2>                the type of the second argument
+     * @param <E>                 the type of exception that may be thrown by the operation
      * @return the given consumer with the requested types
      * @throws NullPointerException if {@code failableBinConsumer} is {@code null}
      */

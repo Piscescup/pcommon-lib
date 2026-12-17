@@ -13,11 +13,11 @@ class WorkScheduleTest {
     private static final LocalDate SATURDAY = FRIDAY.plusDays(1);
     private static final LocalDate MONDAY = FRIDAY.plusDays(3);
     private static final BusinessCalendar CALENDAR = BusinessCalendar.builder()
-            .addWorkday(SATURDAY).addHoliday(MONDAY).build();
+        .addWorkday(SATURDAY).addHoliday(MONDAY).build();
     private static final WorkSchedule SCHEDULE = WorkSchedule.builder(CALENDAR)
-            .addPeriod(LocalTime.of(13, 0), LocalTime.of(17, 0))
-            .addPeriod(LocalTime.of(9, 0), LocalTime.NOON)
-            .build();
+        .addPeriod(LocalTime.of(13, 0), LocalTime.of(17, 0))
+        .addPeriod(LocalTime.of(9, 0), LocalTime.NOON)
+        .build();
 
     @Test
     void checksBusinessDaysAndHalfOpenPeriods() {
@@ -65,7 +65,7 @@ class WorkScheduleTest {
         assertTrue(both.isWorkingTime(noon));
         assertEquals(Duration.ofNanos(2), both.workingDurationBetween(noon.minusNanos(1), noon.plusNanos(1)));
         assertEquals(Duration.ofDays(1).minusNanos(1),
-                both.workingDurationBetween(FRIDAY.atStartOfDay(), SATURDAY.atStartOfDay()));
+            both.workingDurationBetween(FRIDAY.atStartOfDay(), SATURDAY.atStartOfDay()));
     }
 
     @Test

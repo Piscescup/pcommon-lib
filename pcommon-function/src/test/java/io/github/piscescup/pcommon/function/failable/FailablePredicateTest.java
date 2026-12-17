@@ -52,7 +52,9 @@ class FailablePredicateTest {
         var error = new IOException("unavailable");
         FailablePredicate<String, IOException> yes = value -> true;
         FailablePredicate<String, IOException> no = value -> false;
-        FailablePredicate<String, IOException> broken = value -> { throw error; };
+        FailablePredicate<String, IOException> broken = value -> {
+            throw error;
+        };
         assertFalse(no.andTry(broken).testOrThrow("a"));
         assertTrue(yes.orTry(broken).testOrThrow("a"));
         assertSame(error, assertThrows(IOException.class, () -> yes.andTry(broken).testOrThrow("a")));

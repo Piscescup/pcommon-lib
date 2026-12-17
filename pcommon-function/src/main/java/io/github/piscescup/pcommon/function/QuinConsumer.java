@@ -24,9 +24,8 @@ import java.util.function.Function;
  * @param <X3> the type of the third argument to the operation
  * @param <X4> the type of the fourth argument to the operation
  * @param <X5> the type of the fifth argument to the operation
- *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -37,7 +36,7 @@ public interface QuinConsumer<X1, X2, X3, X4, X5> {
      * Transforms the first argument before invoking this consumer.
      *
      * @param before the transformation to apply to the first argument
-     * @param <V> the new first argument type
+     * @param <V>    the new first argument type
      * @return the composed consumer
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -50,7 +49,7 @@ public interface QuinConsumer<X1, X2, X3, X4, X5> {
      * Transforms the second argument before invoking this consumer.
      *
      * @param before the transformation to apply to the second argument
-     * @param <V> the new second argument type
+     * @param <V>    the new second argument type
      * @return the composed consumer
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -63,7 +62,7 @@ public interface QuinConsumer<X1, X2, X3, X4, X5> {
      * Transforms the third argument before invoking this consumer.
      *
      * @param before the transformation to apply to the third argument
-     * @param <V> the new third argument type
+     * @param <V>    the new third argument type
      * @return the composed consumer
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -76,7 +75,7 @@ public interface QuinConsumer<X1, X2, X3, X4, X5> {
      * Transforms the fourth argument before invoking this consumer.
      *
      * @param before the transformation to apply to the fourth argument
-     * @param <V> the new fourth argument type
+     * @param <V>    the new fourth argument type
      * @return the composed consumer
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -89,7 +88,7 @@ public interface QuinConsumer<X1, X2, X3, X4, X5> {
      * Transforms the fifth argument before invoking this consumer.
      *
      * @param before the transformation to apply to the fifth argument
-     * @param <V> the new fifth argument type
+     * @param <V>    the new fifth argument type
      * @return the composed consumer
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -186,7 +185,6 @@ public interface QuinConsumer<X1, X2, X3, X4, X5> {
     }
 
 
-
     /**
      * Returns a composed {@code QuinConsumer} that performs, in sequence, this
      * operation followed by the {@code after} operation. If performing either
@@ -242,17 +240,18 @@ public interface QuinConsumer<X1, X2, X3, X4, X5> {
      */
     @Contract(pure = true)
     static <X1, X2, X3, X4, X5> @NotNull QuinConsumer<X1, X2, X3, X4, X5> empty() {
-        return (x1, x2, x3, x4, x5) -> {};
+        return (x1, x2, x3, x4, x5) -> {
+        };
     }
 
     /**
      * Narrows the type of the given {@code QuinConsumer} to the specified types.
      *
-     * @param <X1> the type of the first argument
-     * @param <X2> the type of the second argument
-     * @param <X3> the type of the third argument
-     * @param <X4> the type of the fourth argument
-     * @param <X5> the type of the fifth argument
+     * @param <X1>         the type of the first argument
+     * @param <X2>         the type of the second argument
+     * @param <X3>         the type of the third argument
+     * @param <X4>         the type of the fourth argument
+     * @param <X5>         the type of the fifth argument
      * @param quinConsumer the consumer to narrow, must not be null
      * @return a narrowed version of the input {@code QuinConsumer}
      * @throws NullPointerException if the provided {@code quinConsumer} is {@code null}
@@ -267,11 +266,11 @@ public interface QuinConsumer<X1, X2, X3, X4, X5> {
      * Takes a snapshot of the consumers in iteration order. Each invocation
      * calls the same consumer instances, even if the original collection changes.
      *
-     * @param <X1> the type of the first argument
-     * @param <X2> the type of the second argument
-     * @param <X3> the type of the third argument
-     * @param <X4> the type of the fourth argument
-     * @param <X5> the type of the fifth argument
+     * @param <X1>      the type of the first argument
+     * @param <X2>      the type of the second argument
+     * @param <X3>      the type of the third argument
+     * @param <X4>      the type of the fourth argument
+     * @param <X5>      the type of the fifth argument
      * @param consumers a collection of consumers to be scheduled, must not be null or contain null elements
      * @return a composed {@code QuinConsumer} that will execute all the given consumers in sequence with the provided arguments
      * @throws NullPointerException if the provided collection or any of its elements is null

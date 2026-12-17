@@ -1,17 +1,23 @@
 # pcommon-lib
 
-Convenience aggregate artifact that pulls in all 9 `pcommon` feature modules via Maven transitive dependencies for Java 25.
+Convenience aggregate artifact that pulls in all 10 `pcommon` feature modules via Maven transitive dependencies for
+Java 25.
 
 ## Features
 
-- **Single dependency entry point**: Brings in `pcommon-lang`, `pcommon-contract`, `pcommon-function`, `pcommon-util`, `pcommon-text`, `pcommon-time`, `pcommon-collection`, `pcommon-stream`, and `pcommon-io` together.
-- **No fat-JAR shading**: Each module remains a clean, individual JAR on the classpath. If you only need one area (such as text or streams), you can depend on that individual module directly instead.
+- **One dependency** brings in `pcommon-lang`, `pcommon-contract`, `pcommon-function`, `pcommon-util`, `pcommon-text`,
+  `pcommon-time`, `pcommon-collection`, `pcommon-diff`, `pcommon-stream`, and `pcommon-io`.
+- **No fat-JAR shading**: Each module remains a clean, individual JAR on the classpath. If you only need one area (such
+  as text or streams), you can depend on that individual module directly instead.
 - **Zero third-party runtime dependencies**: The entire transitive closure relies solely on the JDK 25 standard library.
-- **Aggregated documentation & coverage**: Used in the multi-module build to generate aggregated Javadocs (`-Prelease`) and the combined JaCoCo coverage report (`-Pcoverage`), and hosts cross-module integration examples in [ModuleExamplesTest.java](src/test/java/io/github/piscescup/pcommon/ModuleExamplesTest.java).
+- **Aggregated documentation & coverage**: Used in the multi-module build to generate aggregated Javadocs (`-Prelease`)
+  and the combined JaCoCo coverage report (`-Pcoverage`), and hosts cross-module integration examples
+  in [ModuleExamplesTest.java](src/test/java/io/github/piscescup/pcommon/ModuleExamplesTest.java).
 
 ## Installation
 
-> The current development version is `1.0.0-SNAPSHOT` and targets **JDK 25**. Run `mvn clean install` from the repository root first to install the parent POM and modules into your local Maven repository.
+> The current development version is `1.0.0-SNAPSHOT` and targets **JDK 25**. Run `mvn clean install` from the
+> repository root first to install the parent POM and modules into your local Maven repository.
 
 ### Maven
 
@@ -31,25 +37,27 @@ implementation("io.github.piscescup:pcommon-lib:1.0.0-SNAPSHOT")
 
 ## Dependencies
 
-`pcommon-lib` declares compile-scope dependencies on all 9 feature modules (and no third-party runtime libraries):
+`pcommon-lib` declares compile-scope dependencies on all 10 feature modules and has no third-party runtime dependencies.
 
-| Module | Key Entry Points | Direct `pcommon` Dependencies |
-| --- | --- | --- |
-| [pcommon-lang](../pcommon-lang/README.md) | `Range`, `Pair`, `TypeReference`, `CommonComparators`, validation | None |
-| [pcommon-contract](../pcommon-contract/README.md) | `Builder`, `Snapshotable`, `Diffable`, `ChangeSet`, `StatisticsProvider` | None |
-| [pcommon-function](../pcommon-function/README.md) | Arity 1–5 functions, primitive specializations, `FailableFunction`, `Memorized` | `pcommon-lang` |
-| [pcommon-util](../pcommon-util/README.md) | `Try`, `ArrayUtils`, `CompareUtils`, `Counter`, `PairUtils`, `StringUtils` | `pcommon-lang`, `pcommon-contract`, `pcommon-function` |
-| [pcommon-text](../pcommon-text/README.md) | `Splitter`, `Joiner`, `TextTemplate`, `WildcardMatcher`, `CaseFormat`, `UnicodeUtils` | None |
-| [pcommon-time](../pcommon-time/README.md) | `DateTimeRanges`, `BusinessCalendar`, `WorkSchedule`, `Stopwatch`, `DurationFormatter` | `pcommon-lang` |
-| [pcommon-collection](../pcommon-collection/README.md) | `CollectionUtils`, `ListUtils`, `SetUtils`, `MapUtils` | `pcommon-lang` |
-| [pcommon-stream](../pcommon-stream/README.md) | `StreamUtils`, `MoreGatherers`, `MoreCollectors` | `pcommon-lang`, `pcommon-function`, `pcommon-collection` |
-| [pcommon-io](../pcommon-io/README.md) | `FileUtils`, `FileQuery`, `FileWatcher`, `DirectorySynchronizer`, `DataSize`, stream adapters | `pcommon-lang`, `pcommon-contract`, `pcommon-function` |
+| Module                                                | Key Entry Points                                                                                        | Direct `pcommon` Dependencies                            |
+|-------------------------------------------------------|---------------------------------------------------------------------------------------------------------|----------------------------------------------------------|
+| [pcommon-lang](../pcommon-lang/README.md)             | `Range`, `Pair`, `TypeReference`, `CommonComparators`, validation                                       | None                                                     |
+| [pcommon-contract](../pcommon-contract/README.md)     | `Builder`, `Snapshotable`, `Diffable`, `Difference`, `StatisticsProvider`                               | None                                                     |
+| [pcommon-function](../pcommon-function/README.md)     | Arity 1–5 functions, primitive specializations, `FailableFunction`, `Memorized`                         | `pcommon-lang`                                           |
+| [pcommon-util](../pcommon-util/README.md)             | `Try`, `ArrayUtils`, `CompareUtils`, `Counter`, `PairUtils`, `StringUtils`                              | `pcommon-lang`, `pcommon-contract`, `pcommon-function`   |
+| [pcommon-text](../pcommon-text/README.md)             | `Splitter`, `Joiner`, `TextTemplate`, `WildcardMatcher`, `CaseFormat`, `UnicodeUtils`                   | None                                                     |
+| [pcommon-time](../pcommon-time/README.md)             | `DateTimeRanges`, `BusinessCalendar`, `WorkSchedule`, `Stopwatch`, `DurationFormatter`                  | `pcommon-lang`                                           |
+| [pcommon-collection](../pcommon-collection/README.md) | `CollectionUtils`, `ListUtils`, `SetUtils`, `MapUtils`                                                  | `pcommon-lang`                                           |
+| [pcommon-diff](../pcommon-diff/README.md)             | `MapDiff`, `CollectionDiff`, `SetDiff`, `ObjectDiffer`, `MapSnapshot`, `CollectionSnapshot`, `MapPatch` | `pcommon-contract`, `pcommon-collection`                 |
+| [pcommon-stream](../pcommon-stream/README.md)         | `StreamUtils`, `MoreGatherers`, `MoreCollectors`                                                        | `pcommon-lang`, `pcommon-function`, `pcommon-collection` |
+| [pcommon-io](../pcommon-io/README.md)                 | `FileUtils`, `FileQuery`, `FileWatcher`, `DirectorySynchronizer`, `DataSize`, stream adapters           | `pcommon-lang`, `pcommon-contract`, `pcommon-function`   |
 
 > `pcommon-benchmarks` is excluded from `pcommon-lib` and is not published; it is enabled locally via `-Pbenchmarks`.
 
 ## Quick Start
 
-Combine `pcommon-text`, `pcommon-stream`, and `pcommon-util` to parse comma-separated integers while preserving each item's 1-based position, raw text, and parse result:
+Combine `pcommon-text`, `pcommon-stream`, and `pcommon-util` to parse comma-separated integers while preserving each
+item's 1-based position, raw text, and parse result:
 
 ```java
 import io.github.piscescup.pcommon.stream.MoreGatherers;
@@ -143,7 +151,7 @@ Run the cross-module example suite (and all dependent module tests) from the rep
 mvn -pl pcommon-lib -am test
 ```
 
-Generate the aggregated JaCoCo coverage report across all 9 modules:
+Generate the aggregated JaCoCo coverage report across all 10 feature modules.
 
 ```shell
 mvn -Pcoverage clean verify

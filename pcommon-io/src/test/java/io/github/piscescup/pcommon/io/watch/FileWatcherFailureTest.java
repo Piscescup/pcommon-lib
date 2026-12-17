@@ -35,7 +35,7 @@ class FileWatcherFailureTest {
         }
     }
 
-    enum StopDuring { TAKE, INTERRUPTED_TAKE, RESET }
+    enum StopDuring {TAKE, INTERRUPTED_TAKE, RESET}
 
     @ParameterizedTest
     @EnumSource(StopDuring.class)
@@ -97,7 +97,9 @@ class FileWatcherFailureTest {
         assertFalse(fs.isValid());
     }
 
-    /** One directory and one key. The first take wakes the worker without changing the snapshot. */
+    /**
+     * One directory and one key. The first take wakes the worker without changing the snapshot.
+     */
     private static class Events extends FaultFileSystem implements WatchService, WatchKey {
         final Path root;
         final CountDownLatch closed = new CountDownLatch(1);
@@ -116,7 +118,10 @@ class FileWatcherFailureTest {
                 .onChanges(changes -> fail("An unchanged snapshot must not be dispatched"));
         }
 
-        @Override protected WatchService watchService() { return this; }
+        @Override
+        protected WatchService watchService() {
+            return this;
+        }
 
         @Override
         protected WatchKey register(Path path, WatchService service, WatchEvent.Kind<?>[] events,
@@ -140,12 +145,40 @@ class FileWatcherFailureTest {
             return null;
         }
 
-        @Override public WatchKey poll() { return null; }
-        @Override public boolean reset() { resets++; return isValid(); }
-        @Override public boolean isValid() { return closed.getCount() != 0; }
-        @Override public List<WatchEvent<?>> pollEvents() { return List.of(); }
-        @Override public Watchable watchable() { return root; }
-        @Override public void cancel() { closed.countDown(); }
-        @Override public void close() throws IOException { closed.countDown(); }
+        @Override
+        public WatchKey poll() {
+            return null;
+        }
+
+        @Override
+        public boolean reset() {
+            resets++;
+            return isValid();
+        }
+
+        @Override
+        public boolean isValid() {
+            return closed.getCount() != 0;
+        }
+
+        @Override
+        public List<WatchEvent<?>> pollEvents() {
+            return List.of();
+        }
+
+        @Override
+        public Watchable watchable() {
+            return root;
+        }
+
+        @Override
+        public void cancel() {
+            closed.countDown();
+        }
+
+        @Override
+        public void close() throws IOException {
+            closed.countDown();
+        }
     }
 }

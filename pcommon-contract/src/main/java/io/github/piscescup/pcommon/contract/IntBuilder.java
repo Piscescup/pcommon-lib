@@ -3,12 +3,12 @@ package io.github.piscescup.pcommon.contract;
 import io.github.piscescup.pcommon.contract.exception.IllegalBuilderConfigurationException;
 
 /**
- * A builder that produces a {@code int} result.
+ * A builder that produces an {@code int} result.
  *
  * <p>Use {@link #buildAsInt()} to obtain the result without boxing.
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -20,12 +20,15 @@ public interface IntBuilder {
      *
      * @return the built result
      * @throws IllegalBuilderConfigurationException if the builder
-     *         is in an invalid state or its configuration is incomplete
+     *                                              is in an invalid state or its configuration is incomplete
      */
     int buildAsInt() throws IllegalBuilderConfigurationException;
 
     /**
-     * @return a builder that boxes the result of each primitive build
+     * Adapts this builder to the generic {@link Builder} interface.
+     * Each call to the adapter's {@code build()} invokes {@link #buildAsInt()}.
+     *
+     * @return a builder that boxes each result as an {@link Integer}
      */
     default Builder<Integer> boxed() {
         return this::buildAsInt;

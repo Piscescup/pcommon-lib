@@ -9,7 +9,7 @@ import io.github.piscescup.pcommon.lang.validation.NullValidation;
  * whose functional method is {@link #test(float, float, float)}.</p>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -63,7 +63,11 @@ public interface FloatTriPredicate {
     }
 
     /**
-     * Returns a composed predicate representing the logical AND of this predicate and another.
+     * Tests this predicate first and evaluates {@code other} only if this one succeeds.
+     *
+     * @param other the second predicate to test
+     * @return a predicate that succeeds when both predicates succeed
+     * @throws NullPointerException if {@code other} is {@code null}
      */
     default FloatTriPredicate and(FloatTriPredicate other) {
         NullValidation.requireNonNull(other);
@@ -71,14 +75,20 @@ public interface FloatTriPredicate {
     }
 
     /**
-     * Returns a predicate representing the logical negation of this predicate.
+     * Negates this predicate.
+     *
+     * @return a predicate that succeeds exactly when this predicate fails
      */
     default FloatTriPredicate negate() {
         return (x1, x2, x3) -> !test(x1, x2, x3);
     }
 
     /**
-     * Returns a composed predicate representing the logical OR of this predicate and another.
+     * Tests this predicate first and evaluates {@code other} only if this one fails.
+     *
+     * @param other the second predicate to test
+     * @return a predicate that succeeds when at least one predicate succeeds
+     * @throws NullPointerException if {@code other} is {@code null}
      */
     default FloatTriPredicate or(FloatTriPredicate other) {
         NullValidation.requireNonNull(other);

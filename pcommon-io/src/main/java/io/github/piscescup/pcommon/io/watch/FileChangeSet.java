@@ -1,6 +1,6 @@
 package io.github.piscescup.pcommon.io.watch;
 
-import io.github.piscescup.pcommon.contract.ChangeSet;
+import io.github.piscescup.pcommon.contract.diff.Difference;
 
 import java.nio.file.Path;
 import java.util.Collections;
@@ -23,7 +23,7 @@ import static java.util.Objects.requireNonNull;
  * @since 1.0.0
  */
 public record FileChangeSet(Set<Path> created, Set<Path> modified, Set<Path> deleted)
-    implements ChangeSet<Path> {
+    implements Difference<Path> {
     /**
      * Copies the sets in iteration order.
      *

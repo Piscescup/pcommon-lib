@@ -295,6 +295,11 @@ public final class FileTailer implements Closeable {
 
     /**
      * Configures independent tailers.
+     *
+     * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
+     * Name: <b>Yuantong Ren</b>
+     * @version 1.0.0
+     * @since 1.0.0
      */
     public static final class Builder {
         private Charset charset = UTF_8;

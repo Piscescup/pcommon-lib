@@ -19,7 +19,7 @@ import java.util.regex.Pattern;
  * }</pre>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -31,7 +31,8 @@ public final class DurationUtils {
         "s", 1_000_000_000L, "ms", 1_000_000L, "us", 1_000L, "ns", 1L
     );
 
-    private DurationUtils() {}
+    private DurationUtils() {
+    }
 
     /**
      * Parses compact durations or the ISO-8601 form accepted by {@link Duration#parse}.
@@ -45,7 +46,7 @@ public final class DurationUtils {
      *
      * @param text the duration text
      * @return the parsed duration
-     * @throws NullPointerException if the text is null
+     * @throws NullPointerException   if the text is null
      * @throws DateTimeParseException if the text is malformed, too precise or out of range
      */
     public static Duration parse(CharSequence text) {

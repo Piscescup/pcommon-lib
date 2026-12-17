@@ -25,9 +25,8 @@ import static io.github.piscescup.pcommon.lang.validation.NullValidation.require
  * the current thread's interrupt flag. All callback arguments must be non-null.</p>
  *
  * @param <T> the successful result type
- *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -37,9 +36,8 @@ public sealed interface Try<T> {
      *
      * @param value the result, possibly null
      * @param <T>   the result type
-     *
      * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
-     *                Name: <b>Yuantong Ren</b>
+     * Name: <b>Yuantong Ren</b>
      * @version 1.0.0
      * @since 1.0.0
      */
@@ -51,9 +49,8 @@ public sealed interface Try<T> {
      *
      * @param cause the original exception
      * @param <T>   the expected result type
-     *
      * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
-     *                Name: <b>Yuantong Ren</b>
+     * Name: <b>Yuantong Ren</b>
      * @version 1.0.0
      * @since 1.0.0
      */

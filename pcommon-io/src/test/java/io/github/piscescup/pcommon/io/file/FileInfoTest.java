@@ -21,7 +21,8 @@ class FileInfoTest {
         // Exercise Windows junction metadata on non-Windows CI as well.
         record Attributes(FileTime lastModifiedTime, FileTime lastAccessTime, FileTime creationTime,
                           boolean isRegularFile, boolean isDirectory, boolean isSymbolicLink,
-                          boolean isOther, long size, Object fileKey) implements BasicFileAttributes {}
+                          boolean isOther, long size, Object fileKey) implements BasicFileAttributes {
+        }
 
         var time = FileTime.from(Instant.EPOCH);
         var junction = new Attributes(time, time, time, false, true, false, true, 0, null);

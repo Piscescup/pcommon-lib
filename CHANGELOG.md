@@ -4,7 +4,11 @@
 
 ### 新增功能
 
-- `pcommon-contract` 新增 `Snapshotable<S, E>`、`Diffable<T, D>`、`ChangeSet<K>` 和 `StatisticsProvider<S, E>`，分别表示快照采集、定向比较、按键分类的变化和统计能力。
+- `pcommon-contract` 新增 `Snapshotable<S, E>`、`Diffable<T, D>`、`Difference<T>` 和 `StatisticsProvider<S, E>`，分别表示快照采集、定向比较、元素差异和统计能力。
+- 新增 [pcommon-diff](pcommon-diff/README.md)，已纳入 `pcommon-lib`。`MapDiff.between` 比较映射，`CollectionDiff.byKey` 按标识符匹配记录，`CollectionDiff.byCount` 比较元素出现次数。三者都可按标识符查询修改前后的值。`SetDiff.between` 列出集合中新增和删除的元素。
+- `MapSnapshot` 和 `CollectionSnapshot` 支持浅快照以及自定义复制或投影。详细差异和变化组支持 `filter()`、`filterIdentifiers()` 和 `reverse()`，单条变化也可反转。
+- `ObjectDiffer` 通过字段提取函数和可选的比较规则生成 `ObjectDiff`，可按字段名查询 `FieldChange`，也可通过 `differ::equivalent` 比较集合中的对象。
+- `MapPatch` 将记录的变化应用到新 Map，默认在冲突时报告全部冲突并拒绝应用，也支持跳过或覆盖冲突项。反向补丁反转原始变更计划，使用跳过或覆盖策略后可通过实际结果与原目标的差异生成撤销补丁。
 - 新增 [pcommon-io](pcommon-io/README.md)，支持限量读写、流装饰器、临时存储、可取消的文件复制、文本正读与倒读、日志跟踪、目录快照和文件监听。`pcommon-lib` 已包含该模块。
 - `pcommon-io` 支持复制时计算和校验摘要、范围复制、文件分片与合并、签名过滤、查询与快照统计、跨目录比较及单向同步。同步支持只读预览，默认保留目标目录独有的条目。
 - `pcommon-io` 增加字符与字节流适配器、字符分流及输入流观察者，支持跨缓冲区的严格编解码。
@@ -26,6 +30,8 @@
 ### 迁移说明
 
 - 开发版坐标由 `1.0-SNAPSHOT` 调整为 `1.0.0-SNAPSHOT`。从本地仓库使用时，重新执行 `mvn clean install`，同步更新应用里的依赖版本。
+- `Difference<T>` 取代 `ChangeSet<K>`。`Diffable` 和 `Difference` 位于 `io.github.piscescup.pcommon.contract.diff` 包，请更新导入和类型声明并重新编译。`Diffable<T, D>` 仍允许任意结果类型。
+- `Difference<T>` 的 `created()`、`modified()`、`deleted()` 返回只读的 `Collection<? extends T>`。`size()` 计入重复元素，可通过 `hasChanges()` 判断是否有变化。需要 `Set<Path>` 的调用方可直接使用 `FileChangeSet`，其三个路径集合仍然只读且互斥。
 - 一至五元的 `Failable*Function` 和二至五元的 `Failable*Consumer` 将接收可抛异常回调的重载改名为 `andThenTry`。使用这些旧重载的调用方需改名并重新编译。普通回调继续用 `andThen`，原本只有一个重载的一元 `FailableConsumer.andThen` 保持不变。
 - `LongBinFunction.applyAsLong` 改为 `apply`。一至五元 `Failable*Predicate` 的可抛异常组合改为 `andTry`、`orTry`，普通谓词用 `and`、`or`。
 - `FailableFunctions.unchecked` 按回调类型拆为 `uncheckedFunction`、`uncheckedConsumer`、`uncheckedSupplier` 和 `uncheckedRunnable`，另增 `uncheckedPredicate`。

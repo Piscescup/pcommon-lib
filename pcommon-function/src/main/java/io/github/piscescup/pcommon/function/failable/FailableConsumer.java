@@ -18,9 +18,8 @@ import java.util.function.Function;
  *
  * @param <X> the type of the input to the operation
  * @param <E> the type of exception that may be thrown by this consumer
- *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -39,7 +38,7 @@ public interface FailableConsumer<X, E extends Throwable> {
      * Transforms the input before invoking this consumer.
      *
      * @param before the transformation to apply to the input
-     * @param <V> the new input type
+     * @param <V>    the new input type
      * @return the composed consumer
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -58,7 +57,7 @@ public interface FailableConsumer<X, E extends Throwable> {
      *
      * @param after the operation to perform after this operation
      * @return a composed {@code FailableConsumer} that performs in sequence
-     *         this operation followed by the {@code after} operation
+     * this operation followed by the {@code after} operation
      * @throws NullPointerException if {@code after} is {@code null}
      */
     default FailableConsumer<X, E> andThen(
@@ -80,14 +79,15 @@ public interface FailableConsumer<X, E extends Throwable> {
      */
     @Contract(pure = true)
     static <X, E extends Throwable> @NotNull FailableConsumer<X, E> empty() {
-        return x -> {};
+        return x -> {
+        };
     }
 
     /**
      * Returns a {@code FailableConsumer} that is ensured to be non-null.
      *
-     * @param <X> the type of the input to the operation
-     * @param <E> the type of exception that may be thrown by this consumer
+     * @param <X>              the type of the input to the operation
+     * @param <E>              the type of exception that may be thrown by this consumer
      * @param failableConsumer the failable consumer to check and return
      * @return the provided {@code FailableConsumer} if it is not null
      * @throws NullPointerException if the provided {@code failableConsumer} is null
@@ -102,8 +102,8 @@ public interface FailableConsumer<X, E extends Throwable> {
     /**
      * Returns the same consumer with narrower input types and a wider exception type.
      *
-     * @param <X> the type of the input to the operation
-     * @param <E> the type of exception that may be thrown by this consumer
+     * @param <X>              the type of the input to the operation
+     * @param <E>              the type of exception that may be thrown by this consumer
      * @param failableConsumer the failable consumer to narrow, must not be null
      * @return the given consumer with the requested types
      * @throws NullPointerException if the provided failableConsumer is null

@@ -45,13 +45,11 @@ import java.util.Objects;
  *
  * @param <L> the left element type
  * @param <R> the right element type
- *
+ * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
+ * Name: <b>Yuantong Ren</b>
+ * @version 1.0.0
  * @see MutablePair
  * @see ImmutablePair
- *
- * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
- * @version 1.0.0
  * @since 1.0.0
  */
 public abstract class AbstractPair<L, R> implements Pair<L, R> {
@@ -65,7 +63,8 @@ public abstract class AbstractPair<L, R> implements Pair<L, R> {
     /**
      * Protected constructor for subclassing.
      */
-    protected AbstractPair() {}
+    protected AbstractPair() {
+    }
 
     /**
      * Returns the left element of this pair.
@@ -91,7 +90,7 @@ public abstract class AbstractPair<L, R> implements Pair<L, R> {
      *
      * @param obj the object to compare with
      * @return {@code true} if the specified object is equal to this pair;
-     *         {@code false} otherwise
+     * {@code false} otherwise
      */
     @Override
     public boolean equals(Object obj) {
@@ -128,8 +127,7 @@ public abstract class AbstractPair<L, R> implements Pair<L, R> {
      *
      * @param o the pair to be compared
      * @return a negative integer, zero, or a positive integer as this pair
-     *         is less than, equal to, or greater than the specified pair
-     *
+     * is less than, equal to, or greater than the specified pair
      * @throws NullPointerException if {@code o} is {@code null}
      */
     @Override

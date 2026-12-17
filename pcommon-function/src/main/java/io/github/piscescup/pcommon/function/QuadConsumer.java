@@ -22,9 +22,8 @@ import java.util.function.Function;
  * @param <X2> the type of the second argument to the operation
  * @param <X3> the type of the third argument to the operation
  * @param <X4> the type of the fourth argument to the operation
- *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -35,7 +34,7 @@ public interface QuadConsumer<X1, X2, X3, X4> {
      * Transforms the first argument before invoking this consumer.
      *
      * @param before the transformation to apply to the first argument
-     * @param <V> the new first argument type
+     * @param <V>    the new first argument type
      * @return the composed consumer
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -48,7 +47,7 @@ public interface QuadConsumer<X1, X2, X3, X4> {
      * Transforms the second argument before invoking this consumer.
      *
      * @param before the transformation to apply to the second argument
-     * @param <V> the new second argument type
+     * @param <V>    the new second argument type
      * @return the composed consumer
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -61,7 +60,7 @@ public interface QuadConsumer<X1, X2, X3, X4> {
      * Transforms the third argument before invoking this consumer.
      *
      * @param before the transformation to apply to the third argument
-     * @param <V> the new third argument type
+     * @param <V>    the new third argument type
      * @return the composed consumer
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -74,7 +73,7 @@ public interface QuadConsumer<X1, X2, X3, X4> {
      * Transforms the fourth argument before invoking this consumer.
      *
      * @param before the transformation to apply to the fourth argument
-     * @param <V> the new fourth argument type
+     * @param <V>    the new fourth argument type
      * @return the composed consumer
      * @throws NullPointerException if {@code before} is {@code null}
      */
@@ -174,9 +173,9 @@ public interface QuadConsumer<X1, X2, X3, X4> {
      * arguments until all arguments are provided and the operation is performed.
      *
      * @return a function that takes the first argument and returns a function
-     *         which takes the second argument and returns a function that takes
-     *         the third argument and finally returns a consumer that accepts the
-     *         fourth argument to perform the operation
+     * which takes the second argument and returns a function that takes
+     * the third argument and finally returns a consumer that accepts the
+     * fourth argument to perform the operation
      */
     default Function<X1, Function<X2, Function<X3, Consumer<X4>>>> curried() {
         return x1 -> x2 -> x3 -> x4 -> this.accept(x1, x2, x3, x4);
@@ -204,17 +203,18 @@ public interface QuadConsumer<X1, X2, X3, X4> {
      */
     @Contract(pure = true)
     static <X1, X2, X3, X4> @NotNull QuadConsumer<X1, X2, X3, X4> empty() {
-        return (x1, x2, x3, x4) -> {};
+        return (x1, x2, x3, x4) -> {
+        };
     }
 
     /**
      * Narrows the given {@code QuadConsumer} to a specific type, ensuring that
      * the provided consumer is not null.
      *
-     * @param <X1> the type of the first argument to the operation
-     * @param <X2> the type of the second argument to the operation
-     * @param <X3> the type of the third argument to the operation
-     * @param <X4> the type of the fourth argument to the operation
+     * @param <X1>         the type of the first argument to the operation
+     * @param <X2>         the type of the second argument to the operation
+     * @param <X3>         the type of the third argument to the operation
+     * @param <X4>         the type of the fourth argument to the operation
      * @param quadConsumer the consumer to narrow, must not be {@code null}
      * @return a narrowed {@code QuadConsumer} of the specified types
      * @throws NullPointerException if the provided consumer is {@code null}
@@ -229,10 +229,10 @@ public interface QuadConsumer<X1, X2, X3, X4> {
      * Takes a snapshot of the consumers in iteration order. Each invocation
      * calls the same consumer instances, even if the original collection changes.
      *
-     * @param <X1> the type of the first argument to the operation
-     * @param <X2> the type of the second argument to the operation
-     * @param <X3> the type of the third argument to the operation
-     * @param <X4> the type of the fourth argument to the operation
+     * @param <X1>      the type of the first argument to the operation
+     * @param <X2>      the type of the second argument to the operation
+     * @param <X3>      the type of the third argument to the operation
+     * @param <X4>      the type of the fourth argument to the operation
      * @param consumers a collection of {@code QuadConsumer} instances to be scheduled
      * @return a new {@code QuadConsumer} that, when accepted, will execute all the provided consumers in sequence
      * @throws NullPointerException if any of the provided consumers or the collection is {@code null}

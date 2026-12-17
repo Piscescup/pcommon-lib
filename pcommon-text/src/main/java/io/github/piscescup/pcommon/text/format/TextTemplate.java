@@ -19,16 +19,19 @@ import java.util.function.Function;
  * }</pre>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
 public final class TextTemplate {
-    private sealed interface Token {}
+    private sealed interface Token {
+    }
 
-    private record Literal(String text) implements Token {}
+    private record Literal(String text) implements Token {
+    }
 
-    private record Variable(String name, String fallback) implements Token {}
+    private record Variable(String name, String fallback) implements Token {
+    }
 
     private final List<Token> tokens;
 
@@ -85,7 +88,9 @@ public final class TextTemplate {
         return builder().build(source);
     }
 
-    /** {@return a new builder with the default delimiters} */
+    /**
+     * {@return a new builder with the default delimiters}
+     */
     public static Builder builder() {
         return new Builder();
     }
@@ -131,7 +136,7 @@ public final class TextTemplate {
      * Configures literal delimiters for subsequently parsed templates.
      *
      * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
-     *                Name: <b>Yuantong Ren</b>
+     * Name: <b>Yuantong Ren</b>
      * @version 1.0.0
      * @since 1.0.0
      */
@@ -139,7 +144,8 @@ public final class TextTemplate {
         private String prefix = "${";
         private String suffix = "}";
 
-        private Builder() {}
+        private Builder() {
+        }
 
         /**
          * Changes the opening delimiter.

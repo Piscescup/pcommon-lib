@@ -1,19 +1,31 @@
 # pcommon-time
 
-Java 25 time utilities: ISO date/time/instant helpers, DST-safe interval ranges and lazy period partitioning, configurable business calendars and work schedules, test clocks, exact duration and relative-time formatters, and deterministic stopwatches.
+Java 25 time utilities: ISO date/time/instant helpers, DST-safe interval ranges and lazy period partitioning,
+configurable business calendars and work schedules, test clocks, exact duration and relative-time formatters, and
+deterministic stopwatches.
 
 ## Features
 
-- **Core date/time/instant/duration helpers (`time`)**: `DateUtils`, `TimeUtils` (midnight-wrapping wall-clock intervals), `DateTimeUtils` (including `toInstantStrict` rejecting DST gaps/overlaps), `InstantUtils` (signed epoch microseconds), and `DurationUtils.parse` (compact `1d 2h 30m` and ISO-8601).
-- **Business calendars & work schedules (`time.calendar`)**: `BusinessCalendar` (custom weekends, holidays, `HolidayProvider`, overriding workdays, O(1) weekly fast-path) and `WorkSchedule` (multi-period daily working hours and signed working-duration calculation).
-- **Time ranges & lazy partitioning (`time.range`)**: `DateRanges`, `TimeRanges`, and `DateTimeRanges` producing `Range<LocalDate>`, `Range<LocalTime>`, `Range<LocalDateTime>`, and DST-aware `Range<Instant>`, plus lazy `splitByWeek`/`Month`/`Quarter`/`Year`.
-- **Formatting (`time.format`)**: Strict ISO `DateTimeFormats`, exact `DurationFormatter` (`compact`, `chinese`, `clock`), and `RelativeTimeFormatter` (`english`, `chinese`).
-- **Testable clocks (`time.clock`)**: Thread-safe `MutableClock` and `OffsetClock` sharing atomic state across `withZone(...)` views.
-- **Elapsed-time measurement (`time.measure`)**: `Stopwatch` with named `Lap`s, injectable `Ticker`, and one-shot `Stopwatch.measure(...)` returning `Duration` or `TimedResult<T>`.
+- **Core date/time/instant/duration helpers (`time`)**: `DateUtils`, `TimeUtils` (midnight-wrapping wall-clock
+  intervals), `DateTimeUtils` (including `toInstantStrict` rejecting DST gaps/overlaps), `InstantUtils` (signed epoch
+  microseconds), and `DurationUtils.parse` (compact `1d 2h 30m` and ISO-8601).
+- **Business calendars & work schedules (`time.calendar`)**: `BusinessCalendar` (custom weekends, holidays,
+  `HolidayProvider`, overriding workdays, O(1) weekly fast-path) and `WorkSchedule` (multi-period daily working hours
+  and signed working-duration calculation).
+- **Time ranges & lazy partitioning (`time.range`)**: `DateRanges`, `TimeRanges`, and `DateTimeRanges` producing
+  `Range<LocalDate>`, `Range<LocalTime>`, `Range<LocalDateTime>`, and DST-aware `Range<Instant>`, plus lazy
+  `splitByWeek`/`Month`/`Quarter`/`Year`.
+- **Formatting (`time.format`)**: Strict ISO `DateTimeFormats`, exact `DurationFormatter` (`compact`, `chinese`,
+  `clock`), and `RelativeTimeFormatter` (`english`, `chinese`).
+- **Testable clocks (`time.clock`)**: Thread-safe `MutableClock` and `OffsetClock` sharing atomic state across
+  `withZone(...)` views.
+- **Elapsed-time measurement (`time.measure`)**: `Stopwatch` with named `Lap`s, injectable `Ticker`, and one-shot
+  `Stopwatch.measure(...)` returning `Duration` or `TimedResult<T>`.
 
 ## Installation
 
-> The current development version is `1.0.0-SNAPSHOT` and targets **JDK 25**. Run `mvn clean install` from the repository root first to install the parent POM and modules into your local Maven repository.
+> The current development version is `1.0.0-SNAPSHOT` and targets **JDK 25**. Run `mvn clean install` from the
+> repository root first to install the parent POM and modules into your local Maven repository.
 
 ### Maven
 
@@ -36,7 +48,7 @@ To include every `pcommon` module at once, depend on `io.github.piscescup:pcommo
 ## Dependencies
 
 - **Project modules (compile/runtime)**:
-  - `io.github.piscescup:pcommon-lang` — `Range<T>` and argument/null/state validation.
+    - `io.github.piscescup:pcommon-lang` — `Range<T>` and argument/null/state validation.
 - **Third-party runtime dependencies**: None.
 
 ## Quick Start
@@ -102,7 +114,8 @@ Duration timeout = DurationUtils.parse("1d 2h 30m 500ms"); // PT26H30M0.5S
 Duration iso = DurationUtils.parse("PT15M");               // PT15M
 ```
 
-- `DurationUtils.parse` requires descending, non-repeating lowercase units (`d`, `h`, `m`, `s`, `ms`, `us`, `ns`) with exact nanosecond representation, or standard ISO-8601 (`P...`). Invalid syntax throws `DateTimeParseException`.
+- `DurationUtils.parse` requires descending, non-repeating lowercase units (`d`, `h`, `m`, `s`, `ms`, `us`, `ns`) with
+  exact nanosecond representation, or standard ISO-8601 (`P...`). Invalid syntax throws `DateTimeParseException`.
 - `DateTimeUtils.toInstantStrict` throws `DateTimeException` whenever `ZoneRules.getValidOffsets(dateTime).size() != 1`.
 
 ### Business Calendars & Work Schedules (`time.calendar`)
@@ -140,9 +153,11 @@ Duration worked = schedule.workingDurationBetween(mon.atTime(11, 0), mon.atTime(
 // PT2H (skips 12:00–13:00 lunch break)
 ```
 
-- `BusinessCalendar` uses an O(1) weekly calculation when no explicit holidays, workdays, or custom `HolidayProvider` are configured, and guards navigation with a 146,097-day (400-year) search limit per step.
+- `BusinessCalendar` uses an O(1) weekly calculation when no explicit holidays, workdays, or custom `HolidayProvider`
+  are configured, and guards navigation with a 146,097-day (400-year) search limit per step.
 - `plusBusinessDays(date, 0)` returns `date` unchanged even if `date` is a non-business day.
-- `WorkSchedule` computes durations in local wall-clock time (no DST adjustments). Swapping `start` and `end` negates the returned duration.
+- `WorkSchedule` computes durations in local wall-clock time (no DST adjustments). Swapping `start` and `end` negates
+  the returned duration.
 
 ### Time Ranges & Lazy Partitioning (`time.range`)
 
@@ -172,7 +187,8 @@ List<Range<LocalTime>> segments = TimeRanges.splitAtMidnight(
 ```
 
 - `DateRanges.splitByWeek/Month/Quarter/Year` return unmodifiable lazy `List` views that compute slices on demand.
-- Ranges that include `LocalDate.MAX` or end at `LocalTime.MAX` automatically switch the upper bound to `CLOSED` at the maximum representable value.
+- Ranges that include `LocalDate.MAX` or end at `LocalTime.MAX` automatically switch the upper bound to `CLOSED` at the
+  maximum representable value.
 
 ### Formatting (`DateTimeFormats`, `DurationFormatter`, `RelativeTimeFormatter`)
 
@@ -223,7 +239,8 @@ OffsetClock shifted = OffsetClock.of(Clock.systemUTC(), Duration.ofHours(2));
 shifted.adjust(Duration.ofMinutes(-30)); // offset is now PT1H30M
 ```
 
-- `MutableClock.advance(...)` requires a non-negative duration (use `setInstant(...)` to rewind). Both `MutableClock` and `OffsetClock` are thread-safe and share their atomic state across `withZone(...)` views.
+- `MutableClock.advance(...)` requires a non-negative duration (use `setInstant(...)` to rewind). Both `MutableClock`
+  and `OffsetClock` are thread-safe and share their atomic state across `withZone(...)` views.
 
 ### Elapsed-Time Measurement (`Stopwatch`, `Ticker`, `TimedResult`)
 
@@ -246,17 +263,19 @@ measured.value();   // 42
 measured.elapsed(); // elapsed Duration
 ```
 
-- `lap(name)` checks that the stopwatch is running and the name is non-blank before reading the ticker. An invalid name leaves the lap list and timing state unchanged.
-- `Stopwatch` is intended for single-thread use. Stopped intervals do not count toward `elapsed()` or lap durations; calling `start()` on a stopped stopwatch resumes accumulation.
+- `lap(name)` checks that the stopwatch is running and the name is non-blank before reading the ticker. An invalid name
+  leaves the lap list and timing state unchanged.
+- `Stopwatch` is intended for single-thread use. Stopped intervals do not count toward `elapsed()` or lap durations;
+  calling `start()` on a stopped stopwatch resumes accumulation.
 - Inject a custom `Ticker` (e.g., `Stopwatch.startNew(myTicker)`) for deterministic unit tests.
 
 ## Package Overview
 
-| Package | Key Types | Purpose |
-| --- | --- | --- |
-| `io.github.piscescup.pcommon.time` | `DateUtils`, `TimeUtils`, `DateTimeUtils`, `InstantUtils`, `DurationUtils` | Core calendar boundaries, midnight windows, strict zone conversion, micros, compact duration parsing |
-| `io.github.piscescup.pcommon.time.calendar` | `BusinessCalendar`, `HolidayProvider`, `WorkSchedule` | Business-day arithmetic and daily working-hour schedules |
-| `io.github.piscescup.pcommon.time.clock` | `MutableClock`, `OffsetClock` | Thread-safe controllable and shifted `Clock` implementations |
-| `io.github.piscescup.pcommon.time.format` | `DateTimeFormats`, `DurationFormatter`, `RelativeTimeFormatter` | Strict ISO patterns, exact duration formatters, relative-time strings |
-| `io.github.piscescup.pcommon.time.measure` | `Stopwatch`, `Ticker`, `TimedResult` | Monotonic lap timing and one-shot execution measurement |
-| `io.github.piscescup.pcommon.time.range` | `DateRanges`, `TimeRanges`, `DateTimeRanges` | Time `Range` factories, date streaming, and lazy period splitting |
+| Package                                     | Key Types                                                                  | Purpose                                                                                              |
+|---------------------------------------------|----------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------|
+| `io.github.piscescup.pcommon.time`          | `DateUtils`, `TimeUtils`, `DateTimeUtils`, `InstantUtils`, `DurationUtils` | Core calendar boundaries, midnight windows, strict zone conversion, micros, compact duration parsing |
+| `io.github.piscescup.pcommon.time.calendar` | `BusinessCalendar`, `HolidayProvider`, `WorkSchedule`                      | Business-day arithmetic and daily working-hour schedules                                             |
+| `io.github.piscescup.pcommon.time.clock`    | `MutableClock`, `OffsetClock`                                              | Thread-safe controllable and shifted `Clock` implementations                                         |
+| `io.github.piscescup.pcommon.time.format`   | `DateTimeFormats`, `DurationFormatter`, `RelativeTimeFormatter`            | Strict ISO patterns, exact duration formatters, relative-time strings                                |
+| `io.github.piscescup.pcommon.time.measure`  | `Stopwatch`, `Ticker`, `TimedResult`                                       | Monotonic lap timing and one-shot execution measurement                                              |
+| `io.github.piscescup.pcommon.time.range`    | `DateRanges`, `TimeRanges`, `DateTimeRanges`                               | Time `Range` factories, date streaming, and lazy period splitting                                    |

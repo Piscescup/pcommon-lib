@@ -11,12 +11,13 @@ import java.util.List;
  * upper bound at {@link LocalTime#MAX}, the last nanosecond of this day.
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
 public final class TimeRanges {
-    private TimeRanges() {}
+    private TimeRanges() {
+    }
 
     /**
      * {@return the clock hour containing the time}
@@ -43,7 +44,7 @@ public final class TimeRanges {
      * 22:00 to 06:00 yields the end of the first day followed by [00:00, 06:00).
      *
      * @param start the inclusive start
-     * @param end the exclusive end, on the next day if earlier than start
+     * @param end   the exclusive end, on the next day if earlier than start
      * @return an unmodifiable list of at most two ranges, empty for equal times
      */
     public static List<Range<LocalTime>> splitAtMidnight(LocalTime start, LocalTime end) {

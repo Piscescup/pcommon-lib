@@ -9,18 +9,16 @@ import java.util.List;
 /**
  * Represents a 4-element entry.
  *
- * @param x1 the first component
- * @param x2 the second component
- * @param x3 the third component
- * @param x4 the fourth component
- *
+ * @param x1   the first component
+ * @param x2   the second component
+ * @param x3   the third component
+ * @param x4   the fourth component
  * @param <X1> the type of the first component
  * @param <X2> the type of the second component
  * @param <X3> the type of the third component
  * @param <X4> the type of the fourth component
- *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */

@@ -44,11 +44,13 @@ class TryTest {
     @Test
     void keepsTheOriginalExceptionAndSkipsFurtherTransformations() {
         var cause = new IOException("missing");
-        Try<String> result = Try.of(() -> { throw cause; });
+        Try<String> result = Try.of(() -> {
+            throw cause;
+        });
         assertTrue(result.isFailure());
         assertFalse(result.isSuccess());
         var skipped = result.map(value -> fail("map on failure"))
-                .flatMap(value -> fail("flatMap on failure"));
+            .flatMap(value -> fail("flatMap on failure"));
         assertSame(cause, assertThrows(IOException.class, skipped::getOrThrow));
         assertEquals("default", result.getOrElse("default"));
         assertTrue(result.toOptional().isEmpty());
@@ -59,9 +61,15 @@ class TryTest {
         var invalid = Try.success("abc").map(Integer::parseInt);
         assertThrows(NumberFormatException.class, invalid::getOrThrow);
         var cause = new IOException();
-        var mapped = Try.success(1).map(value -> { throw cause; });
-        var chained = Try.success(1).flatMap(value -> { throw cause; });
-        var recovered = invalid.recover(error -> { throw cause; });
+        var mapped = Try.success(1).map(value -> {
+            throw cause;
+        });
+        var chained = Try.success(1).flatMap(value -> {
+            throw cause;
+        });
+        var recovered = invalid.recover(error -> {
+            throw cause;
+        });
         for (Try<?> result : List.of(mapped, chained, recovered)) {
             assertSame(cause, assertThrows(IOException.class, result::getOrThrow));
         }
@@ -92,7 +100,9 @@ class TryTest {
         assertEquals(List.of(42, cause), seen);
         var observerError = new IllegalStateException();
         assertSame(observerError, assertThrows(IllegalStateException.class, () ->
-                success.onSuccess(value -> { throw observerError; })));
+            success.onSuccess(value -> {
+                throw observerError;
+            })));
     }
 
     @Test
@@ -105,7 +115,9 @@ class TryTest {
         assertTrue(result.toOptional().isEmpty());
         assertNull(Try.<String>success(null).getOrElse("fallback"));
         assertEquals("null", result.map(String::valueOf).getOrThrow());
-        assertThrows(IOException.class, Try.run(() -> { throw new IOException(); })::getOrThrow);
+        assertThrows(IOException.class, Try.run(() -> {
+            throw new IOException();
+        })::getOrThrow);
     }
 
     @Test
@@ -124,16 +136,22 @@ class TryTest {
     @Test
     void propagatesErrors() {
         var error = new AssertionError();
-        assertSame(error, assertThrows(AssertionError.class, () -> Try.of(() -> { throw error; })));
+        assertSame(error, assertThrows(AssertionError.class, () -> Try.of(() -> {
+            throw error;
+        })));
         assertSame(error, assertThrows(AssertionError.class, () ->
-                Try.success(1).map(value -> { throw error; })));
+            Try.success(1).map(value -> {
+                throw error;
+            })));
     }
 
     @Test
     void restoresInterruptStatusWhenCatchingInterruptedException() {
         var cause = new InterruptedException();
         try {
-            var result = Try.run(() -> { throw cause; });
+            var result = Try.run(() -> {
+                throw cause;
+            });
             assertTrue(Thread.currentThread().isInterrupted());
             assertSame(cause, assertThrows(InterruptedException.class, result::getOrThrow));
         } finally {

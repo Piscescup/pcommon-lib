@@ -48,7 +48,10 @@ class ConcurrentDirectoryChangeTest {
             var stream = super.newDirectoryStream(dir, filter);
             if (!unwrap(dir).equals(target)) return stream;
             return new DirectoryStream<>() {
-                @Override public Iterator<Path> iterator() { return stream.iterator(); }
+                @Override
+                public Iterator<Path> iterator() {
+                    return stream.iterator();
+                }
 
                 @Override
                 public void close() throws IOException {
@@ -121,7 +124,8 @@ class ConcurrentDirectoryChangeTest {
     void aRedirectedParentStopsTheCopyBeforeOpeningTheDestination() throws IOException {
         Files.writeString(source.resolve("item"), "incoming");
         var redirected = Files.createDirectory(directory.resolve("other")).toRealPath();
-        var fs = new ChangingTarget(() -> {});
+        var fs = new ChangingTarget(() -> {
+        });
         fs.replacement = redirected;
         var failure = assertThrows(FileSystemException.class, fs::synchronize);
         assertEquals("Destination parent changed", failure.getReason());

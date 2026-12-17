@@ -2,7 +2,8 @@ package io.github.piscescup.pcommon.lang.validation;
 
 import org.junit.jupiter.api.Test;
 
-import static io.github.piscescup.pcommon.lang.validation.StateValidation.*;
+import static io.github.piscescup.pcommon.lang.validation.StateValidation.checkState;
+import static io.github.piscescup.pcommon.lang.validation.StateValidation.checkStateOrThrow;
 import static org.junit.jupiter.api.Assertions.*;
 
 class StateValidationTest {

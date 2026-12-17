@@ -8,12 +8,11 @@ import static io.github.piscescup.pcommon.lang.validation.NullValidation.require
 /**
  * The result and elapsed time of one successful operation.
  *
- * @param value the returned value, possibly null
+ * @param value   the returned value, possibly null
  * @param elapsed the time taken by the operation
- * @param <T> the value type
- *
+ * @param <T>     the value type
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
- *                Name: <b>Yuantong Ren</b>
+ * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @since 1.0.0
  */
@@ -21,9 +20,9 @@ public record TimedResult<T>(T value, Duration elapsed) {
     /**
      * Pairs a return value with a non-negative duration.
      *
-     * @param value the returned value, possibly null
+     * @param value   the returned value, possibly null
      * @param elapsed the time taken by the operation
-     * @throws NullPointerException if elapsed is null
+     * @throws NullPointerException     if elapsed is null
      * @throws IllegalArgumentException if elapsed is negative
      */
     public TimedResult {

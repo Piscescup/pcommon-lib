@@ -9,7 +9,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-import static io.github.piscescup.pcommon.lang.range.BoundType.CLOSED;
 import static io.github.piscescup.pcommon.lang.range.BoundType.OPEN;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -48,10 +47,10 @@ class RangeTest {
 
     @ParameterizedTest
     @CsvSource({
-            "CLOSED, CLOSED, true, true",
-            "CLOSED, OPEN,   true, false",
-            "OPEN,   CLOSED, false, true",
-            "OPEN,   OPEN,   false, false"
+        "CLOSED, CLOSED, true, true",
+        "CLOSED, OPEN,   true, false",
+        "OPEN,   CLOSED, false, true",
+        "OPEN,   OPEN,   false, false"
     })
     void preservesBothBoundTypes(BoundType lower, BoundType upper, boolean includesStart, boolean includesEnd) {
         var range = Range.of(1, lower, 3, upper);
@@ -187,7 +186,8 @@ class RangeTest {
 
     @Test
     void supportsNonComparableEndpointsAndCustomOrderings() {
-        record Ticket(int priority) {}
+        record Ticket(int priority) {
+        }
         Comparator<Ticket> order = Comparator.comparingInt(Ticket::priority).reversed();
         var high = new Ticket(10);
         var middle = new Ticket(5);
@@ -263,9 +263,9 @@ class RangeTest {
                 assertEquals(right.span(left), span, message);
                 assertTrue(span.containsRange(left) && span.containsRange(right), message);
                 assertEquals(points.stream().filter(right::contains).allMatch(left::contains),
-                        left.containsRange(right), message);
+                    left.containsRange(right), message);
                 assertEquals(points.stream().filter(right::contains).anyMatch(left::contains),
-                        left.overlaps(right), message);
+                    left.overlaps(right), message);
                 assertEquals(left.overlaps(right), !intersection.isEmpty(), message);
                 for (int point : points) {
                     assertEquals(left.contains(point) && right.contains(point), intersection.contains(point), message);

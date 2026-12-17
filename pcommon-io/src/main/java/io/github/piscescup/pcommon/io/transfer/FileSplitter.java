@@ -40,7 +40,7 @@ public final class FileSplitter {
      * @param partSize  the positive size of each part except possibly the last
      * @return immutable part paths in order, empty for an empty file
      * @throws IllegalArgumentException if the part size is zero
-     * @throws IOException if a part exists or reading, writing or closing fails
+     * @throws IOException              if a part exists or reading, writing or closing fails
      */
     public static List<Path> split(Path source, Path directory, DataSize partSize) throws IOException {
         if (partSize.toBytes() == 0) throw new IllegalArgumentException("Part size must be positive");

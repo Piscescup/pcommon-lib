@@ -50,7 +50,7 @@ class StopwatchTest {
         assertEquals(Duration.ofNanos(12), watch.elapsed());
         assertEquals(List.of(new Stopwatch.Lap("read", Duration.ofNanos(5))), first);
         assertEquals(List.of(first.getFirst(), new Stopwatch.Lap("read", Duration.ofNanos(7)),
-                new Stopwatch.Lap("write", Duration.ZERO)), watch.laps());
+            new Stopwatch.Lap("write", Duration.ZERO)), watch.laps());
         assertThrows(UnsupportedOperationException.class, first::clear);
     }
 
@@ -141,7 +141,8 @@ class StopwatchTest {
         TimedResult<List<String>> result = Stopwatch.measure(() -> List.of("a"));
         assertEquals(List.of("a"), result.value());
         assertFalse(result.elapsed().isNegative());
-        Duration duration = Stopwatch.measure(() -> {});
+        Duration duration = Stopwatch.measure(() -> {
+        });
         assertFalse(duration.isNegative());
     }
 
@@ -152,9 +153,13 @@ class StopwatchTest {
             if (ticks.getAndIncrement() > 0) throw new AssertionError("Unexpected second read");
             return 0;
         };
-        Supplier<String> task = () -> { throw failure; };
+        Supplier<String> task = () -> {
+            throw failure;
+        };
         assertSame(failure, assertThrows(IllegalArgumentException.class, () -> Stopwatch.measure(oneShot, task)));
-        Runnable action = () -> { throw failure; };
+        Runnable action = () -> {
+            throw failure;
+        };
         assertSame(failure, assertThrows(IllegalArgumentException.class, () -> Stopwatch.measure(ticker, action)));
     }
 
@@ -162,7 +167,8 @@ class StopwatchTest {
     void rejectsMissingInputsAndNegativeDurations() {
         assertThrows(NullPointerException.class, () -> Stopwatch.startNew(null));
         assertThrows(NullPointerException.class, () -> Stopwatch.measure(null, () -> "value"));
-        assertThrows(NullPointerException.class, () -> Stopwatch.measure(null, () -> {}));
+        assertThrows(NullPointerException.class, () -> Stopwatch.measure(null, () -> {
+        }));
         assertThrows(NullPointerException.class, () -> Stopwatch.measure((Runnable) null));
         assertThrows(NullPointerException.class, () -> Stopwatch.measure((Supplier<?>) null));
         assertThrows(NullPointerException.class, () -> new TimedResult<>(1, null));
