@@ -30,12 +30,14 @@ class ConfigDefinitionTest {
     }
 
     @Test
-    void booleanConversionRejectsTyposAndEmptyValues() throws IOException {
+    void booleanConversionIgnoresOnlyAsciiCase() throws IOException {
         var config = Config.builder().map("flags", Map.of(
-            "yes", "TrUe", "no", "FALSE", "typo", "ture", "blank", "", "spaced", " true ")).build();
+            "yes", "TrUe", "no", "FALSE", "mixed", "FaLsE",
+            "typo", "ture", "blank", "", "spaced", " true ", "longS", "fal\u017Fe")).build();
         assertTrue(config.get(ConfigDefinition.bool("yes")));
         assertFalse(config.get(ConfigDefinition.bool("no")));
-        for (var key : List.of("typo", "blank", "spaced")) {
+        assertFalse(config.get(ConfigDefinition.bool("mixed")));
+        for (var key : List.of("typo", "blank", "spaced", "longS")) {
             var result = config.resolve(ConfigDefinition.bool(key).withDefault(false));
             var failure = assertInstanceOf(ConfigResolution.Failure.class, result);
             assertEquals(CONVERSION, failure.stage());

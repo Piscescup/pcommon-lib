@@ -4,6 +4,9 @@ import io.github.piscescup.pcommon.config.source.ConfigSource;
 import io.github.piscescup.pcommon.config.source.MapConfigSource;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.parallel.ResourceAccessMode;
+import org.junit.jupiter.api.parallel.ResourceLock;
+import org.junit.jupiter.api.parallel.Resources;
 
 import java.io.IOException;
 import java.net.URL;
@@ -105,6 +108,7 @@ class ConfigTest {
     }
 
     @Test
+    @ResourceLock(value = Resources.SYSTEM_PROPERTIES, mode = ResourceAccessMode.READ)
     void capturesClassLoadersAndReadsSelectedEnvironmentAndJvmKeys(@TempDir Path directory) throws IOException {
         String resource = "pcommon-config-test.properties";
         Files.writeString(directory.resolve(resource), "java.version=from-resource");

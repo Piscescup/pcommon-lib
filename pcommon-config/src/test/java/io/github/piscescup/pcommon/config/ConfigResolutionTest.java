@@ -4,7 +4,11 @@ import io.github.piscescup.pcommon.config.source.ConfigSource;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
@@ -70,6 +74,26 @@ class ConfigResolutionTest {
         assertFalse(thrown.getMessage().contains("internal"));
         assertFalse(failure.toString().contains("bad-secret"));
         assertFalse(config.toString().contains("bad-secret"));
+    }
+
+    @Test
+    void serializationPreservesExceptionMessageAndCauseButDropsStructuredFailure()
+        throws IOException, ClassNotFoundException {
+        var config = Config.builder().map("test", Map.of(PORT, "invalid")).build();
+        var original = assertThrows(ConfigResolutionException.class, () -> config.get(DEFINITION));
+        assertEquals(CONVERSION, original.failure().orElseThrow().stage());
+
+        var bytes = new ByteArrayOutputStream();
+        try (var output = new ObjectOutputStream(bytes)) {
+            output.writeObject(original);
+        }
+        try (var input = new ObjectInputStream(new ByteArrayInputStream(bytes.toByteArray()))) {
+            var restored = assertInstanceOf(ConfigResolutionException.class, input.readObject());
+            assertTrue(restored.failure().isEmpty());
+            assertEquals(original.getMessage(), restored.getMessage());
+            var cause = assertInstanceOf(NumberFormatException.class, restored.getCause());
+            assertEquals(original.getCause().getMessage(), cause.getMessage());
+        }
     }
 
     @Test

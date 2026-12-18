@@ -8,10 +8,16 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.ByteArrayInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.io.InputStream;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.URLClassLoader;
+import java.net.URLConnection;
+import java.net.URLStreamHandler;
 import java.nio.charset.MalformedInputException;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.util.List;
@@ -80,6 +86,55 @@ class PropertiesConfigSourceTest {
     }
 
     @Test
+    void rejectsExplodedClasspathDirectoriesInsteadOfParsingTheirListings(@TempDir Path directory) throws IOException {
+        try (var loader = new URLClassLoader(new URL[]{directory.toUri().toURL()}, null)) {
+            var source = PropertiesConfigSource.fromClasspath(loader, "conf");
+            Path conf = Files.writeString(directory.resolve("conf"), "key=original");
+            assertEquals("original", source.load().get("key").value());
+            Files.delete(conf);
+            Files.createDirectory(conf);
+            Files.writeString(conf.resolve("配置 file.properties"), "key=value");
+
+            assertThrows(IOException.class, source::load);
+            assertThrows(IOException.class, PropertiesConfigSource.fromPath(conf)::load);
+            var file = PropertiesConfigSource.fromClasspath(loader, "/conf/配置 file.properties");
+            assertEquals("value", file.load().get("key").value());
+        }
+    }
+
+    @Test
+    void distinguishesJarDirectoriesFromEmptyEntries(@TempDir Path directory) throws IOException {
+        Path jar = directory.resolve("empty entries.jar");
+        try (var out = new JarOutputStream(Files.newOutputStream(jar))) {
+            out.putNextEntry(new JarEntry("conf/"));
+            out.closeEntry();
+            out.putNextEntry(new JarEntry("conf/empty.properties"));
+            out.closeEntry();
+        }
+        try (var loader = new URLClassLoader(new URL[]{jar.toUri().toURL()}, null)) {
+            var folder = PropertiesConfigSource.fromClasspath(loader, "/conf");
+            assertThrows(IOException.class, folder::load);
+            assertTrue(PropertiesConfigSource.fromClasspath(loader, "conf/empty.properties").load().isEmpty());
+        }
+        var root = URI.create("jar:" + jar.toUri() + "!/").toURL();
+        assertThrows(IOException.class, PropertiesConfigSource.fromClasspath(loaderFor(root), "root")::load);
+        Files.delete(jar);
+    }
+
+    @Test
+    void opensCustomResourceUrlsWithoutFallingBackToTheLoaderStream(@TempDir Path directory) throws IOException {
+        Path file = Files.writeString(directory.resolve("app.properties"), "key=value");
+        var resource = URL.of(URI.create("custom:/app.properties"), new URLStreamHandler() {
+            @Override
+            protected URLConnection openConnection(URL url) throws IOException {
+                return file.toUri().toURL().openConnection();
+            }
+        });
+        var source = PropertiesConfigSource.fromClasspath(loaderFor(resource), "app.properties");
+        assertEquals("value", source.load().get("key").value());
+    }
+
+    @Test
     void readsFromAJarAndKeepsBundledAndExternalAssignmentsSeparate(@TempDir Path directory) throws IOException {
         Path jar = directory.resolve("bundled config.jar");
         String resource = "conf/配置.properties";
@@ -118,9 +173,17 @@ class PropertiesConfigSourceTest {
     void closesEveryStreamOnSuccessAndOnMalformedInput() throws IOException {
         class Resource extends ByteArrayInputStream {
             boolean closed;
+            int eofReads;
 
             Resource(byte[] content) {
                 super(content);
+            }
+
+            @Override
+            public int read(byte[] buffer, int offset, int length) {
+                int count = super.read(buffer, offset, length);
+                if (count == -1) eofReads++;
+                return count;
             }
 
             @Override
@@ -128,7 +191,7 @@ class PropertiesConfigSourceTest {
                 closed = true;
             }
         }
-        var loader = new ClassLoader() {
+        var loader = new ClassLoader(null) {
             byte[] content = "key=valid".getBytes(UTF_8);
             Resource last;
 
@@ -140,6 +203,10 @@ class PropertiesConfigSourceTest {
         var source = PropertiesConfigSource.fromClasspath(loader, "test.properties");
         assertNull(loader.last);
         var original = source.load();
+        assertTrue(loader.last.closed);
+        loader.content = new byte[0];
+        assertTrue(source.load().isEmpty());
+        assertEquals(1, loader.last.eofReads);
         assertTrue(loader.last.closed);
         loader.content = new byte[]{(byte) 0xC3, 0x28};
         var decoding = assertThrows(IOException.class, source::load);
@@ -172,11 +239,53 @@ class PropertiesConfigSourceTest {
     }
 
     @Test
+    void reportsMalformedFileUrlsWithTheOriginalResourceName() throws IOException {
+        // A legacy loader can supply a URL with a malformed percent escape.
+        @SuppressWarnings("deprecation")
+        var url = new URL("file:/bad%XX/app.properties");
+        var source = PropertiesConfigSource.fromClasspath(loaderFor(url), "/app.properties");
+        var failure = assertThrows(IOException.class, source::load);
+        assertInstanceOf(URISyntaxException.class, failure.getCause());
+        assertTrue(failure.getMessage().contains("/app.properties"));
+    }
+
+    @Test
+    void distinguishesResourceOpenFailuresFromInvalidProperties() {
+        var cause = new InvalidPathException("app.properties", "invalid resource name");
+        var loader = new ClassLoader(null) {
+            @Override
+            public InputStream getResourceAsStream(String name) {
+                throw cause;
+            }
+        };
+        var source = PropertiesConfigSource.fromClasspath(loader, "app.properties");
+        var failure = assertThrows(IOException.class, source::load);
+        assertSame(cause, failure.getCause());
+        assertTrue(failure.getMessage().contains("app.properties"));
+        assertFalse(failure.getMessage().contains("content"));
+    }
+
+    @Test
     void rejectsInvalidLocationsBeforeLoading() {
         assertThrows(NullPointerException.class, () -> PropertiesConfigSource.fromPath(null));
         assertThrows(NullPointerException.class, () -> PropertiesConfigSource.fromClasspath(null));
         assertThrows(NullPointerException.class, () -> PropertiesConfigSource.fromClasspath(null, "app.properties"));
-        assertThrows(IllegalArgumentException.class, () -> PropertiesConfigSource.fromClasspath(""));
-        assertThrows(IllegalArgumentException.class, () -> PropertiesConfigSource.fromClasspath("/"));
+        for (String name : List.of("", "/", "//", "//app.properties", "conf/", "conf//app.properties")) {
+            assertThrows(IllegalArgumentException.class, () -> PropertiesConfigSource.fromClasspath(name), name);
+        }
+    }
+
+    private static ClassLoader loaderFor(URL resource) {
+        return new ClassLoader(null) {
+            @Override
+            public URL getResource(String name) {
+                return resource;
+            }
+
+            @Override
+            public InputStream getResourceAsStream(String name) {
+                throw new AssertionError("Only use stream fallback when there is no URL");
+            }
+        };
     }
 }

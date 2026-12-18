@@ -2,6 +2,7 @@ package io.github.piscescup.pcommon.config;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -45,6 +46,32 @@ class ConfigOriginTest {
         assertThrows(UnsupportedOperationException.class, () -> origin.attributes().put("line", "99"));
         assertThrows(UnsupportedOperationException.class,
             () -> origin.attributes().entrySet().iterator().next().setValue("other"));
+    }
+
+    @Test
+    void rejectsAttributeKeysThatCollideUnderStringEquality() {
+        var attributes = new IdentityHashMap<String, String>();
+        attributes.put(new String("line"), "15");
+        attributes.put(new String("line"), "27");
+
+        assertThrows(IllegalArgumentException.class,
+            () -> ConfigOrigin.source("Properties", "server.port", attributes));
+    }
+
+    @Test
+    void capturesAnEmptyMutableMapWithoutRetainingIt() {
+        var attributes = new LinkedHashMap<String, String>();
+        var origin = ConfigOrigin.source("Properties", "server.port", attributes);
+        attributes.put("line", "15");
+
+        assertTrue(origin.attributes().isEmpty());
+        assertThrows(UnsupportedOperationException.class, () -> origin.attributes().put("line", "27"));
+    }
+
+    @Test
+    void diagnosticOutputOmitsAttributeContents() {
+        var origin = ConfigOrigin.source("Properties", "server.port", Map.of("path", "private/app.properties"));
+        assertEquals("Source[sourceName=Properties, originalKey=server.port, attributes=1]", origin.toString());
     }
 
     @Test

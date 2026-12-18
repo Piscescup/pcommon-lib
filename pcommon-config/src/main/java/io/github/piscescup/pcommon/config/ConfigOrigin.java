@@ -25,7 +25,8 @@ public sealed interface ConfigOrigin permits ConfigOrigin.Source, ConfigOrigin.D
     String sourceName();
 
     /**
-     * The origin of a supplied entry, before any key mapping.
+     * The origin of a supplied entry, before any key mapping. Its string
+     * representation includes the attribute count without the attribute contents.
      */
     sealed interface Source extends ConfigOrigin permits SourceSnapshot {
         /**
@@ -82,6 +83,7 @@ public sealed interface ConfigOrigin permits ConfigOrigin.Source, ConfigOrigin.D
      * @param attributes  diagnostic metadata such as a file path or line number
      * @return the captured source origin
      * @throws NullPointerException if any argument, attribute key or attribute value is null
+     * @throws IllegalArgumentException if distinct attribute keys are equal strings
      */
     static Source source(String sourceName, String originalKey, Map<String, String> attributes) {
         return new SourceSnapshot(sourceName, originalKey, attributes);
@@ -95,11 +97,24 @@ record SourceSnapshot(String sourceName, String originalKey, Map<String, String>
         requireNonNull(sourceName, "sourceName");
         requireNonNull(originalKey, "originalKey");
         requireNonNull(attributes, "attributes");
-        var copy = new LinkedHashMap<String, String>();
-        for (var entry : attributes.entrySet()) {
-            copy.put(requireNonNull(entry.getKey(), "attribute key"),
-                requireNonNull(entry.getValue(), "attribute value"));
+        if (attributes.isEmpty()) {
+            attributes = Map.of();
+        } else {
+            var copy = LinkedHashMap.<String, String>newLinkedHashMap(attributes.size());
+            for (var entry : attributes.entrySet()) {
+                String key = requireNonNull(entry.getKey(), "attribute key");
+                String value = requireNonNull(entry.getValue(), "attribute value");
+                if (copy.putIfAbsent(key, value) != null) {
+                    throw new IllegalArgumentException("Duplicate attribute key: " + key);
+                }
+            }
+            attributes = Collections.unmodifiableMap(copy);
         }
-        attributes = copy.isEmpty() ? Map.of() : Collections.unmodifiableMap(copy);
+    }
+
+    @Override
+    public String toString() {
+        return "Source[sourceName=" + sourceName + ", originalKey=" + originalKey
+            + ", attributes=" + attributes.size() + "]";
     }
 }
