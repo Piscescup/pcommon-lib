@@ -126,7 +126,9 @@ value. For a classpath source use `"resource"`. For an environment mapping use
 `source.originalKey()` to identify the variable to fix.
 
 - `string(key)` preserves whitespace and empty strings. `integer(key)` uses
-  `Integer.valueOf`. `bool(key)` accepts only `true` and `false`, ignoring case.
+  `Integer.valueOf`. `bool(key)` accepts only `true` and `false` in any mix of
+  ASCII uppercase and lowercase letters. Surrounding whitespace and lookalikes
+  such as the long s in `falſe` cause a conversion failure.
   Use `of(key, converter)` for other types or explicit text normalization.
 - A converter returning null or throwing a runtime exception produces a
   `CONVERSION` failure. Rules added with `validate(predicate, message)` run in
@@ -161,8 +163,14 @@ value. For a classpath source use `"resource"`. For an environment mapping use
 `path` origin attribute. `fromClasspath(resource)` captures the current thread's
 context class loader, falling back to the system loader. Use
 `fromClasspath(loader, resource)` to choose a loader explicitly. The supplied
-resource name is retained under `resource` and may start with a slash. Resources
-inside JARs work without extracting them.
+resource name is retained under `resource` and may start with one slash.
+An empty name, a trailing slash or consecutive slashes cause an
+`IllegalArgumentException` when the source is created.
+
+Each load resolves the resource again. A file system directory or a JAR
+directory entry such as `conf` causes an `IOException`. An empty file is valid
+and returns an empty snapshot. If the loader supplies no resource URL, the
+source uses `getResourceAsStream` to support stream-only class loaders.
 
 Each load opens and closes its own stream, strips one optional leading UTF-8
 BOM and decodes Java properties syntax with `Properties.load(Reader)`. Keys and
@@ -171,7 +179,7 @@ A repeated key stays at its first position and takes its last value. Origins
 record the decoded key and location without line numbers.
 
 Missing files and resources, malformed UTF-8 and invalid Unicode escapes fail
-the load with `IOException`. An empty file returns an empty snapshot.
+the load with `IOException`.
 
 ## Capture a map
 
@@ -274,7 +282,10 @@ var fallback = new ConfigOrigin.Definition("server.port");
   strings and whitespace are preserved. Its `toString()` hides the raw value and
   source metadata. The accessors still expose the original data.
 - `ConfigOrigin.Source` retains its name, original key before mapping and a read-only
-  snapshot of string attributes in encounter order. A defaults map counts as a source.
+  snapshot of string attributes in encounter order. `ConfigOrigin.source(...)` rejects
+  duplicate attribute keys under `String.equals` with `IllegalArgumentException`.
+  The origin's `toString()` shows only the attribute count alongside the source name
+  and original key. A defaults map counts as a source.
 - `ConfigOrigin.Definition` identifies a fallback supplied by a configuration
   definition. Its `definitionName()` identifies the key that owns the default.
 

@@ -80,7 +80,7 @@ public final class ConfigDefinition<T> {
     }
 
     /**
-     * Accepts only {@code true} and {@code false}, ignoring case.
+     * Accepts only {@code true} and {@code false}, ignoring ASCII case.
      * Unrecognized values are conversion failures.
      *
      * @param key the mapped key
@@ -88,10 +88,19 @@ public final class ConfigDefinition<T> {
      */
     public static ConfigDefinition<Boolean> bool(String key) {
         return of(key, text -> {
-            if ("true".equalsIgnoreCase(text)) return true;
-            if ("false".equalsIgnoreCase(text)) return false;
+            if (matchesAsciiToken(text, "true")) return true;
+            if (matchesAsciiToken(text, "false")) return false;
             throw new IllegalArgumentException("Expected true or false");
         });
+    }
+
+    private static boolean matchesAsciiToken(String text, String lowercase) {
+        if (text.length() != lowercase.length()) return false;
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c > 0x7f || Character.toLowerCase(c) != lowercase.charAt(i)) return false;
+        }
+        return true;
     }
 
     /**

@@ -24,6 +24,8 @@
 
 ### 问题修复
 
+- `PropertiesConfigSource.fromClasspath` 在构造时拒绝空资源名、末尾斜杠和连续斜杠。加载文件系统目录或 JAR 目录时抛出 `IOException`，空文件仍返回空配置。
+- `ConfigOrigin.source` 拒绝按 `String.equals` 判断重复的元数据键。`ConfigDefinition.bool` 仅接受 ASCII 大小写组合的 `true` 和 `false`。
 - Windows 目录联接（junction）按特殊条目处理。递归删除只移除联接，查询和大小统计不进入联接目标。递归复制和目录同步会拒绝树内的联接。
 - `FileTailer.startAtEnd()` 保留 UTF-16 和 UTF-32 文件的字节序，并正确处理跨越起始位置的 CRLF。正读、倒读和追读都保留文件签名之后的正文字符 `U+FEFF`。
 - `TeeInputStream` 和 `TeeOutputStream` 支持重复关闭。刷新和关闭分流时会尝试两端，并保留首次异常。

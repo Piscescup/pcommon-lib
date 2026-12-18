@@ -9,6 +9,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Serial;
+import java.net.JarURLConnection;
+import java.net.URISyntaxException;
+import java.net.URL;
 import java.nio.charset.CharacterCodingException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -70,7 +73,7 @@ public final class PropertiesConfigSource implements ConfigSource {
      * @param resource class path resource name with an optional leading slash
      * @return a class path source
      * @throws NullPointerException if the resource is null
-     * @throws IllegalArgumentException if the resource name is empty or just a slash
+     * @throws IllegalArgumentException if the name is empty, ends with a slash or contains consecutive slashes
      * @see #fromClasspath(ClassLoader, String)
      */
     public static PropertiesConfigSource fromClasspath(String resource) {
@@ -81,28 +84,70 @@ public final class PropertiesConfigSource implements ConfigSource {
     /**
      * Creates a source named {@code Classpath Properties}. Each origin records
      * the supplied name as its {@code resource} attribute. The caller retains
-     * ownership of the class loader.
+     * ownership of the class loader. Each load resolves the resource anew
+     * and rejects file system directories and JAR directory entries.
      *
      * @param loader class loader to search, including resources inside JARs
      * @param resource class path resource name with an optional leading slash
      * @return a class path source
      * @throws NullPointerException if either argument is null
-     * @throws IllegalArgumentException if the resource name is empty or just a slash
+     * @throws IllegalArgumentException if the name is empty, ends with a slash or contains consecutive slashes
      */
     public static PropertiesConfigSource fromClasspath(ClassLoader loader, String resource) {
         requireNonNull(loader, "loader");
         requireNonNull(resource, "resource");
-        String path = resource.startsWith("/") ? resource.substring(1) : resource;
-        if (path.isEmpty()) {
-            throw new IllegalArgumentException("Missing class path resource name");
+        if (resource.isEmpty() || resource.endsWith("/") || resource.contains("//")) {
+            throw new IllegalArgumentException("Invalid class path resource name: " + resource);
         }
-        return new PropertiesConfigSource("Classpath Properties", Map.of("resource", resource), () -> {
+        String path = resource.startsWith("/") ? resource.substring(1) : resource;
+        return new PropertiesConfigSource("Classpath Properties", Map.of("resource", resource),
+            () -> openResource(loader, path, resource));
+    }
+
+    private static InputStream openResource(ClassLoader loader, String path, String resource) throws IOException {
+        URL url = loader.getResource(path);
+        if (url == null) {
+            // Some loaders provide streams without exposing resource URLs.
             InputStream input = loader.getResourceAsStream(path);
             if (input == null) {
                 throw new FileNotFoundException("Resource not found: " + resource);
             }
             return input;
-        });
+        }
+        if ("file".equals(url.getProtocol())) {
+            try {
+                Path file = Path.of(url.toURI());
+                if (Files.isDirectory(file)) {
+                    throw new IOException("Resource is a directory: " + resource);
+                }
+                return Files.newInputStream(file);
+            } catch (URISyntaxException failure) {
+                throw new IOException("Invalid file URL for resource: " + resource, failure);
+            }
+        }
+        var connection = url.openConnection();
+        if (connection instanceof JarURLConnection jar) {
+            return openJarEntry(jar, resource);
+        }
+        return connection.getInputStream();
+    }
+
+    private static InputStream openJarEntry(JarURLConnection jar, String resource) throws IOException {
+        // With caching disabled the entry stream closes the JAR. If opening
+        // fails after connecting, there is no stream to take ownership of it.
+        jar.setUseCaches(false);
+        var archive = jar.getJarFile();
+        try {
+            var entry = jar.getJarEntry();
+            if (entry == null || entry.isDirectory()) {
+                throw new IOException("Resource is a directory: " + resource);
+            }
+            return jar.getInputStream();
+        } catch (IOException | RuntimeException failure) {
+            try (archive) {
+                throw failure;
+            }
+        }
     }
 
     @Override
@@ -121,14 +166,8 @@ public final class PropertiesConfigSource implements ConfigSource {
     @Override
     public Map<String, ConfigEntry> load() throws IOException {
         var properties = new OrderedProperties();
-        try (var reader = new BufferedReader(new InputStreamReader(opener.open(), UTF_8.newDecoder()))) {
-            reader.mark(1);
-            if (reader.read() != '\uFEFF') {
-                reader.reset();
-            }
-            properties.load(reader);
-        } catch (CharacterCodingException | IllegalArgumentException failure) {
-            throw new IOException("Invalid " + name + " content: " + attributes, failure);
+        try (var input = open()) {
+            readProperties(input, properties);
         }
 
         var entries = LinkedHashMap.<String, ConfigEntry>newLinkedHashMap(properties.size());
@@ -137,6 +176,29 @@ public final class PropertiesConfigSource implements ConfigSource {
             entries.put(key, new ConfigEntry(properties.getProperty(key), origin));
         }
         return Collections.unmodifiableMap(entries);
+    }
+
+    private InputStream open() throws IOException {
+        try {
+            return opener.open();
+        } catch (IllegalArgumentException failure) {
+            throw new IOException("Cannot open " + name + ": " + attributes, failure);
+        }
+    }
+
+    private void readProperties(InputStream input, OrderedProperties properties) throws IOException {
+        var reader = new BufferedReader(new InputStreamReader(input, UTF_8.newDecoder()));
+        try {
+            reader.mark(1);
+            int first = reader.read();
+            if (first == -1) return;
+            if (first != '\uFEFF') {
+                reader.reset();
+            }
+            properties.load(reader);
+        } catch (CharacterCodingException | IllegalArgumentException failure) {
+            throw new IOException("Invalid " + name + " content: " + attributes, failure);
+        }
     }
 
     @Override
