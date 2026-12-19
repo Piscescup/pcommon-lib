@@ -4,6 +4,7 @@
 
 ### 新增功能
 
+- 新增 [pcommon-bom](pcommon-bom/pom.xml)，统一管理各功能模块和 `pcommon-lib` 的版本。导入 BOM 后可以按需声明依赖，省略各模块的版本号。
 - 新增 [pcommon-config](pcommon-config/README.md)，已纳入 `pcommon-lib`。`ConfigSource.load()` 按映射后的配置键返回 `Map<String, ConfigEntry>`。每条记录保留原始字符串、来源名称、映射前的键和只读元数据快照，`toString()` 隐藏原始值。
 - `MapConfigSource` 在构造时按输入 Map 的迭代顺序生成不可变配置快照。后续修改原始 Map 不影响快照，每次调用 `load()` 都返回同一份结果。
 - `EnvironmentConfigSource` 按显式映射读取环境变量并保留原始变量名。`SystemPropertiesConfigSource` 可读取全部或指定的 JVM 字符串属性。每次加载都生成新的只读快照，缺失项跳过，空字符串保留。
