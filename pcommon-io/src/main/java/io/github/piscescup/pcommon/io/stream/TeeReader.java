@@ -8,11 +8,34 @@ import java.io.Writer;
 import static java.util.Objects.requireNonNull;
 
 /**
- * Copies characters returned by reads to a writer. Skipped characters are
- * omitted and characters reread after reset are copied again. A branch
- * failure occurs after consumption from the reader. Closing attempts both
- * resources, preserving the first failure.
+ * A {@link Reader} decorator that copies every character returned by
+ * {@link #read()} and {@link #read(char[], int, int)} to a secondary
+ * {@link Writer} branch. Characters skipped via
+ * {@link FilterReader#skip(long)} are not copied, and characters reread after a
+ * reset are copied again.
  *
+ * <p>Because characters are written to the branch after being read from the
+ * source, a failure when writing to the branch occurs after those characters
+ * have already been consumed from the underlying reader. This class never
+ * flushes the branch.
+ *
+ * <p>{@link #close()} is idempotent and attempts to close the primary reader
+ * first and then the branch even if closing the reader fails. If both fail
+ * with {@link IOException}, {@link RuntimeException}, or {@link Error}, the
+ * first failure is propagated and any distinct second failure is added as a
+ * suppressed exception. Instances are not thread-safe.
+ *
+ * <pre>{@code
+ * try (var tee = new TeeReader(source, transcript)) {
+ *     tee.transferTo(consumer);
+ * }
+ * }</pre>
+ *
+ * @apiNote {@link #read()} and {@link #read(char[], int, int)} throw
+ * {@link IOException} after {@link #close()}; {@code skip}, {@code ready},
+ * {@code mark}, and {@code reset} are inherited directly from
+ * {@link FilterReader} and do not check the closed state. See {@link TeeWriter}
+ * and {@link TeeInputStream} for related tees.
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0

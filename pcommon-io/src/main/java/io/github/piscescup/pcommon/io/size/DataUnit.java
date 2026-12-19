@@ -3,9 +3,29 @@ package io.github.piscescup.pcommon.io.size;
 import static java.util.Objects.requireNonNull;
 
 /**
- * Decimal (powers of 1000) and binary (powers of 1024) byte units.
- * All factors are exact and fit in a signed long.
+ * Decimal (SI, powers of 1000) and binary (IEC, powers of 1024) byte units.
  *
+ * <p>Decimal constants span {@link #BYTE} through {@link #EXABYTE} (10⁰ to
+ * 10¹⁸ bytes), and binary constants span {@link #KIBIBYTE} through
+ * {@link #EXBIBYTE} (2¹⁰ to 2⁶⁰ bytes). Every unit factor is exact and fits
+ * within a signed {@code long}.
+ *
+ * <p>{@link #fromSymbol(String)} performs exact, case-sensitive matching
+ * without trimming whitespace, rejecting {@code null} with
+ * {@link NullPointerException} and unrecognized symbols with
+ * {@link IllegalArgumentException}.
+ *
+ * <p>Enum constants are immutable and thread-safe.
+ *
+ * <pre>{@code
+ * DataUnit unit = DataUnit.fromSymbol("MiB");
+ * long bytesPerUnit = unit.bytes();                  // 1048576
+ * DataSize limit = DataSize.of(4, unit);             // 4194304 bytes
+ * long wholeUnits = limit.to(DataUnit.KIBIBYTE);     // 4096
+ * }</pre>
+ *
+ * @see DataSize
+ * @see DataSizeFormatter
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0

@@ -7,7 +7,7 @@ A modular Java 25 utility library with zero third-party runtime dependencies. De
 
 ## Features
 
-- **Modular dependencies** let you use `pcommon-lang`, `pcommon-contract`, `pcommon-text` and `pcommon-config` independently. See the table below for dependencies of higher-level modules.
+- **Modular dependencies** let you use `pcommon-lang`, `pcommon-contract`, `pcommon-text` and `pcommon-config` independently. All feature modules and `pcommon-lib` ship explicit JPMS `module-info.java` descriptors. See the table below for dependencies of higher-level modules.
 - **Modern Java 25 APIs**: Leverages records, sealed hierarchies (`Try<T>`), Java 25 `Stream.gather(...)` (`MoreGatherers`), and strict `java.time` / NIO.2 semantics.
 - **Zero third-party runtime dependencies**: Every published functional module relies solely on the JDK 25 standard library (`org.jetbrains:annotations` is `provided` scope only).
 - **Predictable contracts**: Encounter-order-preserving unmodifiable snapshots, explicit null semantics, bounded I/O limits, atomic file staging, and JMH benchmarks verifying performance against JDK baselines.
@@ -26,7 +26,7 @@ A modular Java 25 utility library with zero third-party runtime dependencies. De
 | [pcommon-diff](pcommon-diff/README.md) | `MapDiff`, `CollectionDiff`, `SetDiff`, `ObjectDiffer`, `MapSnapshot`, `CollectionSnapshot`, `MapPatch` | `pcommon-contract`, `pcommon-collection` |
 | [pcommon-stream](pcommon-stream/README.md) | `StreamUtils`, `MoreGatherers`, `MoreCollectors` | `pcommon-lang`, `pcommon-function`, `pcommon-collection` |
 | [pcommon-io](pcommon-io/README.md) | `FileUtils`, `FileQuery`, `FileStatistics`, `FileWatcher`, `DirectorySynchronizer`, `DataSize` | `pcommon-lang`, `pcommon-contract`, `pcommon-function` |
-| [pcommon-dump](pcommon-dump/) | `Dump`, `DumpName`, `DumpIgnore` | `pcommon-lang`, `pcommon-text` |
+| [pcommon-dump](pcommon-dump/README.md) | `Dump`, `DumpName`, `DumpIgnore` | `pcommon-lang`, `pcommon-text` |
 | [pcommon-config](pcommon-config/README.md) | `Config`, `ConfigDefinition`, `ConfigResolution`, `ConfigSource`, `ConfigProperty`, `ConfigOrigin` | None |
 | [pcommon-lib](pcommon-lib/README.md) | Aggregate dependency pulling in all feature modules | All modules above |
 | [pcommon-bom](pcommon-bom/pom.xml) | Aligns versions of feature modules and `pcommon-lib` | None |

@@ -3,10 +3,29 @@ package io.github.piscescup.pcommon.contract;
 import io.github.piscescup.pcommon.contract.exception.IllegalBuilderConfigurationException;
 
 /**
- * A builder that produces an {@code int} result.
+ * A functional interface for building and producing a primitive {@code int} result.
  *
- * <p>Use {@link #buildAsInt()} to obtain the result without boxing.
+ * <p>This is an {@code int}-producing specialization of {@link Builder} that avoids
+ * boxing overhead when callers consume the primitive value directly via
+ * {@link #buildAsInt()}. Implementations should validate required configuration
+ * and throw {@link IllegalBuilderConfigurationException} when the builder state is
+ * invalid or incomplete.
  *
+ * <p>Use {@link #boxed()} to adapt an instance to {@code Builder<Integer>} for APIs
+ * that require a generic builder.
+ *
+ * <pre>{@code
+ * IntBuilder port = () -> 8080;
+ * int primitive = port.buildAsInt(); // 8080
+ * Builder<Integer> boxed = port.boxed();
+ * Integer wrapped = boxed.build();   // Integer.valueOf(8080)
+ * }</pre>
+ *
+ * @apiNote Reusability and thread safety depend on the implementation. The adapter
+ * returned by {@link #boxed()} delegates each {@link Builder#build()} call directly to
+ * {@link #buildAsInt()} and does not cache the result.
+ * @implSpec The default {@link #boxed()} method returns a builder equivalent to
+ * {@code this::buildAsInt}.
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0

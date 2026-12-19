@@ -6,13 +6,39 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Operations indexed by Unicode code points or extended grapheme clusters.
- * A grapheme can contain several code points, such as a letter and its accents.
- * Substring indices are zero-based with an exclusive end.
+ * Stateless utility methods for indexing, reversing, and normalizing text by
+ * Unicode code points or extended grapheme clusters.
+ *
+ * <p>Unlike UTF-16 {@code char} indexing on {@link String}, code-point methods
+ * keep surrogate pairs together (see
+ * {@link Character#codePointCount(CharSequence, int, int)}), while grapheme
+ * methods use the JDK's {@code \X} extended grapheme cluster pattern so
+ * combining marks and joined emoji sequences remain intact. Note that
+ * {@link #reverseByCodePoints(CharSequence)} delegates to
+ * {@link StringBuilder#reverse()}, which reverses code points rather than
+ * graphemes and therefore detaches combining marks from their base characters.
+ *
+ * <p>Substring methods accept zero-based, half-open {@code [start, end)}
+ * indices and throw {@link IndexOutOfBoundsException} for negative, reversed,
+ * or out-of-range bounds (validated against UTF-16 length first and then
+ * against code point or grapheme boundaries). Normalization methods delegate
+ * directly to {@link Normalizer#normalize(CharSequence, Normalizer.Form)}.
+ * All methods reject {@code null} inputs with {@link NullPointerException}.
+ *
+ * <p>This class is non-instantiable, stateless, and thread-safe.
+ *
+ * <pre>{@code
+ * String text = "e\u0301\uD83D\uDE00";
+ * int codePoints = UnicodeUtils.codePointCount(text);          // 3
+ * int graphemes = UnicodeUtils.graphemeCount(text);            // 2
+ * String first = UnicodeUtils.substringByGraphemes(text, 0, 1); // "e\u0301"
+ * String nfc = UnicodeUtils.normalizeNFC("e\u0301");            // "é"
+ * }</pre>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see TextWidth
  * @since 1.0.0
  */
 public final class UnicodeUtils {

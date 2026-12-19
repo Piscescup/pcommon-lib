@@ -7,10 +7,38 @@ import java.io.InputStream;
 import static java.util.Objects.requireNonNull;
 
 /**
- * Buffers an input so a prefix can be inspected without advancing this view.
- * The source may be read ahead. Continue reading through this view after peeking.
- * Peeking uses the buffer's mark internally, so this view does not support reset.
+ * An {@link InputStream} decorator that buffers input internally so callers can
+ * inspect upcoming bytes with {@link #peek()} or {@link #peek(int)} without
+ * advancing this stream's position.
  *
+ * <p>Because this class wraps the source in a private
+ * {@link BufferedInputStream}, peeking or reading may read ahead from the
+ * underlying stream. Always continue consuming data through this view rather
+ * than directly from the underlying source. Calling {@link #peek(int)} reads
+ * until {@code length} bytes are buffered or EOF is reached and returns a fresh
+ * byte array; a negative length throws {@link IllegalArgumentException}.
+ *
+ * <p>Peeking uses the internal buffer's mark and reset mechanism, so this
+ * stream does not support external {@code mark}/{@code reset} operations.
+ * Closing this stream closes the internal buffer and the underlying source.
+ * Instances are not thread-safe because peeking performs mark, read, and reset
+ * as separate steps.
+ *
+ * <pre>{@code
+ * try (var input = new PeekableInputStream(source)) {
+ *     byte[] magic = input.peek(4);
+ *     // Subsequent reads still start with the peeked magic bytes.
+ *     byte[] all = input.readAllBytes();
+ * }
+ * }</pre>
+ *
+ * @apiNote Requesting a large prefix with {@link #peek(int)} allocates a byte
+ * array of up to that size and may block until that many bytes arrive or EOF is
+ * reached.
+ * @implNote Peeking uses {@link BufferedInputStream#mark(int)} and
+ * {@link BufferedInputStream#reset()} inside a {@code try}/{@code finally}
+ * block; if both reading and resetting throw, the exception from resetting
+ * propagates.
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0

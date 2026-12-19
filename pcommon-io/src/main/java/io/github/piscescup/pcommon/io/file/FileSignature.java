@@ -9,9 +9,34 @@ import java.util.HexFormat;
 import static java.util.Objects.requireNonNull;
 
 /**
- * An immutable byte pattern at a fixed, zero-based file offset. A match
- * identifies a candidate format and does not validate the entire file.
+ * An immutable byte pattern positioned at a fixed, zero-based file offset, used
+ * to identify candidate file formats ("magic numbers").
  *
+ * <p>Offsets must be nonnegative and patterns must be nonempty. Binary arrays
+ * supplied to {@link #of(long, byte[])} are defensively copied so subsequent
+ * caller mutations cannot affect the signature. Instances are immutable and
+ * thread-safe.
+ *
+ * <p>{@link #matches(Path)} inspects the entry without following a final
+ * symbolic link, reads only the slice at the configured offset, and closes its
+ * channel before returning. Non-regular entries (including symbolic links) and
+ * files shorter than {@code offset + pattern.length} return {@code false}. A
+ * match indicates only that the specified bytes are present; it does not
+ * validate the entire file structure. Concurrent changes between metadata
+ * inspection and reading the slice are possible.
+ *
+ * <pre>{@code
+ * boolean isPng = FileSignature.PNG.matches(path);
+ * FileSignature ftyp = FileSignature.ofHex(4, "66747970");
+ * var matches = FileQuery.from(dir).recursive().filesOnly()
+ *     .matchesSignature(ftyp).list();
+ * }</pre>
+ *
+ * @apiNote This class does not override {@link Object#equals(Object)},
+ * {@link Object#hashCode()}, or {@link Object#toString()}, so equality is
+ * identity-based.
+ *
+ * @see FileQuery#matchesSignature(FileSignature)
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0

@@ -11,16 +11,49 @@ import static java.util.Objects.checkFromIndexSize;
 import static java.util.Objects.requireNonNull;
 
 /**
- * Buffers output in memory until the next write would exceed a threshold,
- * then moves the bytes to a temporary file. A single array holds the in-memory
- * data, so the effective threshold is at most {@code Integer.MAX_VALUE - 8}.
- * The threshold applies to the data length, not to allocation capacity.
+ * An {@link OutputStream} that buffers written bytes in memory until a write
+ * would cause the total length to exceed a configured {@link DataSize}
+ * threshold, at which point existing and subsequent bytes spill to a
+ * {@link TempFile}. A write that reaches the threshold exactly remains in
+ * memory, and no temporary file is created if no write exceeds the threshold
+ * (including empty input).
  *
- * <p>The first {@link #openStream()} seals output. Open as many independent
- * readers as needed, closing each before closing this owner. Closing this
- * stream releases memory and deletes the temporary file. No file is created
- * for an empty input.
+ * <p>Because the in-memory buffer is backed by a single byte array, the
+ * effective threshold is capped at {@code Integer.MAX_VALUE - 8} bytes; the
+ * threshold governs written data length rather than internal array capacity.
+ * Total written size is also bounded by {@link Long#MAX_VALUE}, beyond which
+ * writes throw {@link IOException}. If creating, opening, or copying into the
+ * temporary file fails during spillover, cleanup of the temporary file is
+ * attempted and the stream remains backed by memory.
  *
+ * <p>The first call to {@link #openStream()} seals output against further
+ * writes and flushes (subsequent {@link #write(int)} and
+ * {@link #write(byte[], int, int)} calls throw {@link IOException}, while
+ * {@link #flush()} becomes a no-op until closed). Callers may open multiple
+ * independent {@link InputStream} readers starting at byte zero and must close
+ * each reader before calling {@link #close()} on this stream. Calling
+ * {@link #close()} releases the in-memory buffer, seals any unsealed output,
+ * and deletes the temporary file if one was created. Instances are not
+ * thread-safe for writing, sealing, or closing; once sealed, in-memory readers
+ * share an immutable buffer array safely.
+ *
+ * <pre>{@code
+ * try (var buffer = new ThresholdOutputStream(DataSize.ofMebibytes(4))) {
+ *     source.transferTo(buffer);
+ *     try (var in = buffer.openStream()) {
+ *         in.transferTo(destination);
+ *     }
+ * }
+ * }</pre>
+ *
+ * @apiNote Use {@link #size()} to inspect the number of bytes written
+ * successfully and {@link #spilled()} to determine whether backing storage
+ * moved to a temporary file.
+ * @implNote In-memory readers are {@link ByteArrayInputStream} instances
+ * sharing the sealed buffer array;
+ * spilled readers are opened via {@link Files#newInputStream(Path, java.nio.file.OpenOption...)}.
+ * Temporary files are created with prefix {@code "pcommon-"} (and suffix
+ * {@code ".tmp"} when a directory is explicitly provided).
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0

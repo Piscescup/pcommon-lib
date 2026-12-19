@@ -10,19 +10,39 @@ import io.github.piscescup.pcommon.diff.patch.MapPatch;
 import java.util.function.Predicate;
 
 /**
- * Changes from an original state to a new state, retaining the affected
- * items. Each changed identifier occurs exactly once across all three
- * groups. Identifiers and items may be {@code null}.
+ * Directed changes from an original state to a new state, retaining both the
+ * identifier and affected item for each entry.
  *
- * <p>The groups are unmodifiable shallow snapshots. When comparing two
- * inputs, creations and modifications follow the new state's encounter
- * order and deletions follow the original state's encounter order.
+ * <p>Each changed identifier occurs exactly once across {@link #created()},
+ * {@link #modified()}, and {@link #deleted()}. Both identifiers and items may
+ * be {@code null}. All returned groups are unmodifiable shallow snapshots;
+ * retained items are shared by reference with the inputs.
+ *
+ * <p>When produced by comparing two inputs (such as via {@link MapDiff} or
+ * {@link CollectionDiff}), creations and modifications follow the new state's
+ * encounter order and deletions follow the original state's encounter order.
+ * {@link #reverse()} exchanges creations and deletions while keeping each
+ * group's existing iteration order, which may differ from running a fresh
+ * comparison in the opposite direction.
+ *
+ * <pre>{@code
+ * DetailedDifference<String, Integer> diff =
+ *         MapDiff.between(Map.of("a", 1, "b", 2), Map.of("b", 3, "c", 4));
+ * var patch = diff.filterIdentifiers(id -> !id.equals("a")).toPatch();
+ * }</pre>
+ *
+ * @apiNote Use {@link #identifiers()} when only changed keys are needed, or
+ * {@link #toPatch()} to produce a conflict-checked {@link MapPatch} containing
+ * only the recorded changes.
  *
  * @param <I> the identifier type
  * @param <T> the item type
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see MapDiff
+ * @see CollectionDiff
+ * @see MapPatch#from(DetailedDifference)
  * @since 1.0.0
  */
 public interface DetailedDifference<I, T> extends Difference<Change<I, T>> {

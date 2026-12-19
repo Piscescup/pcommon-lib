@@ -15,16 +15,43 @@ import java.util.function.Function;
 /**
  * A two-element container holding a {@code left} and a {@code right} value.
  *
- * <p>This interface provides functional-style operations for transforming and consuming
- * either side (or both sides) of the pair.
+ * <p>This interface defines accessors along with default functional-style
+ * operations for transforming, inspecting, and consuming either or both sides
+ * of the pair. All functional parameters are rejected if {@code null} with
+ * {@link NullPointerException}. The pair can be converted to an immutable
+ * {@link Map.Entry} snapshot using {@link #toMapEntry()}.</p>
  *
- * <p>The pair can be converted to a {@link Map.Entry} using {@link #toMapEntry()}.</p>
+ * <p>The static factory methods {@link #of(Object, Object)} and
+ * {@link #of(Map.Entry)} return {@link ImmutablePair} instances. Likewise,
+ * {@link #mappedLeft(Function)}, {@link #mappedRight(Function)}, and
+ * {@link #mapped(Function, Function)} produce new pairs via
+ * {@link #of(Object, Object)}, so they always yield an {@link ImmutablePair}
+ * even when called on a {@link MutablePair}.</p>
+ *
+ * <p>Nullability of the {@code left} and {@code right} elements, mutability,
+ * and thread safety depend on the implementation. Both {@link ImmutablePair}
+ * and {@link MutablePair} permit {@code null} elements; see those classes for
+ * their specific concurrency guarantees.</p>
+ *
+ * <pre>{@code
+ * Pair<String, Integer> pair = Pair.of("age", 30);
+ * Pair<String, Integer> next = pair.mappedRight(age -> age + 1); // ("age", 31)
+ * int score = pair.apply((k, v) -> k.length() + v);              // 33
+ * Map.Entry<String, Integer> entry = pair.toMapEntry();
+ * }</pre>
+ *
+ * <p>This interface extends {@link Comparable} and {@link Serializable};
+ * {@link AbstractPair} provides a standard lexicographical ordering (left then
+ * right, nulls first) and value-based equality and hashing.</p>
  *
  * @param <L> the left element type, recommend to implement {@link Comparable}
  * @param <R> the right element type, recommend to implement {@link Comparable}
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see AbstractPair
+ * @see ImmutablePair
+ * @see MutablePair
  * @since 1.0.0
  */
 public interface Pair<L, R> extends Comparable<Pair<L, R>>, Serializable {

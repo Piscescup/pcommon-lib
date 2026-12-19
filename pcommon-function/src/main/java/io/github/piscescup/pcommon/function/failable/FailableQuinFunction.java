@@ -8,11 +8,43 @@ import java.util.function.Function;
 
 /**
  * Represents a function that accepts five arguments and produces a result,
- * potentially throwing an exception.
- * <p>
- * This is a {@link FunctionalInterface} whose functional method is
- * {@link #applyOrThrow(Object, Object, Object, Object, Object)}.
+ * potentially throwing a {@link Throwable} of type {@code E}.
  *
+ * <p>This is a <a href="package-summary.html">functional interface</a> whose
+ * functional method is {@link #applyOrThrow(Object, Object, Object, Object, Object)}.
+ *
+ * <p>Provides per-argument preprocessing with standard {@link Function}
+ * instances ({@link #composeX1(Function)} through {@link #composeX5(Function)}),
+ * post-composition with either a standard {@link Function}
+ * ({@link #andThen(Function)}) or a {@link FailableFunction}
+ * ({@link #andThenTry(FailableFunction)}), factories ({@link #constant(Object)},
+ * {@link #of(FailableQuinFunction)}), and variance widening
+ * ({@link #narrow(FailableQuinFunction)}).
+ *
+ * <p>Exception and null handling:
+ * {@link #applyOrThrow(Object, Object, Object, Object, Object)} imposes no
+ * null checks of its own. {@link #constant(Object)} rejects a {@code null}
+ * value, and composition, {@link #of(FailableQuinFunction)}, and
+ * {@link #narrow(FailableQuinFunction)} reject {@code null} function arguments
+ * with {@link NullPointerException}. Any exception of type {@code E} (or any
+ * unchecked exception) thrown during preprocessing, this function, or
+ * {@code after} propagates directly to the caller without wrapping.
+ *
+ * <pre>{@code
+ * FailableQuinFunction<Path, String, Charset, OpenOption, Integer, String, IOException> readOrWrite =
+ *     FailableQuinFunction.of((path, body, charset, opt, retries) -> {
+ *         Files.writeString(path, body, charset, opt);
+ *         return Files.readString(path, charset);
+ *     });
+ *
+ * FailableQuinFunction<Path, String, Charset, OpenOption, Integer, Integer, IOException> length =
+ *     readOrWrite.andThen(String::length);
+ * }</pre>
+ *
+ * @apiNote {@link #andThenTry(FailableFunction)} requires the exact same
+ * exception type {@code E}. Use {@link #narrow(FailableQuinFunction)} or
+ * {@link FailableFunction#narrow(FailableFunction)} to widen exception types
+ * before composing.
  * @param <X1> the type of the first argument to the function
  * @param <X2> the type of the second argument to the function
  * @param <X3> the type of the third argument to the function
@@ -23,6 +55,7 @@ import java.util.function.Function;
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see io.github.piscescup.pcommon.function.QuinFunction
  * @since 1.0.0
  */
 @FunctionalInterface

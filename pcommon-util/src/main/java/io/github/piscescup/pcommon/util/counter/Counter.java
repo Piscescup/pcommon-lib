@@ -5,15 +5,35 @@ import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * A mutable numeric counter. Increments, decrements, additions and subtractions
- * follow Java {@code long} arithmetic, wrapping around on overflow.
- * For example, subtracting one from {@link Long#MIN_VALUE} yields
- * {@link Long#MAX_VALUE}.
+ * A mutable numeric counter backed by a {@code long} value.
  *
- * <p>Thread safety and atomicity depend on the implementation. Use
- * {@link #simple()} for single-threaded use and {@link #atomic()} for
- * concurrent updates.
+ * <p>Increments, decrements, additions, and subtractions follow Java {@code long}
+ * arithmetic, wrapping around on overflow. For example, subtracting one from
+ * {@link Long#MIN_VALUE} yields {@link Long#MAX_VALUE}. Calling {@link #reset()}
+ * restores the counter to its initial value.
  *
+ * <p>Thread safety and atomicity depend on the implementation. Use {@link #simple()}
+ * for single-threaded use (or externally synchronized access) and {@link #atomic()}
+ * for lock-free concurrent updates across threads.
+ *
+ * <pre>{@code
+ * Counter hits = Counter.atomic();
+ * long afterIncrement = hits.incrementAndGet(); // 1L
+ * long afterBatch = hits.addAndGet(9L);         // 10L
+ * hits.reset();                                 // 0L
+ *
+ * Counter local = Counter.simple();
+ * local.increment();
+ * long count = local.get();                     // 1L
+ * }</pre>
+ *
+ * @apiNote Both {@link #get()} and {@link #getValue()} return the current counter
+ * value. For concurrent counters, prefer {@link #incrementAndGet()},
+ * {@link #decrementAndGet()}, {@link #addAndGet(long)}, or
+ * {@link #subtractAndGet(long)} over calling a mutator followed by a separate read.
+ * @implSpec Implementations should document their thread-safety guarantees, initial
+ * value behavior for {@link #reset()}, and whether {@link #get()} and
+ * {@link #getValue()} are equivalent.
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0

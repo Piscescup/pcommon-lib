@@ -5,11 +5,33 @@ import java.util.Optional;
 import static io.github.piscescup.pcommon.lang.validation.NullValidation.requireNonNull;
 
 /**
- * Looks up enum constants by their declared names or positions.
- * A missing name or an out-of-range ordinal produces an empty result.
- * For a constant with its own class body, pass {@link Enum#getDeclaringClass()}
- * to look up values in its declaring enum.
+ * Utility methods for looking up {@link Enum} constants by declared name or
+ * ordinal position without throwing on missing values.
  *
+ * <p>Every method validates the supplied {@code Class} token first: a
+ * {@code null} {@code type} throws {@link NullPointerException}, and a non-enum
+ * class throws {@link IllegalArgumentException}. When looking up a {@code null}
+ * name, an unknown name, or an out-of-range ordinal, methods return
+ * {@link Optional#empty()}.
+ *
+ * <p>Case-insensitive lookup ({@link #findByNameIgnoreCase(Class, String)})
+ * prefers an exact {@link Enum#name()} match and otherwise returns the first
+ * match in declaration order.
+ *
+ * <pre>{@code
+ * Optional<Thread.State> exact =
+ *     EnumUtils.findByName(Thread.State.class, "RUNNABLE");
+ * Optional<Thread.State> ignoreCase =
+ *     EnumUtils.findByNameIgnoreCase(Thread.State.class, "runnable");
+ * Optional<Thread.State> byIndex =
+ *     EnumUtils.findByOrdinal(Thread.State.class, 0);
+ * }</pre>
+ *
+ * <p>This class cannot be instantiated, holds no mutable state, and is thread-safe.
+ *
+ * @apiNote For an enum constant with its own constant-specific class body,
+ * {@code constant.getClass().isEnum()} returns {@code false}; pass
+ * {@link Enum#getDeclaringClass()} instead.
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0

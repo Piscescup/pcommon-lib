@@ -24,5 +24,20 @@
             <artifactId>pcommon-text</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <dependency>
+            <groupId>org.jetbrains</groupId>
+            <artifactId>annotations</artifactId>
+        </dependency>
     </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <argLine>@{argLine} --add-opens io.github.piscescup.pcommon.dump/io.github.piscescup.pcommon.dump=io.github.piscescup.pcommon.lang --add-opens io.github.piscescup.pcommon.dump/io.github.piscescup.pcommon.dump.external=io.github.piscescup.pcommon.lang</argLine>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
 </project>

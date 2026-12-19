@@ -16,10 +16,28 @@ import static java.nio.file.StandardOpenOption.CREATE_NEW;
 import static java.util.Objects.requireNonNull;
 
 /**
- * Splits a file in one pass using bounded memory for file data. Part names
- * append {@code .part000001}, {@code .part000002}, etc. to the source filename.
- * Keep the returned order when passing the parts to {@link FileMerger}.
+ * Utility class for splitting a file into ordered, fixed-maximum-size parts in
+ * a single streaming pass.
  *
+ * <p>File data is transferred through {@link BoundedInputStream} using bounded
+ * memory. Part filenames append {@code .part000001}, {@code .part000002}, and
+ * so on (zero-padded to six digits in {@link Locale#ROOT}) to the source
+ * filename, and are opened with
+ * {@link java.nio.file.StandardOpenOption#CREATE_NEW} so existing files are
+ * never overwritten. Pass the returned list in order to {@link FileMerger}.
+ *
+ * <p>Splitting is not atomic with respect to concurrent observers, which may
+ * see partial output while parts are being written. On failure, the method
+ * attempts to delete only the part files it created, attaching any cleanup
+ * failures as suppressed exceptions. This class is stateless and safe to call
+ * concurrently on distinct sources and output directories.
+ *
+ * <pre>{@code
+ * List<Path> parts = FileSplitter.split(source, outputDir, DataSize.ofMebibytes(10));
+ * Path merged = FileMerger.merge(parts, target);
+ * }</pre>
+ *
+ * @see FileMerger
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0

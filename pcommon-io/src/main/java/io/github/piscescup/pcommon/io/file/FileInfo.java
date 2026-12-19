@@ -16,8 +16,36 @@ import static java.nio.file.StandardOpenOption.READ;
 import static java.util.Objects.requireNonNull;
 
 /**
- * Immutable metadata for a single directory entry at the time of inspection.
- * Accessors perform no I/O. The path can change or disappear after the read.
+ * Immutable metadata snapshot for a single directory entry at the time of
+ * inspection.
+ *
+ * <p>All reference components ({@code path}, {@code size},
+ * {@code creationTime}, and {@code lastModifiedTime}) must be non-null. The
+ * entry-type flags ({@code directory}, {@code symbolicLink}, and
+ * {@code regularFile}) are mutually exclusive: at most one may be {@code true},
+ * and setting all three to {@code false} represents a special file. The
+ * six-argument constructor infers {@code regularFile} as
+ * {@code !directory && !symbolicLink}; use the canonical seven-argument
+ * constructor to represent special files.
+ *
+ * <p>{@link #read(Path)} reads {@link BasicFileAttributes} in a single call
+ * with {@link java.nio.file.LinkOption#NOFOLLOW_LINKS}. Accessors perform no
+ * I/O, and the underlying file system entry may change or disappear after the
+ * snapshot is taken. Instances are immutable value objects and thread-safe to
+ * share when the underlying {@link Path} implementation is immutable.
+ *
+ * <pre>{@code
+ * FileInfo info = FileInfo.read(path);
+ * if (info.regularFile()) {
+ *     String ext = info.extension();
+ *     long bytes = info.size().toBytes();
+ * }
+ * }</pre>
+ *
+ * @implNote On Windows, directory junctions are reported as both directories
+ * and special ("other") entries even with {@code NOFOLLOW_LINKS};
+ * {@link #read(Path)} sets {@code directory} to {@code false} for them so
+ * recursive traversals do not descend into junction targets.
  *
  * @param path             the path as visited
  * @param size             the reported byte length, provider-specific for non-regular files
@@ -26,6 +54,8 @@ import static java.util.Objects.requireNonNull;
  * @param directory        whether this entry is an ordinary directory, excluding junctions
  * @param symbolicLink     whether this entry is a symbolic link
  * @param regularFile      whether this entry is a regular file
+ * @see FileQuery
+ * @see FileStatistics
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0

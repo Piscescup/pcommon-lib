@@ -12,4 +12,11 @@
     <artifactId>pcommon-config</artifactId>
     <name>pcommon-config</name>
     <description>Immutable configuration snapshots, typed definitions, validation and override histories.</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.jetbrains</groupId>
+            <artifactId>annotations</artifactId>
+        </dependency>
+    </dependencies>
 </project>

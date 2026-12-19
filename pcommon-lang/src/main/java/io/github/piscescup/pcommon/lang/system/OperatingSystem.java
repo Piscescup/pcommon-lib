@@ -3,7 +3,28 @@ package io.github.piscescup.pcommon.lang.system;
 import java.util.Locale;
 
 /**
- * Operating system families identified from the JVM's {@code os.name} property.
+ * Operating system families classified from the JVM's {@code os.name} system
+ * property or an explicit name string.
+ *
+ * <p>{@link #fromName(String)} is null-safe (returning {@link #UNKNOWN} for
+ * {@code null}), trims surrounding whitespace via {@link String#strip()},
+ * lowercases using {@link Locale#ROOT} for locale independence, and matches
+ * common prefixes: {@code "windows"} ({@link #WINDOWS}), {@code "mac os"},
+ * {@code "macos"}, or {@code "darwin"} ({@link #MACOS}), {@code "linux"} or
+ * {@code "gnu/linux"} ({@link #LINUX}), {@code "freebsd"}, {@code "openbsd"},
+ * {@code "netbsd"}, or {@code "dragonfly"} ({@link #BSD}), {@code "sunos"} or
+ * {@code "solaris"} ({@link #SOLARIS}), and {@code "aix"} ({@link #AIX}). Any
+ * unrecognized name maps to {@link #UNKNOWN}.
+ *
+ * <p>{@link #current()} queries {@link System#getProperty(String)} for
+ * {@code "os.name"} on every call without caching, so subsequent changes to
+ * that property are reflected immediately.
+ *
+ * <pre>{@code
+ * OperatingSystem host = OperatingSystem.current();
+ * OperatingSystem mac  = OperatingSystem.fromName(" Mac OS X "); // MACOS
+ * OperatingSystem none = OperatingSystem.fromName(null);         // UNKNOWN
+ * }</pre>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>

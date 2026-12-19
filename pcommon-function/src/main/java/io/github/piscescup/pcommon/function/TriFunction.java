@@ -17,6 +17,42 @@ import java.util.function.Function;
  * <p>This is a <a href="package-summary.html">functional interface</a>
  * whose functional method is {@link #apply(Object, Object, Object)}.
  *
+ * <p>Provides per-argument preprocessing ({@link #composeX1(Function)},
+ * {@link #composeX2(Function)}, {@link #composeX3(Function)}), post-composition
+ * ({@link #andThen(Function)}), partial application ({@link #apply(Object)},
+ * {@link #apply(Object, Object)}), currying and uncurrying ({@link #curried()},
+ * {@link #fromCurried(Function)}), {@link TriEntry} adaptation
+ * ({@link #tupled()}), argument reversal ({@link #reversed()}), factories
+ * ({@link #constant(Object)}, {@link #of(TriFunction)},
+ * {@link #narrow(TriFunction)}), and thread-safe memoization
+ * ({@link #memorized()}).
+ *
+ * <p>Null handling: {@link #apply(Object, Object, Object)} imposes no null
+ * checks of its own. Partial application via {@link #apply(Object)} and
+ * {@link #apply(Object, Object)} rejects any {@code null} bound argument,
+ * {@link #constant(Object)} rejects a {@code null} value, and
+ * composition/factory methods reject {@code null} function arguments with
+ * {@link NullPointerException}.
+ *
+ * <p>Memoization: calling {@link #memorized()} wraps this function in a
+ * {@link Memorized} instance backed by an unbounded {@link ConcurrentHashMap}
+ * keyed by {@link TriEntry}. Null reference arguments are supported as keys,
+ * non-null results are cached, and {@code null} results or thrown exceptions
+ * leave the key uncached so later calls can retry. Recursive calls to the same
+ * memoized instance are unsupported. Calling {@link #memorized()} on an
+ * already memoized instance returns {@code this}.
+ *
+ * <pre>{@code
+ * TriFunction<String, String, String, String> format =
+ *     (prefix, body, suffix) -> prefix + body + suffix;
+ *
+ * Function<TriEntry<String, String, String>, String> tupled = format.tupled();
+ * String text = tupled.apply(new TriEntry<>("[", "ok", "]")); // "[ok]"
+ *
+ * BinFunction<String, String, String> bracket = format.apply("[");
+ * String same = bracket.apply("ok", "]"); // "[ok]"
+ * }</pre>
+ *
  * @param <X1> the type of the first argument to the function
  * @param <X2> the type of the second argument to the function
  * @param <X3> the type of the third argument to the function
@@ -24,6 +60,9 @@ import java.util.function.Function;
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see Function
+ * @see Memorized
+ * @see io.github.piscescup.pcommon.function.failable.FailableTriFunction
  * @since 1.0.0
  */
 @FunctionalInterface

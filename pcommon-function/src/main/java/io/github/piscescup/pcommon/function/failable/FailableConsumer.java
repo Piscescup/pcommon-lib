@@ -8,19 +8,48 @@ import java.util.function.Function;
 
 /**
  * Represents an operation that accepts a single input argument and returns no
- * result, potentially throwing an exception.
- * <p>
- * This is a {@link FunctionalInterface} whose functional method is
- * {@link #acceptOrThrow(Object)}.
- * <p>
- * This interface is similar to {@link java.util.function.Consumer},
- * but allows the operation to throw a specified exception type.
+ * result, potentially throwing a {@link Throwable} of type {@code E}.
  *
+ * <p>This is a <a href="package-summary.html">functional interface</a> whose
+ * functional method is {@link #acceptOrThrow(Object)}.
+ *
+ * <p>This interface is similar to {@link java.util.function.Consumer},
+ * but allows the operation to throw a specified exception type. It provides
+ * input preprocessing via {@link #compose(Function)}, sequential chaining via
+ * {@link #andThen(FailableConsumer)}, a no-op factory ({@link #empty()}),
+ * {@link #of(FailableConsumer)}, and variance widening
+ * ({@link #narrow(FailableConsumer)}).
+ *
+ * <p>Exception and null handling: {@link #acceptOrThrow(Object)} imposes no
+ * null checks of its own. {@link #compose(Function)},
+ * {@link #andThen(FailableConsumer)}, {@link #of(FailableConsumer)}, and
+ * {@link #narrow(FailableConsumer)} reject {@code null} arguments with
+ * {@link NullPointerException}. Any exception of type {@code E} (or any
+ * unchecked exception) thrown by preprocessing, this consumer, or {@code after}
+ * propagates directly to the caller without wrapping; if this consumer throws,
+ * {@code after} is not performed.
+ *
+ * <pre>{@code
+ * FailableConsumer<Path, IOException> delete = Files::deleteIfExists;
+ * FailableConsumer<String, IOException> deleteByName =
+ *     delete.compose(Path::of)
+ *           .andThen(path -> Files.createFile(path));
+ *
+ * deleteByName.acceptOrThrow("temp.lock");
+ * }</pre>
+ *
+ * @apiNote Unlike the higher-arity {@code Failable*Consumer} interfaces, this
+ * interface names its failable chaining method
+ * {@link #andThen(FailableConsumer)} rather than {@code andThenTry}, has no
+ * {@link java.util.function.Consumer} overload, and requires the same
+ * exception type {@code E} on {@code after}. Use
+ * {@link #narrow(FailableConsumer)} to widen a more specific exception type.
  * @param <X> the type of the input to the operation
  * @param <E> the type of exception that may be thrown by this consumer
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see java.util.function.Consumer
  * @since 1.0.0
  */
 @FunctionalInterface

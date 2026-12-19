@@ -1,8 +1,25 @@
 package io.github.piscescup.pcommon.io.watch;
 
 /**
- * Determines how a snapshot detects changes at an existing path.
+ * Policy determining how snapshots and synchronizers detect modifications at an
+ * existing path.
  *
+ * <p>{@link #METADATA} inspects only attributes (entry type, logical size, and
+ * last modification time) without opening regular files. {@link #SHA_256}
+ * hashes every matching regular file—even during {@link FileWatcher} rescans—so
+ * content changes with preserved size and timestamp are detected while
+ * timestamp-only changes to regular files are ignored.
+ *
+ * <p>Enum constants are immutable and thread-safe.
+ *
+ * <pre>{@code
+ * DirectorySnapshot meta = FileQuery.from(dir).recursive().snapshot(SnapshotMode.METADATA);
+ * DirectorySnapshot hashed = FileQuery.from(dir).recursive().snapshot(SnapshotMode.SHA_256);
+ * }</pre>
+ *
+ * @see FileSnapshot
+ * @see DirectorySnapshot
+ * @see io.github.piscescup.pcommon.io.file.FileQuery#snapshot(SnapshotMode)
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0

@@ -19,6 +19,36 @@ import java.util.function.Function;
  * <p>This is a <a href="package-summary.html">functional interface</a>
  * whose functional method is {@link #accept(Object, Object, Object, Object, Object)}.
  *
+ * <p>Null handling: {@link #accept(Object, Object, Object, Object, Object)}
+ * imposes no null checks of its own. All partial-application overloads
+ * ({@link #accept(Object)}, {@link #accept(Object, Object)},
+ * {@link #accept(Object, Object, Object)}, and
+ * {@link #accept(Object, Object, Object, Object)}) reject any {@code null}
+ * bound argument with {@link NullPointerException}. Composition and utility
+ * methods ({@link #composeX1(Function)} through {@link #composeX5(Function)},
+ * {@link #andThen(QuinConsumer)}, {@link #narrow(QuinConsumer)}, and
+ * {@link #schedule(Collection)}) reject {@code null} function arguments or
+ * collection elements.
+ *
+ * <p>Sequential execution: {@link #andThen(QuinConsumer)} and
+ * {@link #schedule(Collection)} invoke consumers in order and propagate any
+ * thrown exception immediately, skipping remaining consumers.
+ * {@link #schedule(Collection)} takes an immutable snapshot of the input
+ * collection in iteration order, returning {@link #empty()} if empty.
+ *
+ * <pre>{@code
+ * QuinConsumer<String, String, Integer, String, Boolean> audit =
+ *     (user, action, status, target, ok) ->
+ *         System.out.printf("%s %s %s (%d, ok=%b)%n", user, action, target, status, ok);
+ *
+ * Consumer<Boolean> finish = audit.accept("alice", "PUT", 200, "/items/1");
+ * finish.accept(true);
+ *
+ * QuinConsumer<String, String, Integer, String, Boolean> scheduled =
+ *     QuinConsumer.schedule(List.of(audit));
+ * scheduled.accept("bob", "DELETE", 204, "/items/2", true);
+ * }</pre>
+ *
  * @param <X1> the type of the first argument to the operation
  * @param <X2> the type of the second argument to the operation
  * @param <X3> the type of the third argument to the operation
@@ -27,6 +57,8 @@ import java.util.function.Function;
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see Consumer
+ * @see io.github.piscescup.pcommon.function.failable.FailableQuinConsumer
  * @since 1.0.0
  */
 @FunctionalInterface

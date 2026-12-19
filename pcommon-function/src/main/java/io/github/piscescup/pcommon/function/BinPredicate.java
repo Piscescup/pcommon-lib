@@ -16,11 +16,48 @@ import java.util.function.Predicate;
  * <p>This is a <a href="package-summary.html">functional interface</a>
  * whose functional method is {@link #test(Object, Object)}.
  *
+ * <p>This interface extends {@link BiPredicate} with per-argument
+ * preprocessing ({@link #composeX1(Function)}, {@link #composeX2(Function)}),
+ * partial application ({@link #test(Object)}), argument reversal
+ * ({@link #reversed()}), currying ({@link #curried()}), constant predicates
+ * ({@link #always()}, {@link #never()}), and thread-safe memoization
+ * ({@link #memorized()}).
+ *
+ * <p>Null handling: {@link #test(Object, Object)} imposes no null checks of
+ * its own. Partial application via {@link #test(Object)} rejects a
+ * {@code null} bound argument, and {@link #composeX1(Function)},
+ * {@link #composeX2(Function)}, and {@link #narrow(BinPredicate)} reject
+ * {@code null} function arguments with {@link NullPointerException}.
+ *
+ * <p>Memoization: calling {@link #memorized()} wraps this predicate in a
+ * {@link Memorized} instance backed by an unbounded {@link ConcurrentHashMap}
+ * keyed by {@link BinEntry}. Null reference arguments are supported as keys.
+ * Because {@code test} returns a primitive {@code boolean}, every normal
+ * evaluation caches its boxed result; thrown exceptions leave the key uncached
+ * so later calls can retry. Recursive calls to the same memoized instance are
+ * unsupported. Calling {@link #memorized()} on an already memoized instance
+ * returns {@code this}.
+ *
+ * <pre>{@code
+ * BinPredicate<String, Integer> longerThan = (s, n) -> s.length() > n;
+ * Predicate<Integer> helloLongerThan = longerThan.test("hello");
+ * boolean ok = helloLongerThan.test(3); // true
+ *
+ * BinPredicate<Integer, String> swapped = longerThan.reversed();
+ * boolean same = swapped.memorized().test(3, "hello"); // true
+ * }</pre>
+ *
+ * @apiNote {@link #and(BiPredicate)}, {@link #or(BiPredicate)}, and
+ * {@link #negate()} are inherited from {@link BiPredicate} and return
+ * {@link BiPredicate}, not {@code BinPredicate}.
  * @param <X1> the type of the first argument to the predicate
  * @param <X2> the type of the second argument the predicate
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see BiPredicate
+ * @see Memorized
+ * @see io.github.piscescup.pcommon.function.failable.FailableBinPredicate
  * @since 1.0.0
  */
 @FunctionalInterface

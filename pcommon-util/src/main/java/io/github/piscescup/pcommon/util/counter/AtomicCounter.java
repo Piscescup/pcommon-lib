@@ -8,11 +8,41 @@ import java.io.Serializable;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * A thread-safe, mutable long counter.
+ * A thread-safe, mutable, serializable {@link Counter} backed by an {@link AtomicLong}.
  *
- * <p>Each read or update is atomic. For a combined increment and read,
- * use {@link #incrementAndGet()} to obtain the value from that update.
+ * <p>Each individual read or update operation is atomic. For a combined update and
+ * read, use {@link #incrementAndGet()}, {@link #decrementAndGet()},
+ * {@link #addAndGet(long)}, or {@link #subtractAndGet(long)} so the returned value
+ * reflects that exact update. All arithmetic follows Java 64-bit two's-complement
+ * {@code long} arithmetic and wraps around on overflow.
  *
+ * <p>Instances remember the initial value supplied at construction and restore it on
+ * {@link #reset()}, including after Java deserialization. Instances are created via
+ * the static factory methods {@link #create()}, {@link #createFor(long)},
+ * {@link #createFor(Number)}, and {@link #createFor(String)}.
+ *
+ * <pre>{@code
+ * AtomicCounter requests = AtomicCounter.create();
+ * long current = requests.incrementAndGet(); // 1L
+ * requests.addAndGet(4L);                    // 5L
+ * requests.reset();                          // 0L
+ *
+ * AtomicCounter remaining = AtomicCounter.createFor("10");
+ * remaining.subtractAndGet(3L);              // 7L
+ * }</pre>
+ *
+ * @apiNote This class does not override {@link Object#equals(Object)} or
+ * {@link Object#hashCode()}, so its natural ordering via
+ * {@link #compareTo(AtomicCounter)} is <em>not</em> consistent with {@code equals}.
+ * In addition, {@code compareTo} reads {@code this} and {@code other} in two separate
+ * operations rather than as a joint atomic snapshot. The {@link #intValue()},
+ * {@link #floatValue()}, and {@link #doubleValue()} conversions cast the {@code long}
+ * value directly and may narrow or lose precision for large magnitudes.
+ * @implNote {@link #createFor(Number)} invokes {@link Number#longValue()} directly
+ * (throwing {@link NullPointerException} for {@code null}), and
+ * {@link #createFor(String)} delegates to {@link Long#parseLong(String)} (throwing
+ * {@link NumberFormatException} for {@code null} or unparseable input).
+ * {@link #toString()} delegates to {@link AtomicLong#toString()}.
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0

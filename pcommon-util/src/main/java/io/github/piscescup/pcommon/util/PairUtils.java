@@ -7,9 +7,39 @@ import io.github.piscescup.pcommon.lang.pair.Pair;
 import io.github.piscescup.pcommon.lang.validation.NullValidation;
 
 /**
- * Operations on a {@link Pair} that propagate exceptions from their callbacks.
- * Use the instance methods on {@code Pair} for ordinary JDK callbacks.
+ * Static utility operations on a {@link Pair} that propagate exceptions thrown by
+ * failable callbacks.
  *
+ * <p>Use the instance methods on {@link Pair} when working with ordinary JDK
+ * functional interfaces that do not declare checked exceptions. The methods in this
+ * class accept {@link FailableFunction}, {@link FailableBinFunction}, and
+ * {@link FailableBinConsumer}, allowing callers to transform or consume pair elements
+ * while letting any thrown {@code E} propagate directly.
+ *
+ * <p>This class is stateless and cannot be instantiated; all methods are thread-safe,
+ * subject to the thread safety of the supplied pair and callbacks. Every method checks
+ * the {@code pair} and all callback arguments for {@code null} eagerly and throws
+ * {@link NullPointerException} before invoking any callback. The elements held inside
+ * the pair may be {@code null} if permitted by the callback.
+ *
+ * <pre>{@code
+ * Pair<Path, Path> files = Pair.of(leftPath, rightPath);
+ * Pair<String, String> contents = PairUtils.mappedOrThrow(
+ *     files,
+ *     Files::readString,
+ *     Files::readString
+ * );
+ * String combined = PairUtils.applyOrThrow(
+ *     files,
+ *     (left, right) -> Files.readString(left) + Files.readString(right)
+ * );
+ * }</pre>
+ *
+ * @apiNote Transformation methods that return a {@code Pair} construct a new pair via
+ * {@link Pair#of(Object, Object)} rather than mutating the input pair. In
+ * {@link #mappedOrThrow(Pair, FailableFunction, FailableFunction)}, the left mapper
+ * runs before the right mapper; if the left mapper throws, the right mapper is not
+ * invoked.
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0

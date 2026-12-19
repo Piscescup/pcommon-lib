@@ -6,7 +6,25 @@ import java.lang.reflect.Modifier;
 
 
 /**
- * Utility class for {@link Method}.
+ * Null-safe predicate utilities for inspecting declared {@link Modifier} flags
+ * of a {@link Method}.
+ *
+ * <p>Every method checks {@link Method#getModifiers()} on the supplied method
+ * instance and returns {@code false} if {@code method} is {@code null}.
+ * Visibility predicates reflect the modifiers declared on the method itself
+ * (not those of its declaring class or module). {@link #isPackagePrivate(Method)}
+ * returns {@code true} for a non-null method having none of {@code public},
+ * {@code protected}, or {@code private}.
+ *
+ * <pre>{@code
+ * Method valueOf = String.class.getMethod("valueOf", int.class);
+ * boolean pubStatic  = MethodUtils.isPublicStatic(valueOf); // true
+ * boolean pkgPrivate = MethodUtils.isPackagePrivate(null);  // false
+ * }</pre>
+ *
+ * <p>This class cannot be instantiated (its private constructor throws
+ * {@link UnsupportedOperationException}), holds no mutable state, and is
+ * thread-safe.
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>

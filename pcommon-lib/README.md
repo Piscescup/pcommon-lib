@@ -51,7 +51,7 @@ implementation("io.github.piscescup:pcommon-lib:1.0.0-SNAPSHOT")
 | [pcommon-diff](../pcommon-diff/README.md)             | `MapDiff`, `CollectionDiff`, `SetDiff`, `ObjectDiffer`, `MapSnapshot`, `CollectionSnapshot`, `MapPatch` | `pcommon-contract`, `pcommon-collection`                 |
 | [pcommon-stream](../pcommon-stream/README.md)         | `StreamUtils`, `MoreGatherers`, `MoreCollectors`                                                        | `pcommon-lang`, `pcommon-function`, `pcommon-collection` |
 | [pcommon-io](../pcommon-io/README.md)                 | `FileUtils`, `FileQuery`, `FileWatcher`, `DirectorySynchronizer`, `DataSize`, stream adapters           | `pcommon-lang`, `pcommon-contract`, `pcommon-function`   |
-| [pcommon-dump](../pcommon-dump/)                      | `Dump`, `DumpName`, `DumpIgnore`                                                                        | `pcommon-lang`, `pcommon-text`                           |
+| [pcommon-dump](../pcommon-dump/README.md)             | `Dump`, `DumpName`, `DumpIgnore`                                                                        | `pcommon-lang`, `pcommon-text`                           |
 | [pcommon-config](../pcommon-config/README.md)         | `Config`, `ConfigDefinition`, `ConfigResolution`, `ConfigSource`, `ConfigProperty`, `ConfigOrigin`             | None                                                     |
 
 > `pcommon-benchmarks` is excluded from `pcommon-lib` and is not published; it is enabled locally via `-Pbenchmarks`.

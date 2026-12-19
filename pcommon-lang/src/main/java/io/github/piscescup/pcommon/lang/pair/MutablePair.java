@@ -7,22 +7,40 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Map;
 
 /**
- * A mutable implementation of {@link Pair}.
+ * A mutable implementation of {@link Pair} whose {@code left} and {@code right}
+ * elements can be updated after construction via {@link #setLeft(Object)} and
+ * {@link #setRight(Object)}.
  *
- * <p>Represents a pair of values whose left and right elements
- * can be modified after construction via setter methods.</p>
+ * <p>{@code null} elements are permitted by {@link #of(Object, Object)},
+ * {@link #of(Map.Entry)}, {@link #left(Object)}, and both setters. Use
+ * {@link #ofAllNonNull(Object, Object)} or {@link #ofAllNonNull(Map.Entry)} to
+ * reject {@code null} elements with {@link NullPointerException}. The
+ * {@link Map.Entry} overloads always reject a {@code null} entry.</p>
+ *
+ * <pre>{@code
+ * MutablePair<String, Integer> pair = MutablePair.of("count", 0);
+ * pair.setRight(1);
+ * Map.Entry<String, Integer> snapshot = pair.toMapEntry(); // immutable ("count", 1)
+ * }</pre>
  *
  * <h2>Mutability and thread-safety</h2>
  * <ul>
  *   <li>This class is <strong>mutable</strong>.</li>
  *   <li>This class is <strong>not thread-safe</strong>. External synchronization
- *       is required if instances are accessed by multiple threads.</li>
+ *       is required if instances are accessed concurrently by multiple threads.</li>
  * </ul>
  *
- * <p><strong>Important:</strong> Because this class is mutable, modifying the
- * elements after the instance has been used as a key in a hash-based or
- * sorted collection (such as {@link java.util.HashMap} or
- * {@link java.util.TreeSet}) may break collection invariants.</p>
+ * <p><strong>Important:</strong> Equality, hashing, and natural ordering are
+ * inherited from {@link AbstractPair} and depend on the current {@code left}
+ * and {@code right} values. Modifying either element after the instance has
+ * been inserted into a hash-based or sorted collection (such as
+ * {@link java.util.HashMap} or {@link java.util.TreeSet}) may break collection
+ * invariants.</p>
+ *
+ * <p>This class inherits {@link java.io.Serializable} from
+ * {@link AbstractPair} and is serializable when both element values are
+ * serializable. Functional transformation methods inherited from {@link Pair}
+ * return new {@link ImmutablePair} instances without modifying this pair.</p>
  *
  * @param <L> the left element type
  * @param <R> the right element type

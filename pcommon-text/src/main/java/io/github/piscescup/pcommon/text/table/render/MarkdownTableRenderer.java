@@ -6,14 +6,38 @@ import io.github.piscescup.pcommon.text.table.TextTable;
 import java.util.Objects;
 
 /**
- * Renders a GitHub Flavored Markdown table. The delimiter row records the
- * alignment of each column. Header and data cells escape pipes, backslashes,
- * inline formatting delimiters and HTML text. Each line break becomes
- * {@code <br>} so that a table row occupies one line.
+ * Renders a {@link TextTable} as a GitHub Flavored Markdown pipe table.
+ *
+ * <p>The delimiter row records each column's alignment as {@code :---} (left),
+ * {@code :---:} (center), or {@code ---:} (right). Header and data cells escape
+ * backslashes, pipes, backticks, {@code *}, {@code _}, {@code ~}, {@code [},
+ * and {@code ]} with leading backslashes, escape HTML text characters
+ * ({@code &}, {@code <}, {@code >}), and replace each {@code \R} line break
+ * with {@code <br>} so every table row occupies a single line. Output uses LF
+ * line separators with no trailing newline.
+ *
+ * <p>Column width limits ({@code minWidth}, {@code maxWidth}) and overflow
+ * policies are not applied. Instances are stateless, immutable, and safe for
+ * concurrent reuse across threads.
+ *
+ * <pre>{@code
+ * var table = TextTable.builder()
+ *         .headers("Name", "Expr")
+ *         .row("sum", "a | b\nc < d")
+ *         .build();
+ * String markdown = new MarkdownTableRenderer().render(table);
+ * }</pre>
+ *
+ * @implNote Inline Markdown escaping runs before HTML entity escaping and line
+ * break conversion. Because the inline replacements contain no HTML
+ * metacharacters or line breaks, the two passes do not double-escape output.
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see TableRenderer
+ * @see HtmlTableRenderer
+ * @see PlainTextTableRenderer
  * @since 1.0.0
  */
 public final class MarkdownTableRenderer implements TableRenderer {

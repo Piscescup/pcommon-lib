@@ -10,8 +10,34 @@ import java.util.Optional;
 import static io.github.piscescup.pcommon.lang.validation.NullValidation.requireNonNull;
 
 /**
- * Searches runtime annotations on classes, methods, fields and other annotated elements.
+ * Utility methods for searching runtime annotations on classes, methods, fields,
+ * and other {@link AnnotatedElement} instances.
  *
+ * <p>Lookups perform a breadth-first traversal starting from the supplied element
+ * and continuing through its meta-annotations one level at a time. At each element,
+ * matching delegates to {@link AnnotatedElement#getAnnotationsByType(Class)}, so
+ * repeatable and inherited annotations are respected. When a repeatable annotation
+ * is present on the current element, both its container annotation type and the
+ * repeated annotation type are enqueued for meta-annotation inspection.
+ *
+ * <p>Visited elements and annotation types are tracked in a set so each is visited
+ * at most once, preventing infinite loops on cyclic meta-annotation graphs (such
+ * as {@link java.lang.annotation.Retention} or {@link java.lang.annotation.Documented}).
+ *
+ * <pre>{@code
+ * Optional<Deprecated> deprecated =
+ *     AnnotationUtils.findAnnotation(MyService.class, Deprecated.class);
+ * boolean hasDeprecated =
+ *     AnnotationUtils.hasAnnotation(myMethod, Deprecated.class);
+ * }</pre>
+ *
+ * <p>All methods require non-null arguments and throw {@link NullPointerException}
+ * if either {@code element} or {@code type} is {@code null}. This class cannot be
+ * instantiated, holds no mutable state, and is thread-safe.
+ *
+ * @implNote Repeatable container detection inspects a declared {@code value()}
+ * method whose array component type is an {@link Annotation} annotated with
+ * {@link Repeatable} pointing back to the container type.
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0

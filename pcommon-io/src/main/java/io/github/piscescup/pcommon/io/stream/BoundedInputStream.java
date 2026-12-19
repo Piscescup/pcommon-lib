@@ -10,11 +10,40 @@ import static java.util.Objects.checkFromIndexSize;
 import static java.util.Objects.requireNonNull;
 
 /**
- * Exposes a prefix of an input as a stream. Reaching the limit returns EOF
- * without probing for another byte. This leaves the next frame in the source.
- * Use {@link io.github.piscescup.pcommon.io.IOUtils#readBytes(InputStream, DataSize)}
- * to reject an oversized input instead.
+ * An {@link InputStream} decorator that exposes at most a fixed number of bytes
+ * from an underlying source. Once the byte window is exhausted, {@link #read()}
+ * and {@link #read(byte[], int, int)} return {@code -1} without probing the
+ * source for another byte, leaving any subsequent framed data unread in the
+ * underlying stream.
  *
+ * <p>Calling {@link #read(byte[], int, int)} validates the array slice before
+ * checking for zero length or an exhausted window; a zero-length read returns
+ * {@code 0} even when {@link #remaining()} is zero. Calling {@link #skip(long)}
+ * skips at most the remaining window and deducts the skipped count from it, and
+ * {@link #available()} is capped at the remaining window. The
+ * {@link #remaining()} method reports the unused portion of the window even if
+ * the underlying stream reaches EOF early.
+ *
+ * <p>Mark and reset delegate to the underlying stream while saving and
+ * restoring the remaining window count; if {@link #reset()} throws, the window
+ * count is unchanged. Closing this stream closes the underlying source via
+ * {@link FilterInputStream#close()}. Instances are not thread-safe.
+ *
+ * <pre>{@code
+ * try (var frame = new BoundedInputStream(
+ *         new CloseShieldInputStream(source), DataSize.ofKibibytes(4))) {
+ *     byte[] payload = frame.readAllBytes();
+ *     DataSize unused = frame.remaining();
+ * }
+ * }</pre>
+ *
+ * @apiNote Wrap the source in {@link CloseShieldInputStream} when the caller
+ * intends to continue reading subsequent frames after closing this view. To
+ * reject an oversized input instead of truncating at a boundary, use
+ * {@link io.github.piscescup.pcommon.io.IOUtils#readBytes(InputStream, DataSize)}.
+ * @implNote {@link #mark(int)} and {@link #reset()} are synchronized, but reads,
+ * skips, {@link #available()}, and {@link #remaining()} are not; callers must
+ * synchronize externally if sharing an instance across threads.
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0

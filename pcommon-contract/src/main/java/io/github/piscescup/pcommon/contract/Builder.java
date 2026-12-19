@@ -24,6 +24,28 @@ import java.util.function.Function;
  * lambda expressions or method references when the construction logic
  * is simple or stateless.
  *
+ * <p>Default combinators {@link #map(Function)} and {@link #zip(Builder, BiFunction)}
+ * are lazy: they validate their arguments eagerly for {@code null}, and defer invoking
+ * the underlying builders until the returned builder's {@code build()} method is called.
+ *
+ * <pre>{@code
+ * Builder<String> greeting = () -> "hello";
+ * Builder<Integer> length = greeting.map(String::length);
+ * int value = length.build(); // 5
+ *
+ * Builder<String> combined = greeting.zip(length, (s, n) -> s + ":" + n);
+ * String result = combined.build(); // "hello:5"
+ * }</pre>
+ *
+ * @apiNote Whether a builder instance may be invoked more than once or shared across
+ * threads is defined by each implementation. Composed builders returned by {@code map}
+ * and {@code zip} invoke their source builders on every call to {@code build()}, so they
+ * inherit the reusability and thread-safety guarantees of those sources.
+ * @implSpec The default {@link #map(Function)} method rejects a {@code null} mapper with
+ * {@link NullPointerException}. The default {@link #zip(Builder, BiFunction)} method
+ * rejects a {@code null} {@code other} builder or {@code combiner} with
+ * {@link NullPointerException}, builds {@code this} before {@code other}, and propagates
+ * the first exception thrown without invoking subsequent steps.
  * @param <T> the type of object produced by this builder
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>

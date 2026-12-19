@@ -6,14 +6,48 @@ import io.github.piscescup.pcommon.text.tree.TextTree;
 import java.util.regex.Pattern;
 
 /**
- * Renders a tree as a GitHub Flavored Markdown list. Each level uses two
- * spaces of indentation. Labels are literal text with {@code <br>} line
- * breaks. Text blocks use code fences long enough to contain embedded
- * backticks, and tables are rendered as nested Markdown pipe tables.
+ * Renders a {@link TextTree} as a GitHub Flavored Markdown unordered list.
+ *
+ * <p>Each node is emitted with a {@code - } marker indented by two spaces per
+ * depth level, followed by its body blocks and children in insertion order.
+ * Output uses LF line separators with all trailing newlines stripped.
+ *
+ * <p>Labels escape inline Markdown delimiters ({@code \}, {@code |},
+ * {@code `}, {@code *}, {@code _}, {@code ~}, {@code [}, {@code ]}), encode
+ * HTML text characters ({@code &}, {@code <}, {@code >}), and replace
+ * {@code \R} line breaks with {@code <br>}. Additional leading guards prevent
+ * list parsing ambiguities: empty labels or labels starting with {@code <br>}
+ * are wrapped in {@code <span>...</span>}; a leading space or tab becomes
+ * {@code &#32;} or {@code &#9;}; a leading {@code #}, {@code -}, or {@code +}
+ * is backslash-escaped; and an ordered-list prefix (1–9 digits followed by
+ * {@code .} or {@code )} and whitespace or end-of-line) has its delimiter
+ * backslash-escaped.
+ *
+ * <p>{@link TextTree.TextBlock} bodies normalize {@code \R} to LF and use a
+ * backtick code fence of length at least three and strictly longer than any
+ * contiguous run of backticks in the text (without adding an extra blank line
+ * when empty or already ending with LF). {@link TextTree.TableBlock} bodies
+ * embed {@code table.toMarkdown()}. Both block kinds are indented beneath the
+ * owning list item.
+ *
+ * <p>Instances are stateless, immutable, and safe for concurrent reuse across
+ * threads. Traversal is iterative, visiting each occurrence of a shared
+ * subtree independently.
+ *
+ * <pre>{@code
+ * var tree = TextTree.builder("Notes")
+ *         .block("Example:\n```java\nint x = 1;\n```")
+ *         .child("1. first item")
+ *         .build();
+ * String markdown = new MarkdownTreeRenderer().render(tree);
+ * }</pre>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see TreeRenderer
+ * @see HtmlTreeRenderer
+ * @see PlainTextTreeRenderer
  * @since 1.0.0
  */
 public final class MarkdownTreeRenderer implements TreeRenderer {

@@ -12,18 +12,38 @@ import java.util.function.Predicate;
 import static java.util.Objects.requireNonNull;
 
 /**
- * Changes in set membership, including null. Membership alone cannot express
- * modifications. Use {@link CollectionDiff#byKey} to match items by a separate
- * identifier and compare their contents.
+ * Immutable shallow snapshot of changes in {@link Set} membership, including
+ * {@code null} elements.
  *
- * <p>Equality and hashing use the created and deleted sets regardless of
- * encounter order. The sets share their elements with the inputs. Elements
- * must retain stable equality and hash codes.
+ * <p>Because set membership cannot express in-place modifications,
+ * {@link #modified()} always returns an empty unmodifiable set. Use
+ * {@link CollectionDiff#byKey(Iterable, Iterable, java.util.function.Function)}
+ * when items should be matched by a separate identifier and compared for
+ * modifications.
+ *
+ * <p>{@link #created()} follows the new set's encounter order and
+ * {@link #deleted()} follows the original set's encounter order. Both returned
+ * sets are unmodifiable and share their elements with the input sets.
+ * {@link #equals(Object)} and {@link #hashCode()} compare the created and
+ * deleted sets independently of encounter order, while {@link #toString()}
+ * reports only the counts without element values.
+ *
+ * <p>Instances are thread-safe as long as their elements are not concurrently
+ * mutated. Keep elements' equality and hash codes stable while using a
+ * {@code SetDiff} in a hash-based collection.
+ *
+ * <pre>{@code
+ * SetDiff<String> diff = SetDiff.between(Set.of("a", "b"), Set.of("b", "c"));
+ * diff.created();           // ["c"]
+ * diff.deleted();           // ["a"]
+ * diff.reverse().created(); // ["a"]
+ * }</pre>
  *
  * @param <T> the element type
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see CollectionDiff
  * @since 1.0.0
  */
 public final class SetDiff<T> implements Difference<T> {

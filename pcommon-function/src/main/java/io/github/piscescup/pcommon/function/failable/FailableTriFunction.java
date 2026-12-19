@@ -8,11 +8,41 @@ import java.util.function.Function;
 
 /**
  * Represents a function that accepts three arguments and produces a result,
- * potentially throwing an exception.
- * <p>
- * This is a {@link FunctionalInterface} whose functional method is
- * {@link #applyOrThrow(Object, Object, Object)}.
+ * potentially throwing a {@link Throwable} of type {@code E}.
  *
+ * <p>This is a <a href="package-summary.html">functional interface</a> whose
+ * functional method is {@link #applyOrThrow(Object, Object, Object)}.
+ *
+ * <p>Provides per-argument preprocessing with standard {@link Function}
+ * instances ({@link #composeX1(Function)}, {@link #composeX2(Function)},
+ * {@link #composeX3(Function)}), post-composition with either a standard
+ * {@link Function} ({@link #andThen(Function)}) or a {@link FailableFunction}
+ * ({@link #andThenTry(FailableFunction)}), a constant factory
+ * ({@link #constant(Object)}), and variance widening
+ * ({@link #narrow(FailableTriFunction)}).
+ *
+ * <p>Exception and null handling:
+ * {@link #applyOrThrow(Object, Object, Object)} imposes no null checks of its
+ * own. {@link #constant(Object)} rejects a {@code null} value, and
+ * composition/narrowing methods reject {@code null} function arguments with
+ * {@link NullPointerException}. Any exception of type {@code E} (or any
+ * unchecked exception) thrown during preprocessing, this function, or
+ * {@code after} propagates directly to the caller without wrapping.
+ *
+ * <pre>{@code
+ * FailableTriFunction<Path, String, Charset, Path, IOException> write =
+ *     Files::writeString;
+ *
+ * FailableTriFunction<Path, String, Charset, Long, IOException> writeAndSize =
+ *     write.andThenTry(Files::size);
+ * long bytes = writeAndSize.applyOrThrow(
+ *     Path.of("out.txt"), "hello", StandardCharsets.UTF_8);
+ * }</pre>
+ *
+ * @apiNote {@link #andThenTry(FailableFunction)} requires the exact same
+ * exception type {@code E}. Use {@link #narrow(FailableTriFunction)} or
+ * {@link FailableFunction#narrow(FailableFunction)} to widen exception types
+ * before composing.
  * @param <X1> the type of the first argument to the function
  * @param <X2> the type of the second argument to the function
  * @param <X3> the type of the third argument to the function
@@ -21,6 +51,7 @@ import java.util.function.Function;
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see io.github.piscescup.pcommon.function.TriFunction
  * @since 1.0.0
  */
 @FunctionalInterface

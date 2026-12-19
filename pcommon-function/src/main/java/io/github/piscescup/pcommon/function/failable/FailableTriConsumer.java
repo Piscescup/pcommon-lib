@@ -8,11 +8,40 @@ import java.util.function.Function;
 
 /**
  * Represents an operation that accepts three input arguments and returns no result,
- * potentially throwing an exception.
- * <p>
- * This is a {@link FunctionalInterface} whose functional method is
- * {@link #acceptOrThrow(Object, Object, Object)}.
+ * potentially throwing a {@link Throwable} of type {@code E}.
  *
+ * <p>This is a <a href="package-summary.html">functional interface</a> whose
+ * functional method is {@link #acceptOrThrow(Object, Object, Object)}.
+ *
+ * <p>Provides per-argument preprocessing with standard {@link Function}
+ * instances ({@link #composeX1(Function)}, {@link #composeX2(Function)},
+ * {@link #composeX3(Function)}), sequential chaining with either a failable
+ * consumer ({@link #andThenTry(FailableTriConsumer)}) or a non-failable
+ * {@link TriConsumer} ({@link #andThen(TriConsumer)}), a no-op factory
+ * ({@link #empty()}), and variance widening
+ * ({@link #narrow(FailableTriConsumer)}).
+ *
+ * <p>Exception and null handling:
+ * {@link #acceptOrThrow(Object, Object, Object)} imposes no null checks of its
+ * own. Preprocessing functions, {@code after} consumers, and
+ * {@link #narrow(FailableTriConsumer)} reject {@code null} arguments with
+ * {@link NullPointerException}. Any exception of type {@code E} (or any
+ * unchecked exception) thrown by {@code this}, a preprocessing function, or
+ * {@code after} propagates directly to the caller without wrapping; if the
+ * first step throws, subsequent steps are not executed.
+ *
+ * <pre>{@code
+ * FailableTriConsumer<Path, String, Charset, IOException> write =
+ *     (path, text, charset) -> Files.writeString(path, text, charset);
+ *
+ * FailableTriConsumer<Path, String, Charset, IOException> writeAndLog =
+ *     write.andThen((p, t, c) -> System.out.println("Wrote " + p));
+ * writeAndLog.acceptOrThrow(Path.of("out.txt"), "hello", StandardCharsets.UTF_8);
+ * }</pre>
+ *
+ * @apiNote {@link #andThenTry(FailableTriConsumer)} requires the exact same
+ * exception type {@code E}. Use {@link #narrow(FailableTriConsumer)} to widen
+ * a consumer with a more specific exception type before composing.
  * @param <X1> the type of the first argument to the operation
  * @param <X2> the type of the second argument to the operation
  * @param <X3> the type of the third argument to the operation
@@ -20,6 +49,7 @@ import java.util.function.Function;
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see TriConsumer
  * @since 1.0.0
  */
 @FunctionalInterface

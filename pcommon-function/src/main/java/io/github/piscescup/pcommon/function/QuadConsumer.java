@@ -18,6 +18,34 @@ import java.util.function.Function;
  * <p>This is a <a href="package-summary.html">functional interface</a>
  * whose functional method is {@link #accept(Object, Object, Object, Object)}.
  *
+ * <p>Null handling: {@link #accept(Object, Object, Object, Object)} imposes
+ * no null checks of its own. The partial-application overloads
+ * ({@link #accept(Object)}, {@link #accept(Object, Object)}, and
+ * {@link #accept(Object, Object, Object)}) reject any {@code null} bound
+ * argument with {@link NullPointerException}. The composition and utility
+ * methods ({@link #composeX1(Function)} through {@link #composeX4(Function)},
+ * {@link #andThen(QuadConsumer)}, {@link #narrow(QuadConsumer)}, and
+ * {@link #schedule(Collection)}) reject {@code null} function arguments or
+ * collection elements.
+ *
+ * <p>Sequential execution: {@link #andThen(QuadConsumer)} and
+ * {@link #schedule(Collection)} invoke consumers in order and propagate any
+ * thrown exception immediately, skipping remaining consumers.
+ * {@link #schedule(Collection)} takes an immutable snapshot of the input
+ * collection in iteration order, returning {@link #empty()} if empty.
+ *
+ * <pre>{@code
+ * QuadConsumer<String, Integer, Integer, String> log =
+ *     (host, port, code, path) -> System.out.printf("%s:%d %d %s%n", host, port, code, path);
+ *
+ * BinConsumer<Integer, String> local = log.accept("localhost", 8080);
+ * local.accept(200, "/health");
+ *
+ * QuadConsumer<String, Integer, Integer, String> all =
+ *     QuadConsumer.schedule(List.of(log));
+ * all.accept("example.com", 443, 204, "/ping");
+ * }</pre>
+ *
  * @param <X1> the type of the first argument to the operation
  * @param <X2> the type of the second argument to the operation
  * @param <X3> the type of the third argument to the operation
@@ -25,6 +53,8 @@ import java.util.function.Function;
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see Consumer
+ * @see io.github.piscescup.pcommon.function.failable.FailableQuadConsumer
  * @since 1.0.0
  */
 @FunctionalInterface

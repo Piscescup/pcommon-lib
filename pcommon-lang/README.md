@@ -14,8 +14,9 @@ reflection and generic type capture, meta-annotation lookup, enum/number/excepti
   for composite keys and multi-value returns.
 - **Fail-fast validation (`validation`)**: `NullValidation`, `ArgumentValidation`, and `StateValidation` with lazy
   message suppliers and range checks.
-- **Reflection, generics & annotations (`reflect`, `type`, `annotation`)**: `TypeReference<T>`, `TypeUtils`,
-  `FieldUtils`, `MethodUtils`, `ClassUtils`, and breadth-first meta-annotation lookup in `AnnotationUtils`.
+- **Reflection, generics, properties & annotations (`reflect`, `type`, `annotation`)**: `TypeReference<T>`, `TypeUtils`,
+  `FieldUtils`, `MethodUtils`, `ClassUtils`, `PropertyUtils`/`Property`, reusable `AccessorRef` (`FieldRef`/`MethodRef`)
+  with explicit `AccessPolicy`, and breadth-first meta-annotation lookup in `AnnotationUtils`.
 - **Everyday JDK helpers (`enums`, `exception`, `number`, `system`)**: `EnumUtils`, cycle-safe `ExceptionUtils`,
   `OptionalInt`/`OptionalLong` parsing and exact `BigDecimal` conversion in `NumberUtils`, and `OperatingSystem`
   detection.
@@ -240,6 +241,37 @@ var deprecated = AnnotationUtils.findAnnotation(String.class, Deprecated.class);
 - `TypeReference` requires the direct subclass to specify a fully resolved type (no unresolved `TypeVariable`s).
 - `FieldUtils.findField` walks superclasses only (not interfaces) and never calls `setAccessible(true)`.
 
+### Properties & Reusable Accessors (`PropertyUtils` & `AccessorRef`)
+
+```java
+import io.github.piscescup.pcommon.lang.reflect.Accessor;
+import io.github.piscescup.pcommon.lang.reflect.AccessorRef;
+import io.github.piscescup.pcommon.lang.reflect.Property;
+import io.github.piscescup.pcommon.lang.reflect.PropertyUtils;
+import java.util.List;
+import java.util.function.Supplier;
+
+record User(String name, int age) {}
+
+// Discover readable properties in declaration order for records
+List<Property<User, ?>> properties = PropertyUtils.getReadableProperties(User.class);
+Property<User, ?> nameProp = PropertyUtils.findProperty(User.class, "name").orElseThrow();
+Object name = nameProp.get(new User("Alice", 25)); // "Alice"
+
+// Resolve a reusable method or field accessor once
+Accessor<String, Integer> length = AccessorRef.method("length").resolve(String.class, int.class);
+int size = length.get("Alice"); // 5
+
+Supplier<Integer> maxInt = AccessorRef.field("MAX_VALUE").resolveStatic(Integer.class, Integer.class);
+int max = maxInt.get(); // Integer.MAX_VALUE
+```
+
+- Property discovery ranks record components first, then zero-arg primitive-boolean `isXxx()`, zero-arg `getXxx()`, and
+  finally public instance fields. Initial acronyms are preserved (`getURL()` yields `"URL"`).
+- Lookup defaults to `AccessPolicy.PUBLIC`; pass `AccessPolicy.DECLARED` explicitly when inspecting public members of
+  local/non-public types or non-public class declarations permitted by the declaring module. Caller-sensitive methods
+  such as `MethodHandles.lookup()` are rejected at resolution time.
+
 ### Enums, Exceptions, Numbers & Operating System
 
 ```java
@@ -287,7 +319,7 @@ OperatingSystem parsed = OperatingSystem.fromName("Mac OS X"); // OperatingSyste
 | `io.github.piscescup.pcommon.lang.pair`       | `Pair`, `AbstractPair`, `ImmutablePair`, `MutablePair`     | Two-element value containers with functional transforms              |
 | `io.github.piscescup.pcommon.lang.entry`      | `Entry`, `BinEntry`, `TriEntry`, `QuadEntry`, `QuinEntry`  | Fixed-arity tuple records (arities 2–5)                              |
 | `io.github.piscescup.pcommon.lang.validation` | `NullValidation`, `ArgumentValidation`, `StateValidation`  | Fail-fast precondition and state assertions                          |
-| `io.github.piscescup.pcommon.lang.reflect`    | `TypeReference`, `FieldUtils`, `MethodUtils`, `ClassUtils` | Generic type capture and reflection helpers                          |
+| `io.github.piscescup.pcommon.lang.reflect`    | `TypeReference`, `PropertyUtils`, `Property`, `Accessor`, `AccessorRef`, `AccessPolicy`, `FieldRef`, `MethodRef`, `FieldUtils`, `MethodUtils`, `ClassUtils` | Generic type capture, property discovery, accessors, and reflection helpers |
 | `io.github.piscescup.pcommon.lang.type`       | `TypeUtils`                                                | Generic `Type` resolution checks and raw-type erasure                |
 | `io.github.piscescup.pcommon.lang.annotation` | `AnnotationUtils`                                          | Breadth-first direct and meta-annotation search                      |
 | `io.github.piscescup.pcommon.lang.enums`      | `EnumUtils`                                                | Safe enum lookup by exact/case-insensitive name or ordinal           |

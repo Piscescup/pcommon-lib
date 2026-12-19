@@ -9,9 +9,32 @@ import java.io.OutputStream;
 import static java.util.Objects.requireNonNull;
 
 /**
- * Counts bytes in successful write calls. A delegate cannot report how much
- * it wrote before throwing, so a failed write does not increase the count.
+ * An {@link OutputStream} decorator that counts the bytes accepted by
+ * successful {@link #write(int)} and {@link #write(byte[], int, int)} calls.
+ * The running total starts at zero and is exposed via {@link #count()} and
+ * {@link #size()}.
  *
+ * <p>Because an {@link OutputStream} cannot report how many bytes it wrote
+ * before throwing, a failed write does not increment the count. If the count
+ * would exceed {@link Long#MAX_VALUE}, {@link ArithmeticException} is thrown
+ * after the underlying write returns, without wrapping. Flushing and closing
+ * are inherited from {@link FilterOutputStream} and propagate to the underlying
+ * destination (closing flushes first). Instances are not thread-safe.
+ *
+ * <pre>{@code
+ * try (var counting = new CountingOutputStream(destination)) {
+ *     source.transferTo(counting);
+ *     long bytesWritten = counting.count();
+ *     DataSize totalSize = counting.size();
+ * }
+ * }</pre>
+ *
+ * @apiNote See {@link CountingInputStream} for counting bytes consumed from an
+ * input stream.
+ * @implNote {@link #write(byte[], int, int)} forwards directly to the
+ * underlying stream rather than inheriting {@link FilterOutputStream}'s
+ * byte-by-byte loop. Counts are updated using {@link Math#incrementExact(long)}
+ * and {@link Math#addExact(long, long)}.
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0

@@ -8,17 +8,45 @@ import java.util.function.Function;
 
 /**
  * Represents an operation that accepts two input arguments and returns no result,
- * potentially throwing an exception.
- * <p>
- * This is a {@link FunctionalInterface} whose functional method is
- * {@link #acceptOrThrow(Object, Object)}.
+ * potentially throwing a {@link Throwable} of type {@code E}.
  *
+ * <p>This is a <a href="package-summary.html">functional interface</a> whose
+ * functional method is {@link #acceptOrThrow(Object, Object)}.
+ *
+ * <p>Provides per-argument preprocessing with standard {@link Function}
+ * instances ({@link #composeX1(Function)}, {@link #composeX2(Function)}),
+ * sequential chaining with either a failable consumer
+ * ({@link #andThenTry(FailableBinConsumer)}) or a non-failable
+ * {@link BinConsumer} ({@link #andThen(BinConsumer)}), a no-op factory
+ * ({@link #empty()}), and variance widening ({@link #narrow(FailableBinConsumer)}).
+ *
+ * <p>Exception and null handling: {@link #acceptOrThrow(Object, Object)} imposes
+ * no null checks of its own. Preprocessing functions, {@code after} consumers,
+ * and {@link #narrow(FailableBinConsumer)} reject {@code null} arguments with
+ * {@link NullPointerException}. Any exception of type {@code E} (or any
+ * unchecked exception) thrown by {@code this}, a preprocessing function, or
+ * {@code after} propagates directly to the caller without wrapping; if the
+ * first step throws, subsequent steps are not executed.
+ *
+ * <pre>{@code
+ * FailableBinConsumer<Path, String, IOException> write =
+ *     (path, text) -> Files.writeString(path, text);
+ *
+ * FailableBinConsumer<Path, String, IOException> writeAndLog =
+ *     write.andThen((path, text) -> System.out.println("Wrote " + path));
+ * writeAndLog.acceptOrThrow(Path.of("out.txt"), "hello");
+ * }</pre>
+ *
+ * @apiNote {@link #andThenTry(FailableBinConsumer)} requires the exact same
+ * exception type {@code E}. Use {@link #narrow(FailableBinConsumer)} to widen
+ * a consumer with a more specific exception type before composing.
  * @param <X1> the type of the first argument to the operation
  * @param <X2> the type of the second argument to the operation
  * @param <E>  the type of exception that may be thrown by this operation
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see BinConsumer
  * @since 1.0.0
  */
 @FunctionalInterface

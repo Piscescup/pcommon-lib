@@ -18,11 +18,39 @@ import java.util.function.Function;
  * <p>This is a <a href="package-summary.html">functional interface</a>
  * whose functional method is {@link #accept(Object, Object)}.
  *
+ * <p>Null handling: {@link #accept(Object, Object)} imposes no null checks of
+ * its own, so argument nullability is defined by each implementation. By
+ * contrast, partial application via {@link #accept(Object)} rejects a
+ * {@code null} bound argument with {@link NullPointerException}, and
+ * composition/utility methods ({@link #composeX1(Function)},
+ * {@link #composeX2(Function)}, {@link #narrow(BinConsumer)}, and
+ * {@link #schedule(Collection)}) reject {@code null} function arguments or
+ * collection elements.
+ *
+ * <pre>{@code
+ * BinConsumer<String, Integer> record =
+ *     (name, count) -> map.put(name, count);
+ *
+ * Consumer<Integer> recordApples = record.accept("apples");
+ * recordApples.accept(3);
+ *
+ * BinConsumer<String, Integer> pipeline =
+ *     BinConsumer.schedule(List.of(record, (k, v) -> log(k + "=" + v)));
+ * pipeline.accept("pears", 5);
+ * }</pre>
+ *
+ * @apiNote {@link #andThen(BiConsumer)} is inherited from {@link BiConsumer}
+ * and returns a {@link BiConsumer}, not a {@code BinConsumer}. Use
+ * {@link #schedule(Collection)} to combine multiple {@code BinConsumer}
+ * instances into a single {@code BinConsumer} backed by a snapshot of the
+ * collection taken in iteration order.
  * @param <X1> the type of the first argument to the operation
  * @param <X2> the type of the second argument to the operation
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see BiConsumer
+ * @see io.github.piscescup.pcommon.function.failable.FailableBinConsumer
  * @since 1.0.0
  */
 @FunctionalInterface

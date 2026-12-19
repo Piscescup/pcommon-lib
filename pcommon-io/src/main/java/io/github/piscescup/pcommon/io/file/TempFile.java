@@ -8,9 +8,29 @@ import java.nio.file.Path;
 import static java.util.Objects.requireNonNull;
 
 /**
- * Owns one temporary file. Close streams using the file before closing this
- * owner. A failed deletion can be retried by calling {@link #close()} again.
+ * Resource owner for a single temporary file deleted on {@link #close()}.
  *
+ * <p>Files are created via {@link Files#createTempFile(String, String, java.nio.file.attribute.FileAttribute[])}
+ * or {@link Files#createTempFile(Path, String, String, java.nio.file.attribute.FileAttribute[])}.
+ * Close any streams or channels using {@link #path()} before closing this
+ * owner so deletion can succeed on platforms that lock open files.
+ *
+ * <p>{@link #close()} calls {@link Files#deleteIfExists(Path)} and records
+ * completion only after deletion succeeds; if deletion throws an
+ * {@link IOException}, the caller may retry by invoking {@link #close()} again.
+ * Repeated calls after a successful close are no-ops. {@link #path()} always
+ * returns the original path, even after deletion.
+ *
+ * <p>Instances are not thread-safe; coordinate concurrent access externally.
+ *
+ * <pre>{@code
+ * try (var temp = TempFile.create("upload-")) {
+ *     Files.writeString(temp.path(), "payload");
+ *     // process temp.path()
+ * }
+ * }</pre>
+ *
+ * @see TempDirectory
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0

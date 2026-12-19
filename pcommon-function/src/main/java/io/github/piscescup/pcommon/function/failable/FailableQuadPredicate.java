@@ -8,15 +8,47 @@ import org.jetbrains.annotations.NotNull;
 import java.util.function.Function;
 
 /**
- * Represents a four-argument predicate that may throw an exception.
+ * Represents a four-argument predicate (boolean-valued function) that may
+ * throw a {@link Throwable} of type {@code E}.
  * Its non-throwing counterpart is {@link QuadPredicate}.
  *
  * <p>This is a <a href="package-summary.html">functional interface</a>
  * whose functional method is {@link #testOrThrow(Object, Object, Object, Object)}.
  *
- * <p>Use {@link #and} and {@link #or} for ordinary predicates, or
- * {@link #andTry} and {@link #orTry} for predicates that may throw {@code E}.
+ * <p>Use {@link #and(QuadPredicate)} and {@link #or(QuadPredicate)} for
+ * ordinary predicates, or {@link #andTry(FailableQuadPredicate)} and
+ * {@link #orTry(FailableQuadPredicate)} for predicates that may throw
+ * {@code E}. Also provides per-argument preprocessing
+ * ({@link #composeX1(Function)} through {@link #composeX4(Function)}),
+ * negation ({@link #negate()}), constant predicates ({@link #always()},
+ * {@link #never()}), and variance widening
+ * ({@link #narrow(FailableQuadPredicate)}).
  *
+ * <p>Short-circuiting, exceptions, and null handling:
+ * {@link #testOrThrow(Object, Object, Object, Object)} imposes no null checks
+ * of its own. Composition and narrowing methods reject {@code null} arguments
+ * with {@link NullPointerException}. In {@code and}/{@code andTry},
+ * {@code other} is skipped when this predicate returns {@code false}; in
+ * {@code or}/{@code orTry}, {@code other} is skipped when this predicate
+ * returns {@code true}. Any exception of type {@code E} (or any unchecked
+ * exception) thrown by preprocessing, this predicate, or {@code other}
+ * propagates directly without wrapping.
+ *
+ * <pre>{@code
+ * FailableQuadPredicate<Path, Long, Long, Boolean, IOException> withinSize =
+ *     (path, min, max, allowMissing) -> {
+ *         if (!Files.exists(path)) return allowMissing;
+ *         long size = Files.size(path);
+ *         return size >= min && size <= max;
+ *     };
+ *
+ * boolean ok = withinSize.testOrThrow(Path.of("app.jar"), 1L, 1_000_000L, false);
+ * }</pre>
+ *
+ * @apiNote {@link #andTry(FailableQuadPredicate)} and
+ * {@link #orTry(FailableQuadPredicate)} require the exact same exception type
+ * {@code E}. Use {@link #narrow(FailableQuadPredicate)} to widen a predicate
+ * with a more specific exception type before composing.
  * @param <X1> the type of the first argument to the predicate
  * @param <X2> the type of the second argument to the predicate
  * @param <X3> the type of the third argument to the predicate
@@ -25,6 +57,7 @@ import java.util.function.Function;
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see QuadPredicate
  * @since 1.0.0
  */
 @FunctionalInterface

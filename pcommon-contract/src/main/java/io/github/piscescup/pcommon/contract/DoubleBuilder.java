@@ -3,8 +3,29 @@ package io.github.piscescup.pcommon.contract;
 import io.github.piscescup.pcommon.contract.exception.IllegalBuilderConfigurationException;
 
 /**
- * A builder that produces a {@code double} result.
+ * A functional interface for building and producing a primitive {@code double} result.
  *
+ * <p>This is a {@code double}-producing specialization of {@link Builder} that avoids
+ * boxing overhead when callers consume the primitive value directly via
+ * {@link #buildAsDouble()}. Implementations should validate required configuration
+ * and throw {@link IllegalBuilderConfigurationException} when the builder state is
+ * invalid or incomplete.
+ *
+ * <p>Use {@link #boxed()} to adapt an instance to {@code Builder<Double>} for APIs
+ * that require a generic builder.
+ *
+ * <pre>{@code
+ * DoubleBuilder rate = () -> 0.75;
+ * double primitive = rate.buildAsDouble(); // 0.75
+ * Builder<Double> boxed = rate.boxed();
+ * Double wrapped = boxed.build();          // Double.valueOf(0.75)
+ * }</pre>
+ *
+ * @apiNote Reusability and thread safety depend on the implementation. The adapter
+ * returned by {@link #boxed()} delegates each {@link Builder#build()} call directly to
+ * {@link #buildAsDouble()} and does not cache the result.
+ * @implSpec The default {@link #boxed()} method returns a builder equivalent to
+ * {@code this::buildAsDouble}.
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0

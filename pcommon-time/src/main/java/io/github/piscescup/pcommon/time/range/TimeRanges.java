@@ -7,9 +7,32 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 /**
- * Daily time windows. A window ending at the next midnight uses a closed
- * upper bound at {@link LocalTime#MAX}, the last nanosecond of this day.
+ * Utility methods for constructing daily {@link Range}{@code <}{@link LocalTime}{@code >}
+ * windows aligned to clock units or split at midnight.
  *
+ * <p>Because {@link LocalTime} wraps at {@link LocalTime#MIDNIGHT} ({@code 00:00}),
+ * any window ending at the next midnight cannot be represented as a half-open range
+ * {@code [start, 00:00)} on a single day. Instead, this class represents such a window
+ * with a closed upper bound at {@link LocalTime#MAX} ({@code 23:59:59.999999999}), the
+ * last representable nanosecond of the day. All other single-day segments use a
+ * closed-open interval {@code [start, end)}.
+ *
+ * <p>This class is stateless, cannot be instantiated, and all methods are thread-safe.
+ * Returned {@link Range} instances are immutable and returned {@link List} instances
+ * are unmodifiable. All methods expect non-null arguments.
+ *
+ * <pre>{@code
+ * Range<LocalTime> hour = TimeRanges.hourOf(LocalTime.of(14, 37));      // [14:00, 15:00)
+ * Range<LocalTime> lastHour = TimeRanges.hourOf(LocalTime.of(23, 15));  // [23:00, 23:59:59.999999999]
+ * List<Range<LocalTime>> overnight = TimeRanges.splitAtMidnight(
+ *     LocalTime.of(22, 0),
+ *     LocalTime.of(6, 0)
+ * ); // [[22:00, 23:59:59.999999999], [00:00, 06:00)]
+ * }</pre>
+ *
+ * @apiNote {@link #splitAtMidnight(LocalTime, LocalTime)} returns an empty list when
+ * {@code start.equals(end)}, a single range when {@code start.isBefore(end)} or
+ * {@code end.equals(LocalTime.MIDNIGHT)}, and two ranges in traversal order otherwise.
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0

@@ -3,8 +3,24 @@ package io.github.piscescup.pcommon.diff;
 import static java.util.Objects.requireNonNull;
 
 /**
- * The original and new values of one named field. Both values may be
- * {@code null}. The comparison policy determines whether the field changed.
+ * Immutable record capturing the original and new values of a single named
+ * field reported by an {@link ObjectDiffer}.
+ *
+ * <p>The field {@code name} must be non-null and non-blank and is preserved
+ * exactly as registered (case-sensitive). Both {@code before} and
+ * {@code after} may be {@code null} and are retained by reference without
+ * defensive copying. Whether a field is considered changed is determined by the
+ * field's comparison policy on the {@link ObjectDiffer}.
+ *
+ * <p>Equality, hashing, and {@code toString()} follow standard record
+ * semantics over all three components. Keep referenced field values stable
+ * while storing instances in hash-based collections. Instances are thread-safe
+ * when their referenced values are not concurrently mutated.
+ *
+ * <pre>{@code
+ * FieldChange<String> change = new FieldChange<>("email", "old@example.com", "new@example.com");
+ * FieldChange<String> undone = change.reverse(); // before="new@example.com", after="old@example.com"
+ * }</pre>
  *
  * @param <T>    the field value type
  * @param name   the field name as registered with the differ
@@ -13,6 +29,8 @@ import static java.util.Objects.requireNonNull;
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see ObjectDiff
+ * @see ObjectDiffer
  * @since 1.0.0
  */
 public record FieldChange<T>(String name, T before, T after) {

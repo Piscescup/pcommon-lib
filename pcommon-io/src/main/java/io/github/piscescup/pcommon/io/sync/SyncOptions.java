@@ -5,12 +5,30 @@ import io.github.piscescup.pcommon.io.watch.SnapshotMode;
 import static java.util.Objects.requireNonNull;
 
 /**
- * Settings for a one-way directory synchronization. By default regular
- * files are compared by SHA-256 and destination-only entries are preserved.
+ * Immutable configuration for a one-way directory synchronization.
+ *
+ * <p>By default, {@link #builder()} selects {@link SnapshotMode#SHA_256} for
+ * regular-file comparisons, preserves destination-only entries
+ * ({@code deleteExtraneous == false}), and applies changes immediately
+ * ({@code dryRun == false}). {@code snapshotMode} must be non-null; passing
+ * {@code null} throws {@link NullPointerException}.
+ *
+ * <p>Instances are immutable and thread-safe.
+ *
+ * <pre>{@code
+ * SyncOptions options = SyncOptions.builder()
+ *     .snapshotMode(SnapshotMode.METADATA)
+ *     .deleteExtraneous(true)
+ *     .dryRun(true)
+ *     .build();
+ * SyncResult plan = DirectorySynchronizer.sync(source, target, options);
+ * }</pre>
  *
  * @param snapshotMode     how to compare regular files
  * @param deleteExtraneous whether to remove destination-only entries after successful copies
  * @param dryRun           whether to report planned changes without writing
+ * @see DirectorySynchronizer
+ * @see SyncResult
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
@@ -32,7 +50,11 @@ public record SyncOptions(SnapshotMode snapshotMode, boolean deleteExtraneous, b
     }
 
     /**
-     * Configures comparisons, destination cleanup and previews.
+     * Mutable builder for {@link SyncOptions} instances.
+     *
+     * <p>Changing settings after calling {@link #build()} leaves previously
+     * built {@link SyncOptions} instances unchanged. This builder is not
+     * thread-safe.
      *
      * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
      * Name: <b>Yuantong Ren</b>

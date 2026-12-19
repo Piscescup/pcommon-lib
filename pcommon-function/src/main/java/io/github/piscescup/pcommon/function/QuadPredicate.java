@@ -17,6 +17,48 @@ import java.util.function.Predicate;
  * <p>This is a <a href="package-summary.html">functional interface</a>
  * whose functional method is {@link #test(Object, Object, Object, Object)}.
  *
+ * <p>Provides per-argument preprocessing ({@link #composeX1(Function)} through
+ * {@link #composeX4(Function)}), partial application ({@link #test(Object)},
+ * {@link #test(Object, Object)}, {@link #test(Object, Object, Object)}),
+ * short-circuiting logical composition ({@link #and(QuadPredicate)},
+ * {@link #or(QuadPredicate)}, {@link #negate()}), currying
+ * ({@link #curried()}), argument reversal ({@link #reversed()}), constant
+ * predicates ({@link #always()}, {@link #never()}), and thread-safe
+ * memoization ({@link #memorized()}).
+ *
+ * <p>Null handling: {@link #test(Object, Object, Object, Object)} imposes no
+ * null checks of its own. All partial-application overloads reject any
+ * {@code null} bound argument, and composition/narrowing methods
+ * ({@link #composeX1(Function)} through {@link #composeX4(Function)},
+ * {@link #and(QuadPredicate)}, {@link #or(QuadPredicate)},
+ * {@link #narrow(QuadPredicate)}) reject {@code null} arguments with
+ * {@link NullPointerException}.
+ *
+ * <p>Short-circuiting: in {@code p.and(q)}, {@code q} is not evaluated when
+ * {@code p} returns {@code false}; in {@code p.or(q)}, {@code q} is not
+ * evaluated when {@code p} returns {@code true}. Any exception thrown during
+ * evaluation propagates directly to the caller.
+ *
+ * <p>Memoization: calling {@link #memorized()} wraps this predicate in a
+ * {@link Memorized} instance backed by an unbounded {@link ConcurrentHashMap}
+ * keyed by {@link QuadEntry}. Null reference arguments are supported as keys.
+ * Because {@code test} returns a primitive {@code boolean}, every normal
+ * evaluation caches its boxed result; thrown exceptions leave the key uncached
+ * so later calls can retry. Recursive calls to the same memoized instance are
+ * unsupported. Calling {@link #memorized()} on an already memoized instance
+ * returns {@code this}.
+ *
+ * <pre>{@code
+ * QuadPredicate<Integer, Integer, Integer, Integer> inBox =
+ *     (x, y, min, max) -> x >= min && x <= max && y >= min && y <= max;
+ *
+ * Predicate<Integer> ok = inBox.test(2, 3, 0);
+ * boolean inside = ok.test(5); // true
+ *
+ * QuadPredicate<Integer, Integer, Integer, Integer> outside = inBox.negate();
+ * boolean out = outside.test(2, 8, 0, 5); // true
+ * }</pre>
+ *
  * @param <X1> the type of the first argument to the predicate
  * @param <X2> the type of the second argument to the predicate
  * @param <X3> the type of the third argument to the predicate
@@ -24,6 +66,9 @@ import java.util.function.Predicate;
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see Predicate
+ * @see Memorized
+ * @see io.github.piscescup.pcommon.function.failable.FailableQuadPredicate
  * @since 1.0.0
  */
 @FunctionalInterface

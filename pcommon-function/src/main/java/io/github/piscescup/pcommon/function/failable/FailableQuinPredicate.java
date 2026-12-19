@@ -10,14 +10,46 @@ import java.util.function.Function;
 
 /**
  * Represents a predicate (boolean-valued function) of five arguments,
- * potentially throwing an exception.
- * <p>
- * This is a {@link FunctionalInterface} whose functional method is
- * {@link #testOrThrow(Object, Object, Object, Object, Object)}.
+ * potentially throwing a {@link Throwable} of type {@code E}.
  *
- * <p>Use {@link #and} and {@link #or} for ordinary predicates, or
- * {@link #andTry} and {@link #orTry} for predicates that may throw {@code E}.
+ * <p>This is a <a href="package-summary.html">functional interface</a> whose
+ * functional method is {@link #testOrThrow(Object, Object, Object, Object, Object)}.
  *
+ * <p>Use {@link #and(QuinPredicate)} and {@link #or(QuinPredicate)} for
+ * ordinary predicates, or {@link #andTry(FailableQuinPredicate)} and
+ * {@link #orTry(FailableQuinPredicate)} for predicates that may throw
+ * {@code E}. Also provides per-argument preprocessing
+ * ({@link #composeX1(Function)} through {@link #composeX5(Function)}),
+ * negation ({@link #negate()}), constant predicates ({@link #always()},
+ * {@link #never()}), and variance widening
+ * ({@link #narrow(FailableQuinPredicate)}).
+ *
+ * <p>Short-circuiting, exceptions, and null handling:
+ * {@link #testOrThrow(Object, Object, Object, Object, Object)} imposes no null
+ * checks of its own. Composition and narrowing methods reject {@code null}
+ * arguments with {@link NullPointerException}. In {@code and}/{@code andTry},
+ * {@code other} is skipped when this predicate returns {@code false}; in
+ * {@code or}/{@code orTry}, {@code other} is skipped when this predicate
+ * returns {@code true}. Any exception of type {@code E} (or any unchecked
+ * exception) thrown by preprocessing, this predicate, or {@code other}
+ * propagates directly without wrapping.
+ *
+ * <pre>{@code
+ * FailableQuinPredicate<Path, Long, Long, Boolean, Boolean, IOException> matches =
+ *     (path, min, max, regularOnly, allowEmpty) -> {
+ *         if (regularOnly && !Files.isRegularFile(path)) return false;
+ *         long size = Files.size(path);
+ *         return (allowEmpty && size == 0) || (size >= min && size <= max);
+ *     };
+ *
+ * FailableQuinPredicate<Path, Long, Long, Boolean, Boolean, IOException> guarded =
+ *     matches.and((p, min, max, r, e) -> Files.isReadable(p));
+ * }</pre>
+ *
+ * @apiNote {@link #andTry(FailableQuinPredicate)} and
+ * {@link #orTry(FailableQuinPredicate)} require the exact same exception type
+ * {@code E}. Use {@link #narrow(FailableQuinPredicate)} to widen a predicate
+ * with a more specific exception type before composing.
  * @param <X1> the type of the first argument to the predicate
  * @param <X2> the type of the second argument to the predicate
  * @param <X3> the type of the third argument to the predicate
@@ -27,6 +59,7 @@ import java.util.function.Function;
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see QuinPredicate
  * @since 1.0.0
  */
 @FunctionalInterface
