@@ -29,8 +29,8 @@ snapshots/comparison/watching/synchronization, stream decorators and adapters, a
 
 ## Installation
 
-> The current development version is `1.0.0-SNAPSHOT` and targets **JDK 25**. Run `mvn clean install` from the
-> repository root first to install the parent POM and modules into your local Maven repository.
+> Version `1.0.0` targets **JDK 25**. To build from source, run `mvn clean install` from the
+> repository root to install the parent POM and modules into your local Maven repository.
 
 ### Maven
 
@@ -38,14 +38,14 @@ snapshots/comparison/watching/synchronization, stream decorators and adapters, a
 <dependency>
     <groupId>io.github.piscescup</groupId>
     <artifactId>pcommon-io</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
+    <version>1.0.0</version>
 </dependency>
 ```
 
 ### Gradle (Kotlin DSL)
 
 ```kotlin
-implementation("io.github.piscescup:pcommon-io:1.0.0-SNAPSHOT")
+implementation("io.github.piscescup:pcommon-io:1.0.0")
 ```
 
 To include every `pcommon` module at once, depend on `io.github.piscescup:pcommon-lib` instead.
@@ -227,6 +227,24 @@ boolean identical = sha256.equals(FileChecksums.sha256(merged));
   overwrite existing part files, and cleans up created parts on failure. `FileMerger.merge` merges strictly in list
   order and writes via atomic replacement.
 
+### ZIP Archives
+
+```java
+import io.github.piscescup.pcommon.io.archive.ZipArchiver;
+import io.github.piscescup.pcommon.io.archive.ZipExtractor;
+import io.github.piscescup.pcommon.io.file.FileQuery;
+import java.nio.file.Path;
+
+Path source = Path.of("source");
+Path archive = source.resolve("backup/out.zip");
+ZipArchiver.builder().build().archive(FileQuery.from(source).recursive(), archive);
+ZipExtractor.builder().build().extract(archive, Path.of("restored"));
+```
+
+The query skips the output archive on repeated runs. Other selected files in `backup` remain part of the archive.
+To omit that entire directory, use `excludeDirectory("backup")`. Extraction verifies the contents before writing to
+the destination. On a ZIP filesystem, files move into place individually even for a new destination directory.
+
 ### Directory Snapshots, Comparison, Watching & Synchronization
 
 ```java
@@ -359,8 +377,9 @@ try (var tailer = FileTailer.builder().startAtEnd().open(log)) {
 
 - `FileTailer.poll(...)` holds back an incomplete trailing line until its line terminator arrives. With `startAtEnd()`,
   the existing file must end at a character boundary. The tailer preserves UTF-16 and UTF-32 byte order and recognizes a
-  CRLF split across that boundary. For continuous tailing, call `follow(...)` and stop it by calling `close()` from
-  another thread.
+  CRLF split across that boundary. For encodings outside `StandardCharsets`, such as ISO-2022-JP, opening the tailer
+  reads the existing bytes once in bounded chunks to restore decoder state.
+  For continuous tailing, call `follow(...)` and stop it by calling `close()` from another thread.
 
 ## Package Overview
 

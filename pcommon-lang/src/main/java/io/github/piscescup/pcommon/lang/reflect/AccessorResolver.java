@@ -97,8 +97,13 @@ final class AccessorResolver {
     }
 
     private static MethodHandle unreflect(Member member) throws IllegalAccessException {
+        // A named consumer reads this library, but the library normally has no
+        // read edge back to the consumer. Public lookup honors unqualified exports.
+        var declaringModule = member.getDeclaringClass().getModule();
+        var lookup = AccessorResolver.class.getModule().canRead(declaringModule)
+            ? LOOKUP : MethodHandles.publicLookup();
         return member instanceof Field field
-            ? LOOKUP.unreflectGetter(field) : LOOKUP.unreflect((Method) member);
+            ? lookup.unreflectGetter(field) : lookup.unreflect((Method) member);
     }
 
     private static Field findField(Class<?> owner, String name, AccessPolicy policy) throws NoSuchFieldException {

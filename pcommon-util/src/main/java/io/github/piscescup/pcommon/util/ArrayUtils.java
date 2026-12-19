@@ -515,10 +515,10 @@ public final class ArrayUtils {
     }
 
     /**
-     * Creates a new array with the specified component type and length.
-     * <p>
-     * This method is a convenient wrapper around {@link Array#newInstance(Class, int)}.
-     * </p>
+     * Creates a reference array with the specified length. Primitive class
+     * tokens select their boxed types, so {@code newInstance(int.class, 3)}
+     * returns an {@code Integer[]}. Array components such as {@code int[].class}
+     * are preserved. Use {@link Array#newInstance(Class, int)} for primitive arrays.
      * <pre>{@code
      * String[] array = ArrayUtils.newInstance(String.class, 3);
      * // array is now a new String[3]
@@ -530,14 +530,17 @@ public final class ArrayUtils {
      * @param clazz  the class of the component type for the new array, must not be {@code null}.
      * @param length the length of the new array.
      * @param <T>    the component type.
-     * @return A new array of the specified type and length.
+     * @return a new array of the corresponding reference type and length
      * @throws NullPointerException if {@code clazz} is {@code null}.
+     * @throws IllegalArgumentException if {@code clazz} is {@code void.class} or the array would exceed 255 dimensions
+     * @throws NegativeArraySizeException if {@code length} is negative
      * @since 1.0.0
      */
     @SuppressWarnings("unchecked")
     public static <T> T[] newInstance(final Class<T> clazz, final int length) {
         Objects.requireNonNull(clazz, "The class for the array must be provided");
-        return (T[]) Array.newInstance(clazz, length);
+        if (clazz == void.class) throw new IllegalArgumentException("An array cannot have void components");
+        return (T[]) Array.newInstance(ClassUtils.boxed(clazz), length);
     }
 
     /**

@@ -57,6 +57,22 @@ class SetUtilsTest {
     }
 
     @Test
+    void powerSetRejectsIdentitySubsetsWithEqualElementsEvenWhenTheirSizeFits() {
+        Set<String> candidate = Collections.newSetFromMap(new IdentityHashMap<>());
+        candidate.add(new String("a"));
+        assertTrue(SetUtils.powerSet(Set.of("a")).contains(candidate));
+        candidate.add(new String("a"));
+        assertEquals(2, candidate.size());
+        var candidates = Set.of(candidate);
+        for (var elements : List.of(Set.of("a"), Set.of("a", "b"))) {
+            var subsets = SetUtils.powerSet(elements);
+            assertFalse(subsets.contains(candidate));
+            assertTrue(SetUtils.intersection(candidates, subsets).isEmpty());
+            assertEquals(candidates, SetUtils.difference(candidates, subsets));
+        }
+    }
+
+    @Test
     void enumeratesUnmodifiableSubsetsOfASnapshotInOrder() {
         var source = new LinkedHashSet<>(Arrays.asList(2, null, 1));
         var subsets = SetUtils.powerSet(source);

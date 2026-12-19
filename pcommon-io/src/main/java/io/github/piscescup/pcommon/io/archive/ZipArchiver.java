@@ -12,6 +12,7 @@ import java.io.BufferedOutputStream;
 import java.io.IOException;
 import java.nio.channels.Channels;
 import java.nio.file.*;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.TreeMap;
@@ -125,6 +126,8 @@ public final class ZipArchiver {
     private final class Plan {
         private final Path root;
         private final Path target;
+        private final Path stagingParent;
+        private String stagingEntry;
         private final Map<String, FileInfo> entries = new TreeMap<>();
         private final ZipTransfer transfer = new ZipTransfer(maximum, cancelled, listener);
 
@@ -136,6 +139,7 @@ public final class ZipArchiver {
             if (Files.notExists(root, NOFOLLOW_LINKS)) throw new NoSuchFileException(root.toString());
             if (target.getParent() == null) throw new ZipException("Expected a ZIP filename");
             ZipPaths.checkDirectory(target.getParent());
+            stagingParent = ZipPaths.existingParent(target);
             if (!Files.notExists(target, NOFOLLOW_LINKS) && !FileInfo.read(target).regularFile()) {
                 throw new ZipException("Expected a regular ZIP destination");
             }
@@ -154,19 +158,40 @@ public final class ZipArchiver {
             if (!ZipPaths.resolve(root, name).equals(path) || entries.putIfAbsent(name, info) != null) {
                 throw new ZipException("Duplicate or ambiguous ZIP entry");
             }
+            if (path.equals(stagingParent)) stagingEntry = name;
             if (info.regularFile()) transfer.plan(info.size().toBytes());
+        }
+
+        private void checkUnchanged(FileInfo expected) throws IOException {
+            ZipPaths.checkDirectory(expected.path().getParent());
+            if (!expected.equals(FileInfo.read(expected.path()))) throw new ZipException("ZIP input changed");
+        }
+
+        private Object directoryIdentity() throws IOException {
+            var attrs = Files.readAttributes(stagingParent, BasicFileAttributes.class, NOFOLLOW_LINKS);
+            return attrs.fileKey() != null ? attrs.fileKey() : attrs.creationTime();
         }
 
         ZipResult write() throws IOException {
             transfer.check();
+            // Staging can change the size and mtime of exactly one selected directory.
+            // Check the original snapshot, then refresh it before any progress callbacks.
+            if (stagingEntry != null) checkUnchanged(entries.get(stagingEntry));
+            var identity = stagingEntry == null ? null : directoryIdentity();
             AtomicFileWriter.to(target).write(output -> {
+                if (identity != null) {
+                    var current = FileInfo.read(stagingParent);
+                    if (!current.directory() || !identity.equals(directoryIdentity())) {
+                        throw new ZipException("ZIP input directory changed");
+                    }
+                    entries.put(stagingEntry, current);
+                }
                 try (var zip = new ZipOutputStream(new BufferedOutputStream(output))) {
                     zip.setLevel(level);
                     for (var entry : entries.entrySet()) {
                         transfer.check();
                         var info = entry.getValue();
-                        ZipPaths.checkDirectory(info.path().getParent());
-                        if (!info.equals(FileInfo.read(info.path()))) throw new ZipException("ZIP input changed");
+                        checkUnchanged(info);
                         var item = new ZipEntry(entry.getKey());
                         item.setTimeLocal(TIMESTAMP);
                         zip.putNextEntry(item);

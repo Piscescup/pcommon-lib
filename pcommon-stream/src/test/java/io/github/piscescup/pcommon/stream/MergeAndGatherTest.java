@@ -49,6 +49,99 @@ class MergeAndGatherTest {
     }
 
     @Test
+    void firstResultDoesNotDrainFlatMapExpansionsOrReadTheSecondValue() {
+        var reads = new AtomicInteger();
+        var closed = new AtomicInteger();
+        var first = Stream.of(0).flatMap(_ -> IntStream.range(0, 10_000).boxed()
+            .onClose(closed::incrementAndGet)).peek(_ -> reads.incrementAndGet());
+        var second = Stream.of(20_000).flatMap(n -> Stream.of(n, n + 1).onClose(closed::incrementAndGet))
+            .peek(value -> {
+                if (value > 20_000) fail("read past the head");
+            });
+        try (var merged = mergeSorted(List.of(first, second), Integer::compare)) {
+            assertEquals(0, reads.get());
+            assertEquals(0, merged.findFirst().orElseThrow());
+            assertEquals(1, reads.get());
+            assertEquals(2, closed.get(), "findFirst should unwind both nested streams before close");
+        }
+        assertEquals(2, closed.get());
+    }
+
+    @Test
+    void parallelConversionDoesNotMaterializeAnInfiniteFlatMap() {
+        var reads = new AtomicInteger();
+        var input = Stream.of(0).flatMap(n -> Stream.iterate(n, i -> i + 1)).peek(_ -> {
+            if (reads.incrementAndGet() > 3) fail("read beyond limit");
+        });
+        try (var merged = mergeSorted(List.of(input, Stream.of(10)), Integer::compare)) {
+            assertEquals(List.of(0, 1, 2), merged.parallel().limit(3).toList());
+            assertEquals(3, reads.get());
+        }
+    }
+
+    @Test
+    void resumesOnlyTheWinningFlatMapAndPropagatesFailuresWhenRequested() {
+        var error = new IllegalStateException("later");
+        var first = Stream.of(0, 4).flatMap(n -> Stream.of(n, n + 2));
+        var second = Stream.of(1).flatMap(n -> Stream.of(n, n + 2, n + 4)).peek(value -> {
+            if (value == 5) throw error;
+        });
+        try (var merged = mergeSorted(List.of(first, second), Integer::compare)) {
+            var iterator = merged.iterator();
+            for (int i = 0; i < 4; i++) assertEquals(i, iterator.next());
+            assertSame(error, assertThrows(IllegalStateException.class, iterator::hasNext));
+        }
+    }
+
+    @Test
+    void mergesUnsizedInputsToExhaustionWithEmptyExpansionsAndNulls() {
+        var empty = Stream.<Integer>of(0).filter(_ -> false);
+        var left = Stream.of(0, 2).flatMap(n -> n == 0 ? Stream.of(null, 0) : Stream.of(n));
+        var right = Stream.of(1, 3).flatMap(Stream::of);
+        try (var merged = mergeSorted(List.of(empty, left, right, Stream.of(4)), Comparator.nullsFirst(Integer::compare))) {
+            assertEquals(Arrays.asList(null, 0, 1, 2, 3, 4), merged.toList());
+        }
+    }
+
+    @Test
+    void closesAPartiallyTraversedExpansionWithoutRequestingMoreElements() {
+        var closed = new ArrayList<String>();
+        var input = Stream.of(0).flatMap(_ -> Stream.of(1, 2).peek(n -> {
+            if (n == 2) fail("read past the requested value");
+        }).onClose(() -> closed.add("inner"))).onClose(() -> closed.add("outer"));
+        try (var merged = mergeSorted(List.of(input), Integer::compare)) {
+            assertEquals(1, merged.iterator().next());
+            assertTrue(closed.isEmpty());
+        }
+        assertEquals(List.of("inner", "outer"), closed);
+    }
+
+    @Test
+    void retainsComparisonFailureWhenCancelledFlatMapsAlsoFailToClose() {
+        var comparison = new IllegalArgumentException("comparison");
+        var left = new IllegalStateException("left");
+        var right = new AssertionError("right");
+        var inputs = List.of(Stream.of(0).flatMap(_ -> failingClose(left)),
+            Stream.of(0).flatMap(_ -> Stream.of(2).onClose(() -> { throw right; })));
+        try (var merged = mergeSorted(inputs, (_, _) -> { throw comparison; })) {
+            assertSame(comparison, assertThrows(IllegalArgumentException.class, merged::findFirst));
+            assertArrayEquals(new Throwable[]{left, right}, comparison.getSuppressed());
+        }
+    }
+
+    @Test
+    void stopsEverySuspendedInputOnDownstreamFailure() {
+        var closed = new AtomicInteger();
+        var inputs = IntStream.range(0, 3).mapToObj(n -> Stream.of(n).flatMap(value ->
+            Stream.of(value, value + 3).onClose(closed::incrementAndGet))).toList();
+        var failure = new AssertionError("downstream");
+        try (var merged = mergeSorted(inputs, Integer::compare)) {
+            assertSame(failure, assertThrows(AssertionError.class, () -> merged.forEach(_ -> { throw failure; })));
+            assertEquals(3, closed.get());
+        }
+    }
+
+    @Test
     void closesEveryInputOnOpenFailureAndPreservesCloseExceptions() {
         var closed = new AtomicInteger();
         var repeated = Stream.of(1).onClose(closed::incrementAndGet);

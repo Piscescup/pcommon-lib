@@ -99,6 +99,17 @@ final class ZipPaths {
         }
     }
 
+    // The first directory changed when the writer creates missing parents
+    // or stages a file in an existing destination directory.
+    static Path existingParent(Path path) throws IOException {
+        Path parent = path.getParent();
+        while (Files.notExists(parent, NOFOLLOW_LINKS)) {
+            if (parent.getParent() == null) throw new NoSuchFileException(parent.toString());
+            parent = parent.getParent();
+        }
+        return parent;
+    }
+
     /**
      * Validates a destination without following a link or replacing a file.
      *

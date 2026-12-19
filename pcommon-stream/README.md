@@ -6,7 +6,7 @@ deduplicating, ranking, and grouping streams.
 ## Features
 
 - **Stream constructors & combinators (`StreamUtils`)**: `ofNullable`, infinite `cycle`, 2-to-5-way `zip`, `interleave`,
-  and lazy-cached `cartesianProduct` with automatic close propagation across all input streams.
+  `mergeSorted`, and lazy-cached `cartesianProduct` with automatic close propagation across all input streams.
 - **Java 25 `Gatherer`s (`MoreGatherers`)**: `distinctBy`, `distinctUntilChanged`, `pairwise`, `withIndex`,
   `mapIndexed`, `filterIndexed`, `chunkBy`, `takeUntil`, `intersperse`, and `collapse`.
 - **Parallel-safe `Collector`s (`MoreCollectors`)**: Bounded-heap `topK` and `bottomK` (preserving encounter-order
@@ -15,8 +15,8 @@ deduplicating, ranking, and grouping streams.
 
 ## Installation
 
-> The current development version is `1.0.0-SNAPSHOT` and targets **JDK 25**. Run `mvn clean install` from the
-> repository root first to install the parent POM and modules into your local Maven repository.
+> Version `1.0.0` targets **JDK 25**. To build from source, run `mvn clean install` from the
+> repository root to install the parent POM and modules into your local Maven repository.
 
 ### Maven
 
@@ -24,14 +24,14 @@ deduplicating, ranking, and grouping streams.
 <dependency>
     <groupId>io.github.piscescup</groupId>
     <artifactId>pcommon-stream</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
+    <version>1.0.0</version>
 </dependency>
 ```
 
 ### Gradle (Kotlin DSL)
 
 ```kotlin
-implementation("io.github.piscescup:pcommon-stream:1.0.0-SNAPSHOT")
+implementation("io.github.piscescup:pcommon-stream:1.0.0")
 ```
 
 To include every `pcommon` module at once, depend on `io.github.piscescup:pcommon-lib` instead.
@@ -87,6 +87,12 @@ List<String> rows = StreamUtils.zip(
 List<String> mixed = StreamUtils.interleave(Stream.of("a", "b"), Stream.of("1", "2", "3")).toList();
 // ["a", "1", "b", "2", "3"]
 
+// Take a prefix without draining the nested stream
+var evens = Stream.of(0).flatMap(start -> Stream.iterate(start, n -> n + 2));
+try (var merged = StreamUtils.mergeSorted(List.of(evens, Stream.of(1, 3)), Integer::compare)) {
+    merged.limit(4).toList(); // [0, 1, 2, 3]
+}
+
 // Cartesian product (right stream varies fastest and is cached lazily on the first row)
 List<String> grid = StreamUtils.cartesianProduct(
         Stream.of("R1", "R2"),
@@ -101,12 +107,15 @@ try (Stream<Pair<String, String>> pairs = StreamUtils.zip(Stream.of("x"), Stream
 }
 ```
 
-- All combining methods (`zip`, `interleave`, `cartesianProduct`) require distinct, unconsumed input streams and produce
+- All combining methods (`zip`, `interleave`, `mergeSorted`, `cartesianProduct`) require distinct, unconsumed inputs and produce
   sequential `ORDERED` streams.
 - Closing the resulting stream closes every input stream in argument order (attaching additional failures as suppressed
   exceptions). Always use try-with-resources when any input stream holds I/O resources.
 - `zip` checks exact known sizes before pulling elements, avoiding unnecessary peeks into infinite streams when a
   shorter sized peer ends.
+- `mergeSorted` keeps one candidate per sorted input and breaks ties in input order. An unsized input runs on a
+  virtual thread so a `flatMap` expansion can pause between values. Its callbacks should not depend on the caller's
+  thread-local state. Close the merged stream if you stop an iterator early.
 
 ### Sequential Gatherers (`MoreGatherers`)
 

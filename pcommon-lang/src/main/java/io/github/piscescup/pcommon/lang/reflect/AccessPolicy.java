@@ -26,8 +26,9 @@ package io.github.piscescup.pcommon.lang.reflect;
  */
 public enum AccessPolicy {
     /**
-     * Searches public members, including inherited ones, with the normal
-     * access checks of this library. This is the default policy.
+     * Searches public members, including inherited ones. Public types in
+     * unconditionally exported packages are accessible even if this library's
+     * module does not read the declaring module. This is the default policy.
      */
     PUBLIC,
 

@@ -21,12 +21,12 @@ After installing the [parent project](../README.md#installation) locally, choose
 <dependency>
     <groupId>io.github.piscescup</groupId>
     <artifactId>pcommon-diff</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
+    <version>1.0.0</version>
 </dependency>
 ```
 
 ```kotlin
-implementation("io.github.piscescup:pcommon-diff:1.0.0-SNAPSHOT")
+implementation("io.github.piscescup:pcommon-diff:1.0.0")
 ```
 
 This module depends on [pcommon-contract](../pcommon-contract/README.md)

@@ -39,6 +39,11 @@
 
 ### 问题修复
 
+- `ZipExtractor` 解压到 ZipFS 的新目录时逐项写入文件和空目录。`ZipArchiver` 将归档保存到扫描范围内的子目录时，不再把自身的临时写入误判为输入变更。
+- `PropertyUtils` 和 `AccessorRef` 可以读取其他命名模块中无条件导出的公共类型的公共成员，无需添加反向模块读取关系。
+- `FileTailer.startAtEnd()` 能恢复 ISO-2022-JP 等有状态编码的解码状态。对 `StandardCharsets` 以外的编码，初始化时会分块读取已有内容。
+- `StreamUtils.mergeSorted` 按需读取 `flatMap` 展开的元素，短路时及时关闭嵌套流。长度未知的输入由虚拟线程遍历。
+- `ArrayUtils.newInstance(int.class, n)` 等调用按泛型声明返回包装类型数组。幂集的成员检查会拒绝按对象身份区分但按值重复的元素。
 - `PropertiesConfigSource.fromClasspath` 在构造时拒绝空资源名、末尾斜杠和连续斜杠。加载文件系统目录或 JAR 目录时抛出 `IOException`，空文件仍返回空配置。
 - `ConfigOrigin.source` 拒绝按 `String.equals` 判断重复的元数据键。`ConfigDefinition.bool` 仅接受 ASCII 大小写组合的 `true` 和 `false`。
 - Windows 目录联接（junction）按特殊条目处理。递归删除只移除联接，查询和大小统计不进入联接目标。递归复制和目录同步会拒绝树内的联接。

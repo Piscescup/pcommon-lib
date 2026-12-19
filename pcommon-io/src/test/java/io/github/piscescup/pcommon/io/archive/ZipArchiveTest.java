@@ -3,18 +3,24 @@ package io.github.piscescup.pcommon.io.archive;
 import io.github.piscescup.pcommon.io.exception.SizeLimitExceededException;
 import io.github.piscescup.pcommon.io.file.FileQuery;
 import io.github.piscescup.pcommon.io.size.DataSize;
+import io.github.piscescup.pcommon.io.support.FaultFileSystem;
 import io.github.piscescup.pcommon.io.transfer.CopyProgress;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
 import java.io.InterruptedIOException;
+import java.nio.channels.SeekableByteChannel;
 import java.nio.file.*;
+import java.nio.file.attribute.FileAttribute;
 import java.nio.file.attribute.FileTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.zip.ZipException;
 import java.util.zip.ZipFile;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -72,6 +78,129 @@ class ZipArchiveTest {
         assertEquals("abc", Files.readString(existing.resolve("sub/é.txt")));
         assertEquals("untouched", Files.readString(existing.resolve("other")));
         assertTrue(Files.isDirectory(existing.resolve("sub/empty")));
+    }
+
+    @Test
+    void publishesFilesAndEmptyDirectoriesInsideNewAndExistingZipFileSystemTrees() throws IOException {
+        var source = Files.createDirectory(temp.resolve("source"));
+        Files.createDirectories(source.resolve("sub/empty"));
+        Files.writeString(source.resolve("sub/file.txt"), "payload");
+        Files.writeString(source.resolve("a.txt"), "abcdef");
+        var input = temp.resolve("source.zip");
+        var writer = ZipArchiver.builder().build();
+        var expected = writer.archive(FileQuery.from(source).recursive(), input);
+        var empty = temp.resolve("empty.zip");
+        writer.archive(source, List.of(), empty);
+        var output = temp.resolve("output.zip");
+        var extractor = ZipExtractor.builder().build();
+        try (var fs = FileSystems.newFileSystem(output, Map.of("create", "true"))) {
+            var fresh = fs.getPath("/new/deep");
+            var existing = Files.createDirectory(fs.getPath("/existing"));
+            var preview = ZipExtractor.builder().dryRun(true).build().extract(input, fresh);
+            assertEquals(expected.entries(), preview.entries());
+            assertTrue(Files.notExists(fresh.getParent()));
+            assertEquals(expected, extractor.extract(input, fresh));
+            assertEquals(expected, extractor.extract(input, existing));
+            extractor.extract(empty, fs.getPath("/empty"));
+        }
+        try (var fs = FileSystems.newFileSystem(output)) {
+            for (var path : List.of(fs.getPath("/new/deep"), fs.getPath("/existing"))) {
+                assertEquals("abcdef", Files.readString(path.resolve("a.txt")));
+                assertEquals("payload", Files.readString(path.resolve("sub/file.txt")));
+                assertTrue(Files.isDirectory(path.resolve("sub/empty")));
+                assertThrows(FileAlreadyExistsException.class, () -> extractor.extract(input, path));
+            }
+            assertTrue(Files.isDirectory(fs.getPath("/empty")));
+            try (var paths = Files.walk(fs.getPath("/"))) {
+                assertFalse(paths.anyMatch(path -> path.toString().contains(".pcommon-zip-")));
+            }
+        }
+    }
+
+    @Test
+    void archivesIntoASelectedDirectoryWithoutIncludingStagingOrThePreviousArchive() throws IOException {
+        var source = Files.createDirectory(temp.resolve("source"));
+        Files.writeString(source.resolve("a.txt"), "abc");
+        var backup = Files.createDirectory(source.resolve("backup"));
+        Files.writeString(backup.resolve("keep.txt"), "keep");
+        var target = backup.resolve("out.zip");
+        var query = FileQuery.from(source).recursive();
+        var writer = ZipArchiver.builder().build();
+        var old = FileTime.fromMillis(1_000_000_000_000L);
+        Files.setLastModifiedTime(backup, old);
+        var first = writer.archive(query, target);
+        assertEquals(List.of("a.txt", "backup/", "backup/keep.txt"), first.entries());
+        var bytes = Files.readAllBytes(target);
+        Files.setLastModifiedTime(backup, old);
+        assertEquals(first, writer.archive(query, target));
+        assertArrayEquals(bytes, Files.readAllBytes(target));
+        Files.setLastModifiedTime(backup, old);
+        assertEquals(first, writer.archive(source, List.of(Path.of("a.txt"), Path.of("backup"),
+            Path.of("backup/keep.txt")), backup.resolve("new/deep/another.zip")));
+    }
+
+    @Test
+    void canRepeatANestedBackupEvenOnZipFsWithoutFileKeys() throws IOException {
+        var container = temp.resolve("container.zip");
+        try (var fs = FileSystems.newFileSystem(container, Map.of("create", "true"))) {
+            var root = Files.createDirectory(fs.getPath("/source"));
+            Files.writeString(root.resolve("a.txt"), "abc");
+            var output = Files.createDirectory(root.resolve("backup")).resolve("out.zip");
+            var query = FileQuery.from(root).recursive();
+            var writer = ZipArchiver.builder().build();
+            var expected = writer.archive(query, output);
+            assertEquals(List.of("a.txt", "backup/"), expected.entries());
+            var bytes = Files.readAllBytes(output);
+            assertEquals(expected, writer.archive(query, output));
+            assertArrayEquals(bytes, Files.readAllBytes(output));
+            assertEquals(expected, ZipExtractor.builder().build().extract(output, fs.getPath("/copy")));
+        }
+        try (var fs = FileSystems.newFileSystem(container)) {
+            assertEquals("abc", Files.readString(fs.getPath("/copy/a.txt")));
+            assertTrue(Files.isDirectory(fs.getPath("/copy/backup")));
+        }
+    }
+
+    @Test
+    void stillDetectsDirectoryChangesAfterCreatingTheStagedArchive() throws IOException {
+        var source = Files.createDirectory(temp.resolve("source"));
+        Files.writeString(source.resolve("a.txt"), "abc");
+        var backup = Files.createDirectory(source.resolve("backup"));
+        var target = Files.writeString(backup.resolve("out.zip"), "old");
+        var changed = new AtomicBoolean();
+        var writer = ZipArchiver.builder().onProgress(_ -> {
+            Files.setLastModifiedTime(backup, FileTime.fromMillis(1_000_000_000_000L));
+            changed.set(true);
+        }).build();
+        assertThrows(ZipException.class, () -> writer.archive(FileQuery.from(source).recursive(), target));
+        assertTrue(changed.get());
+        assertEquals("old", Files.readString(target));
+    }
+
+    @Test
+    void rejectsAStagingDirectoryReplacedBetweenPlanningAndWriting() throws IOException {
+        var source = Files.createDirectory(temp.resolve("source"));
+        var backup = Files.createDirectory(source.resolve("backup"));
+        var target = Files.writeString(backup.resolve("out.zip"), "old");
+        var original = temp.resolve("original");
+        var fs = new FaultFileSystem(temp) {
+            @Override
+            public SeekableByteChannel newByteChannel(Path path, Set<? extends OpenOption> options,
+                                                      FileAttribute<?>... attrs) throws IOException {
+                if (options.contains(StandardOpenOption.CREATE_NEW)) {
+                    Files.move(backup, original);
+                    Files.createDirectory(backup);
+                }
+                return super.newByteChannel(path, options, attrs);
+            }
+        };
+        var writer = ZipArchiver.builder().build();
+        assertThrows(ZipException.class,
+            () -> writer.archive(FileQuery.from(fs.wrap(source)).recursive(), fs.wrap(target)));
+        assertEquals("old", Files.readString(original.resolve("out.zip")));
+        try (var children = Files.list(backup)) {
+            assertEquals(0, children.count());
+        }
     }
 
     @Test
@@ -167,7 +296,7 @@ class ZipArchiveTest {
         var writer = ZipArchiver.builder().build();
         assertThrows(NoSuchFileException.class,
             () -> writer.archive(temp.resolve("missing"), List.of(), target));
-        try (var foreign = FileSystems.newFileSystem(temp.resolve("foreign.zip"), java.util.Map.of("create", "true"))) {
+        try (var foreign = FileSystems.newFileSystem(temp.resolve("foreign.zip"), Map.of("create", "true"))) {
             var file = Files.writeString(foreign.getPath("/file"), "foreign");
             assertThrows(IOException.class, () -> writer.archive(root, List.of(file), target));
         }

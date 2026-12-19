@@ -43,9 +43,9 @@ import static java.util.Objects.requireNonNull;
  *
  * <p>Keep the archive and destination tree stable throughout extraction.
  * All entries are verified in a private staging tree before publication.
- * A new tree is moved as a unit. Merging into an existing tree moves files
- * individually, so a filesystem failure during publication may leave a
- * subset of the verified files in place.
+ * A new tree is normally moved as a unit. ZIP filesystems and existing
+ * trees receive files individually, so a filesystem failure during
+ * publication may leave a subset of the verified files in place.
  *
  * @implNote Central-directory sizes constrain each read. After decompression,
  * local names, methods, CRCs and actual sizes must agree with the directory.
@@ -133,11 +133,7 @@ public final class ZipExtractor {
             if (dryRun) {
                 return unpack(channel, inventory, selected, transfer, root, null);
             }
-            Path parent = root.getParent();
-            while (Files.notExists(parent, NOFOLLOW_LINKS)) {
-                if (parent.getParent() == null) throw new NoSuchFileException(parent.toString());
-                parent = parent.getParent();
-            }
+            Path parent = ZipPaths.existingParent(root);
             try (var staging = TempDirectory.create(parent, ".pcommon-zip-")) {
                 var result = unpack(channel, inventory, selected, transfer, root, staging.path());
                 publish(root, staging.path(), selected);
@@ -218,8 +214,12 @@ public final class ZipExtractor {
         ZipPaths.checkDirectory(staging);
         if (Files.notExists(root, NOFOLLOW_LINKS)) {
             Files.createDirectories(root.getParent());
-            Files.move(staging, root);
-            return;
+            if (!root.getFileSystem().provider().getScheme().equalsIgnoreCase("jar")) {
+                Files.move(staging, root);
+                return;
+            }
+            // ZipFS moves only the directory entry, leaving its children in staging.
+            Files.createDirectory(root);
         }
         for (var item : selected.entrySet()) {
             ZipPaths.checkTarget(item.getKey(), item.getValue().directory());

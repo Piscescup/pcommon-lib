@@ -22,8 +22,8 @@ exception-aware `Try<T>` results, failable pair transforms, mutable counters, an
 
 ## Installation
 
-> The current development version is `1.0.0-SNAPSHOT` and targets **JDK 25**. Run `mvn clean install` from the
-> repository root first to install the parent POM and modules into your local Maven repository.
+> Version `1.0.0` targets **JDK 25**. To build from source, run `mvn clean install` from the
+> repository root to install the parent POM and modules into your local Maven repository.
 
 ### Maven
 
@@ -31,14 +31,14 @@ exception-aware `Try<T>` results, failable pair transforms, mutable counters, an
 <dependency>
     <groupId>io.github.piscescup</groupId>
     <artifactId>pcommon-util</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
+    <version>1.0.0</version>
 </dependency>
 ```
 
 ### Gradle (Kotlin DSL)
 
 ```kotlin
-implementation("io.github.piscescup:pcommon-util:1.0.0-SNAPSHOT")
+implementation("io.github.piscescup:pcommon-util:1.0.0")
 ```
 
 To include every `pcommon` module at once, depend on `io.github.piscescup:pcommon-lib` instead.
@@ -111,6 +111,8 @@ import io.github.piscescup.pcommon.util.ArrayUtils;
 import java.util.BitSet;
 
 int[] numbers = {10, 20, 30, 20, 40};
+Integer[] boxed = ArrayUtils.newInstance(int.class, 3);      // [null, null, null]
+int[][] matrix = ArrayUtils.newInstance(int[].class, 2);    // two int[] slots
 
 // Non-mutating additions and insertions
 int[] appended = ArrayUtils.add(numbers, 50);               // [10, 20, 30, 20, 40, 50]
