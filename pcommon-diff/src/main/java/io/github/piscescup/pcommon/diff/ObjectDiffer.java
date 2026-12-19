@@ -31,6 +31,10 @@ import static java.util.Objects.requireNonNull;
  * order. The predicate receives both values, including any nulls. Exceptions
  * from either callback propagate to the caller.
  *
+ * <p>Nested comparisons qualify field names with dots. A null transition
+ * is recorded at the parent path so it remains distinct from an object
+ * whose individual fields happen to be null.
+ *
  * @param <T> the type of objects to compare
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
@@ -40,8 +44,11 @@ import static java.util.Objects.requireNonNull;
 public final class ObjectDiffer<T> {
     private final List<Field<T, ?>> fields;
 
-    private ObjectDiffer(Collection<Field<T, ?>> fields) {
+    private final Set<String> paths;
+
+    private ObjectDiffer(Collection<Field<T, ?>> fields, Set<String> paths) {
         this.fields = List.copyOf(fields);
+        this.paths = Set.copyOf(paths);
     }
 
     /**
@@ -67,12 +74,14 @@ public final class ObjectDiffer<T> {
         requireNonNull(after, "after");
         var changes = new ArrayList<FieldChange<?>>();
         var unchanged = new LinkedHashSet<String>();
-        for (var field : fields) {
-            var change = field.change(before, after);
-            if (change == null) unchanged.add(field.name());
-            else changes.add(change);
-        }
+        collect("", before, after, changes, unchanged);
         return new ObjectDiff(changes, unchanged);
+    }
+
+    private void collect(String prefix, T before, T after, List<FieldChange<?>> changes, Set<String> unchanged) {
+        for (var field : fields) {
+            field.collect(prefix + field.name, before, after, changes, unchanged);
+        }
     }
 
     /**
@@ -96,11 +105,17 @@ public final class ObjectDiffer<T> {
     }
 
     private record Field<T, V>(String name, Function<? super T, ? extends V> extract,
-                               BiPredicate<? super V, ? super V> sameValue) {
-        FieldChange<V> change(T before, T after) {
+                               BiPredicate<? super V, ? super V> sameValue, ObjectDiffer<? super V> nested) {
+        void collect(String path, T before, T after, List<FieldChange<?>> changes, Set<String> unchanged) {
             V oldValue = extract.apply(before);
             V newValue = extract.apply(after);
-            return sameValue.test(oldValue, newValue) ? null : new FieldChange<>(name, oldValue, newValue);
+            if (nested != null && oldValue != null && newValue != null) {
+                nested.collect(path + ".", oldValue, newValue, changes, unchanged);
+            } else if (sameValue.test(oldValue, newValue)) {
+                unchanged.add(path);
+            } else {
+                changes.add(new FieldChange<>(path, oldValue, newValue));
+            }
         }
 
         boolean equivalent(T before, T after) {
@@ -119,7 +134,8 @@ public final class ObjectDiffer<T> {
      * @since 1.0.0
      */
     public static final class Builder<T> implements io.github.piscescup.pcommon.contract.Builder<ObjectDiffer<T>> {
-        private final Map<String, Field<T, ?>> fields = new LinkedHashMap<>();
+        private final List<Field<T, ?>> fields = new ArrayList<>();
+        private final Set<String> paths = new HashSet<>();
 
         private Builder() {
         }
@@ -155,10 +171,49 @@ public final class ObjectDiffer<T> {
             FieldChange.requireName(name);
             requireNonNull(extract, "extract");
             requireNonNull(sameValue, "sameValue");
-            if (fields.putIfAbsent(name, new Field<>(name, extract, sameValue)) != null) {
-                throw new IllegalArgumentException("Duplicate field name " + name);
-            }
+            reserve(name);
+            fields.add(new Field<>(name, extract, sameValue, null));
             return this;
+        }
+
+        /**
+         * Registers a nested comparison. Non-null children are compared by
+         * the supplied differ, with paths such as {@code address.city}.
+         * When either side is null, the parent path alone is reported as
+         * changed or unchanged. The extractor runs once per side.
+         *
+         * <pre>{@code
+         * var addresses = ObjectDiffer.<Address>builder().field("city", Address::city).build();
+         * var users = ObjectDiffer.<User>builder().nested("address", User::address, addresses).build();
+         * }</pre>
+         *
+         * @param name    the parent path
+         * @param extract reads the possibly null child
+         * @param differ  the reusable child comparison
+         * @param <V>     the child type
+         * @return this builder
+         * @throws IllegalArgumentException if the name is blank or a generated path is already registered
+         * @throws NullPointerException if any argument is null
+         * @since 1.0.0
+         */
+        public <V> Builder<T> nested(String name, Function<? super T, ? extends V> extract,
+                                      ObjectDiffer<? super V> differ) {
+            FieldChange.requireName(name);
+            requireNonNull(extract, "extract");
+            requireNonNull(differ, "differ");
+            var children = differ.paths.stream().map(path -> name + "." + path).toList();
+            for (var path : children) {
+                if (paths.contains(path)) throw new IllegalArgumentException("Duplicate field name " + path);
+            }
+            reserve(name);
+            paths.addAll(children);
+            fields.add(new Field<T, V>(name, extract,
+                (a, b) -> a == null || b == null ? a == b : differ.equivalent(a, b), differ));
+            return this;
+        }
+
+        private void reserve(String path) {
+            if (!paths.add(path)) throw new IllegalArgumentException("Duplicate field name " + path);
         }
 
         /**
@@ -171,7 +226,7 @@ public final class ObjectDiffer<T> {
         @Override
         public ObjectDiffer<T> build() {
             if (fields.isEmpty()) throw IllegalBuilderConfigurationException.missing("field");
-            return new ObjectDiffer<>(fields.values());
+            return new ObjectDiffer<>(fields, paths);
         }
     }
 }

@@ -73,10 +73,33 @@ public final class FileChecksums {
      * @throws IOException              if the file cannot be read
      */
     public static String digest(Path path, String algorithm) throws IOException {
+        return HexFormat.of().formatHex(compute(path, algorithm));
+    }
+
+    /**
+     * Streams a file through the named digest and compares the result with
+     * {@link MessageDigest#isEqual(byte[], byte[])}. Hexadecimal input
+     * accepts both letter cases. A well-formed digest of a different length
+     * is a mismatch.
+     *
+     * @param path        the regular file
+     * @param algorithm   the JCA digest algorithm name
+     * @param expectedHex the expected hexadecimal digest without separators
+     * @return true if the digest bytes match
+     * @throws IllegalArgumentException if the hex is malformed or the algorithm is unavailable
+     * @throws IOException if the file cannot be read
+     * @since 1.0.0
+     */
+    public static boolean verify(Path path, String algorithm, String expectedHex) throws IOException {
+        byte[] expected = HexFormat.of().parseHex(expectedHex);
+        return MessageDigest.isEqual(compute(path, algorithm), expected);
+    }
+
+    private static byte[] compute(Path path, String algorithm) throws IOException {
         try {
             var digest = MessageDigest.getInstance(algorithm);
             update(path, new DigestOutputStream(OutputStream.nullOutputStream(), digest));
-            return HexFormat.of().formatHex(digest.digest());
+            return digest.digest();
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalArgumentException("Unavailable digest algorithm: " + algorithm, e);
         }

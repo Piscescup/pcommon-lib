@@ -1,6 +1,8 @@
 /**
  * Reversible patches for applying recorded changes to a target snapshot.
- * Map patches report conflicts before applying any changes.
+ * Map, set and object patches support strict validation, skipping conflicts
+ * and overwriting mismatches. Strict application checks all affected entries
+ * before making any change.
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>

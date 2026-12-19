@@ -20,7 +20,7 @@ import java.util.function.Function;
  * partial application ({@link #apply(Object)}), argument reversal
  * ({@link #reversed()}), currying and uncurrying ({@link #curried()},
  * {@link #fromCurried(Function)}), {@link BinEntry} adaptation
- * ({@link #tupled()}), and thread-safe memoization ({@link #memorized()}).
+ * ({@link #tupled()}, {@link #fromTupled(Function)}), and thread-safe memoization ({@link #memorized()}).
  *
  * <p>Null handling: {@link #apply(Object, Object)} imposes no null checks of
  * its own. Partial application via {@link #apply(Object)} rejects a
@@ -97,6 +97,25 @@ public interface BinFunction<X1, X2, Y> extends BiFunction<X1, X2, Y> {
      */
     default Function<BinEntry<X1, X2>, Y> tupled() {
         return entry -> apply(entry.x1(), entry.x2());
+    }
+
+    /**
+     * Adapts a function of a {@link BinEntry} to separate arguments.
+     * Each invocation passes a new entry to the supplied function.
+     *
+     * @param tupled the function accepting the entry
+     * @param <X1>   the first argument type
+     * @param <X2>   the second argument type
+     * @param <Y>    the result type
+     * @return the adapted function
+     * @throws NullPointerException if {@code tupled} is null
+     * @since 1.0.0
+     */
+    static <X1, X2, Y> BinFunction<X1, X2, Y> fromTupled(
+        Function<? super BinEntry<X1, X2>, ? extends Y> tupled
+    ) {
+        NullValidation.requireNonNull(tupled);
+        return (x1, x2) -> tupled.apply(new BinEntry<>(x1, x2));
     }
 
     /**

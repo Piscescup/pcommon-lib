@@ -1,6 +1,7 @@
 package io.github.piscescup.pcommon.time.range;
 
 import io.github.piscescup.pcommon.lang.range.Range;
+import io.github.piscescup.pcommon.lang.range.RangeSet;
 import io.github.piscescup.pcommon.time.DateUtils;
 import io.github.piscescup.pcommon.time.calendar.BusinessCalendar;
 
@@ -8,6 +9,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.AbstractList;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -194,6 +196,58 @@ public final class DateRanges {
      */
     public static List<Range<LocalDate>> splitByYear(Range<LocalDate> range) {
         return split(range, DateUtils::startOfYear, ChronoUnit.YEARS, 1);
+    }
+
+    /**
+     * Merges overlapping or consecutive calendar days. Open and closed
+     * endpoints are converted to the same day boundaries used by {@link #dates}.
+     *
+     * @param ranges bounded, naturally ordered date ranges
+     * @return immutable nonempty intervals in chronological order
+     * @throws IllegalArgumentException if a range is unbounded or uses a different ordering
+     * @since 1.0.0
+     */
+    public static List<Range<LocalDate>> merge(Iterable<? extends Range<LocalDate>> ranges) {
+        return asSet(ranges).asRanges();
+    }
+
+    private static RangeSet<LocalDate> asSet(Iterable<? extends Range<LocalDate>> ranges) {
+        var normalized = new ArrayList<Range<LocalDate>>();
+        for (var range : ranges) normalized.add(normalize(range));
+        return RangeSet.copyOf(normalized);
+    }
+
+    /**
+     * Finds uncovered days within the specified bounds. Portions of the
+     * supplied ranges outside the bounds have no effect.
+     *
+     * @param bounds the bounded period to inspect
+     * @param ranges bounded periods already covered
+     * @return immutable uncovered intervals in chronological order
+     * @throws IllegalArgumentException if a range is unbounded or uses a different ordering
+     * @since 1.0.0
+     */
+    public static List<Range<LocalDate>> gaps(Range<LocalDate> bounds,
+                                               Iterable<? extends Range<LocalDate>> ranges) {
+        return asSet(ranges).complement(normalize(bounds)).asRanges();
+    }
+
+    /**
+     * Removes the excluded calendar days from a base period.
+     *
+     * @param base     the bounded period to keep
+     * @param excluded the bounded period to remove
+     * @return zero, one or two immutable intervals
+     * @throws IllegalArgumentException if a range is unbounded or uses a different ordering
+     * @since 1.0.0
+     */
+    public static List<Range<LocalDate>> subtract(Range<LocalDate> base, Range<LocalDate> excluded) {
+        return RangeSet.of(normalize(base)).difference(RangeSet.of(normalize(excluded))).asRanges();
+    }
+
+    private static Range<LocalDate> normalize(Range<LocalDate> range) {
+        var days = Days.of(range);
+        return days.start == days.end ? Range.empty() : interval(days.start, days.end);
     }
 
     private static List<Range<LocalDate>> split(

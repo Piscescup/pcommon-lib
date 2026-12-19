@@ -140,6 +140,27 @@ public final class UnicodeUtils {
     }
 
     /**
+     * Applies {@link #normalizeNFD(CharSequence)} and removes non-spacing,
+     * spacing combining and enclosing marks. Other code points remain in
+     * decomposed order. Marks can carry meaning in many writing systems.
+     *
+     * @param input the text to decompose
+     * @return the decomposed text with all Unicode mark categories removed
+     * @since 1.0.0
+     */
+    public static String stripCombiningMarks(CharSequence input) {
+        String text = normalizeNFD(input);
+        StringBuilder result = new StringBuilder(text.length());
+        text.codePoints().forEach(cp -> {
+            switch (Character.getType(cp)) {
+                case Character.NON_SPACING_MARK, Character.COMBINING_SPACING_MARK, Character.ENCLOSING_MARK -> { }
+                default -> result.appendCodePoint(cp);
+            }
+        });
+        return result.toString();
+    }
+
+    /**
      * Applies compatibility composition.
      *
      * @param input the text

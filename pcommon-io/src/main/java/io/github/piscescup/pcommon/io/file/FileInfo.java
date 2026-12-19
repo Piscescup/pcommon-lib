@@ -122,7 +122,17 @@ public record FileInfo(
             attributes.isRegularFile());
     }
 
-    static SeekableByteChannel openRegularFile(Path path) throws IOException {
+    /**
+     * Opens a regular file for reading without following a final symbolic link.
+     * The caller owns the channel. Ancestors must be checked separately when
+     * enforcing a directory boundary.
+     *
+     * @param path the regular file to open
+     * @return an open read-only channel
+     * @throws IOException if the file is not regular or cannot be opened
+     * @since 1.0.0
+     */
+    public static SeekableByteChannel openRegularFile(Path path) throws IOException {
         if (!Files.readAttributes(path, BasicFileAttributes.class, NOFOLLOW_LINKS).isRegularFile()) {
             throw new FileSystemException(path.toString(), null, "Expected a regular file");
         }

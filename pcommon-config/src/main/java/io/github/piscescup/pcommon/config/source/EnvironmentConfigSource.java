@@ -7,11 +7,13 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.UnaryOperator;
 
 import static java.util.Objects.requireNonNull;
 
 /**
- * Reads explicitly mapped environment variables with {@link System#getenv(String)}.
+ * Reads environment variables selected explicitly or by prefix.
+ * Each load uses {@link System#getenv(String)} for the selected names.
  * Each entry retains the requested variable name as its original key.
  *
  * <pre>{@code
@@ -22,6 +24,9 @@ import static java.util.Objects.requireNonNull;
  * }
  * }</pre>
  *
+ * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
+ * Name: <b>Yuantong Ren</b>
+ * @version 1.0.0
  * @since 1.0.0
  */
 public final class EnvironmentConfigSource implements ConfigSource {
@@ -50,6 +55,32 @@ public final class EnvironmentConfigSource implements ConfigSource {
             }
         }
         this.mappings = Collections.unmodifiableMap(copy);
+    }
+
+    /**
+     * Captures matching variable names in lexical order and maps their
+     * suffixes to configuration keys. Matching is case-sensitive. The full
+     * variable name is preserved in each origin.
+     *
+     * <pre>{@code
+     * var source = EnvironmentConfigSource.fromPrefix("APP_",
+     *     suffix -> suffix.toLowerCase(java.util.Locale.ROOT).replace('_', '.'));
+     * }</pre>
+     *
+     * @param prefix    the literal prefix to remove
+     * @param keyMapper the mapping applied once per selected suffix
+     * @return a source reading the mapped variables
+     * @throws IllegalArgumentException if two suffixes map to the same key
+     * @throws NullPointerException if an argument or mapped key is null
+     * @since 1.0.0
+     */
+    public static EnvironmentConfigSource fromPrefix(String prefix, UnaryOperator<String> keyMapper) {
+        requireNonNull(prefix, "prefix");
+        requireNonNull(keyMapper, "keyMapper");
+        var mappings = new LinkedHashMap<String, String>();
+        System.getenv().keySet().stream().filter(name -> name.startsWith(prefix)).sorted()
+            .forEach(name -> mappings.put(name, keyMapper.apply(name.substring(prefix.length()))));
+        return new EnvironmentConfigSource(mappings);
     }
 
     @Override

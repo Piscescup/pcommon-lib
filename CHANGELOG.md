@@ -4,6 +4,16 @@
 
 ### 新增功能
 
+- `pcommon-lang` 新增不可变的 `RangeSet` 和 `RangeMap`，支持区间合并、交集、差集、限定范围内的补集、按点查询和子区间映射。
+- `pcommon-function` 统一二至五元函数的 `tupled()` 和 `fromTupled(...)`，支持在独立参数和对应的 `Entry` 类型之间转换。
+- `pcommon-util` 新增区分成功值与业务错误的 `Result<T, E>` 和线程安全的 `Lazy<T>`。两者都允许成功值为 `null`，延迟初始化失败后可以重试。
+- `pcommon-config` 补充数字、时长、路径、URI、枚举和集合转换，支持组合转换、显式空白处理、批量校验、前缀视图和可选配置源。占位符插值默认关闭，启用后可以追溯引用来源。
+- `pcommon-text` 新增按 Unicode 码点计算的编辑距离和相似度、XML 与 CSV 转义、HTML 注释转义、HTML／Java／JSON 反转义、模板变量检查、组合标记移除和 ASCII slug 生成。
+- `pcommon-diff` 新增有编辑距离和时间上限的 Myers 列表差异、统一格式的逐行文本差异、集合与对象补丁。`ObjectDiffer.nested(...)` 可按层级路径报告字段变化。
+- `pcommon-io` 支持可复现的 ZIP 打包、有大小和压缩比限制的解压与只读预览。默认拒绝重复条目、链接和不安全路径，解压时保留已有文件。目录同步支持相对路径过滤，`FileChecksums.verify` 支持校验十六进制摘要。
+- `pcommon-time` 新增五字段和带秒的六字段 Cron 调度，跳过夏令时缺口，按实际时间顺序返回重复时刻。日期和时间区间支持合并、求空档和扣除。
+- `pcommon-collection` 新增按条件单遍分组，以及按下标惰性生成的组合、排列视图。
+- `pcommon-stream` 新增有序流多路归并、按条件丢弃前缀、带下标的流展开、允许空值的有序映射、按键去重分组和精确十进制统计。
 - 新增 [pcommon-bom](pcommon-bom/pom.xml)，统一管理各功能模块和 `pcommon-lib` 的版本。导入 BOM 后可以按需声明依赖，省略各模块的版本号。
 - 为 12 个功能模块和 `pcommon-lib` 补齐显式 JPMS `module-info.java` 描述符，统一声明 `provided` 作用域的 `org.jetbrains:annotations` 依赖，并补全缺失的 `package-info.java` 与文档。
 - 新增 [pcommon-dump](pcommon-dump/README.md)，提供有界不可变对象快照、属性过滤/重命名（`@DumpIgnore`、`@DumpName`）及纯文本/Markdown/HTML 输出。
@@ -44,7 +54,7 @@
 ### 迁移说明
 
 - `ConfigOrigin.Source` 移除 `order()`，调用 `ConfigOrigin.source(...)` 时请去掉序号参数。构建 `ConfigProperty` 时按优先级从低到高传入记录。
-- 开发版坐标由 `1.0-SNAPSHOT` 调整为 `1.0.0-SNAPSHOT`。从本地仓库使用时，重新执行 `mvn clean install`，同步更新应用里的依赖版本。
+- Maven 坐标统一使用 `1.0.0`。从本地仓库使用时，重新执行 `mvn clean install`，同步更新应用里的依赖版本。
 - `Difference<T>` 取代 `ChangeSet<K>`。`Diffable` 和 `Difference` 位于 `io.github.piscescup.pcommon.contract.diff` 包，请更新导入和类型声明并重新编译。`Diffable<T, D>` 仍允许任意结果类型。
 - `Difference<T>` 的 `created()`、`modified()`、`deleted()` 返回只读的 `Collection<? extends T>`。`size()` 计入重复元素，可通过 `hasChanges()` 判断是否有变化。需要 `Set<Path>` 的调用方可直接使用 `FileChangeSet`，其三个路径集合仍然只读且互斥。
 - 一至五元的 `Failable*Function` 和二至五元的 `Failable*Consumer` 将接收可抛异常回调的重载改名为 `andThenTry`。使用这些旧重载的调用方需改名并重新编译。普通回调继续用 `andThen`，原本只有一个重载的一元 `FailableConsumer.andThen` 保持不变。

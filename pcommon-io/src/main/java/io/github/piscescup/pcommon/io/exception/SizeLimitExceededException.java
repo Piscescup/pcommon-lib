@@ -4,11 +4,13 @@ import io.github.piscescup.pcommon.io.size.DataSize;
 
 import java.io.IOException;
 import java.io.Serial;
+import java.util.OptionalInt;
 
 /**
- * Signals that at least one byte was encountered beyond an inclusive size limit.
+ * Signals that an inclusive byte limit or an archive entry limit was exceeded.
+ * For count limits use {@link #entryLimit()} to obtain the permitted count.
  *
- * <p>Operations throw this exception as soon as overflow is detected by probing
+ * <p>Streaming byte operations can detect overflow by probing
  * one byte past the permitted limit; the full input length need not be known in
  * advance. The configured limit is stored as a primitive byte count and
  * exposed as a {@link DataSize} by {@link #limit()}.
@@ -47,6 +49,7 @@ public final class SizeLimitExceededException extends IOException {
      * The inclusive number of bytes permitted by the caller.
      */
     private final long limitBytes;
+    private final int maxEntries;
 
     /**
      * Creates an exception for the given byte limit.
@@ -56,10 +59,40 @@ public final class SizeLimitExceededException extends IOException {
     public SizeLimitExceededException(DataSize limit) {
         super("Input exceeds " + limit);
         limitBytes = limit.toBytes();
+        maxEntries = 0;
+    }
+
+    private SizeLimitExceededException(int maxEntries) {
+        super("Archive exceeds " + maxEntries + " entries");
+        limitBytes = 0;
+        this.maxEntries = maxEntries;
     }
 
     /**
-     * {@return the inclusive limit supplied to the operation}
+     * Reports a limit on the number of entries in an archive.
+     *
+     * @param maxEntries the positive entry limit
+     * @return the count limit exception
+     * @throws IllegalArgumentException if the limit is not positive
+     * @since 1.0.0
+     */
+    public static SizeLimitExceededException forEntryCount(int maxEntries) {
+        if (maxEntries <= 0) throw new IllegalArgumentException("Expected a positive entry limit");
+        return new SizeLimitExceededException(maxEntries);
+    }
+
+    /**
+     * Identifies an archive entry count violation independently of byte limits.
+     *
+     * @return the entry count limit, or empty for a byte limit
+     * @since 1.0.0
+     */
+    public OptionalInt entryLimit() {
+        return maxEntries == 0 ? OptionalInt.empty() : OptionalInt.of(maxEntries);
+    }
+
+    /**
+     * {@return the inclusive byte limit, or zero for an entry count violation}
      */
     public DataSize limit() {
         return DataSize.ofBytes(limitBytes);

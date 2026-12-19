@@ -46,6 +46,60 @@ public interface Escaper {
     }
 
     /**
+     * Escapes XML 1.0 character data, including carriage returns that an XML
+     * parser would otherwise normalize. Invalid XML characters are rejected.
+     *
+     * @return an escaper for text outside tags and CDATA sections
+     * @since 1.0.0
+     */
+    static Escaper xmlText() {
+        return input -> translate(input, cp -> xmlReplacement(cp, false));
+    }
+
+    /**
+     * Escapes XML 1.0 attribute values, including both quotes and whitespace
+     * subject to normalization. Invalid XML characters are rejected.
+     *
+     * @return an escaper for the inside of a quoted attribute
+     * @since 1.0.0
+     */
+    static Escaper xmlAttribute() {
+        return input -> translate(input, cp -> xmlReplacement(cp, true));
+    }
+
+    /**
+     * Quotes an RFC 4180 field containing commas, double quotes, CR or LF.
+     * Embedded quotes are doubled. No delimiter or line ending is appended.
+     *
+     * @return a CSV field escaper
+     * @since 1.0.0
+     */
+    static Escaper csvField() {
+        return input -> {
+            for (int i = 0; i < input.length(); i++) {
+                switch (input.charAt(i)) {
+                    case ',', '"', '\r', '\n' -> {
+                        return "\"" + input.replace("\"", "\"\"") + "\"";
+                    }
+                }
+            }
+            return input;
+        };
+    }
+
+    /**
+     * Encodes hyphens, angle brackets and ampersands in HTML comment text
+     * so the input cannot form a comment delimiter. HTML parsers leave these
+     * character references literal inside comments.
+     *
+     * @return an escaper for the contents of an HTML comment
+     * @since 1.0.0
+     */
+    static Escaper htmlComment() {
+        return input -> translate(input, cp -> cp == '-' ? "&#45;" : htmlReplacement(cp, false));
+    }
+
+    /**
      * {@return an escaper for the contents of a double-quoted Java string literal}
      */
     static Escaper javaString() {
@@ -74,6 +128,21 @@ public interface Escaper {
             case '"' -> attribute ? "&quot;" : null;
             case '\'' -> attribute ? "&#39;" : null;
             default -> null;
+        };
+    }
+
+    private static String xmlReplacement(int cp, boolean attribute) {
+        return switch (cp) {
+            case '\r' -> "&#13;";
+            case '\n' -> attribute ? "&#10;" : null;
+            case '\t' -> attribute ? "&#9;" : null;
+            case '\'' -> attribute ? "&apos;" : null;
+            default -> {
+                if (cp < 0x20 || (cp >= 0xd800 && cp <= 0xdfff) || cp == 0xfffe || cp == 0xffff) {
+                    throw new IllegalArgumentException("Invalid XML 1.0 character U+" + Integer.toHexString(cp));
+                }
+                yield htmlReplacement(cp, attribute);
+            }
         };
     }
 

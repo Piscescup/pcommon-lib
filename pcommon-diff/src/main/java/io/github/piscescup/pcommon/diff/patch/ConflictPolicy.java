@@ -1,7 +1,8 @@
 package io.github.piscescup.pcommon.diff.patch;
 
 /**
- * Policy controlling how {@link MapPatch} handles entries in a target map that
+ * Policy controlling how {@link MapPatch}, {@link SetPatch} and
+ * {@link ObjectPatch} handle entries or fields in a target that
  * differ from the recorded starting state.
  *
  * <p>Starting-state checks compare key presence separately from values and use

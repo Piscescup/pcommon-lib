@@ -1,10 +1,12 @@
 package io.github.piscescup.pcommon.stream;
 
+import io.github.piscescup.pcommon.function.ObjLongToObjFunction;
 import io.github.piscescup.pcommon.lang.pair.Pair;
 
 import java.util.*;
 import java.util.function.*;
 import java.util.stream.Gatherer;
+import java.util.stream.Stream;
 
 import static io.github.piscescup.pcommon.lang.validation.NullValidation.requireNonNull;
 
@@ -202,6 +204,81 @@ public final class MoreGatherers {
             if (chunk.elements != null && !downstream.isRejecting()) {
                 downstream.push(Collections.unmodifiableList(chunk.elements));
             }
+        });
+    }
+
+    /**
+     * Flattens a stream for each input, passing the element followed by its
+     * zero-based long index. Each nested stream is consumed sequentially and
+     * closed before the next input, including after downstream cancellation
+     * or failure. A null stream is treated as empty as in {@link Stream#flatMap}.
+     *
+     * <pre>{@code
+     * Stream.of("a", "b").gather(MoreGatherers.flatMapIndexed(
+     *     (value, index) -> Stream.of(value, value + index))).toList();
+     * // [a, a0, b, b1]
+     * }</pre>
+     *
+     * @param mapper maps an element and its index to a fresh stream
+     * @param <T>    the input element type
+     * @param <R>    the nested element type
+     * @return a sequential gatherer preserving encounter order
+     * @throws NullPointerException if the mapper is null
+     * @since 1.0.0
+     */
+    public static <T, R> Gatherer<T, ?, R> flatMapIndexed(
+        ObjLongToObjFunction<? super T, ? extends Stream<? extends R>> mapper
+    ) {
+        requireNonNull(mapper, "mapper");
+        return Gatherer.ofSequential(Index::new, (index, element, downstream) -> {
+            try (var nested = mapper.apply(element, index.next++)) {
+                // A short-circuiting terminal operation propagates demand through
+                // nested flatMap stages. A pull iterator can buffer a whole expansion.
+                return nested == null || nested.sequential().allMatch(downstream::push);
+            }
+        });
+    }
+
+    /**
+     * Drops the prefix before the first match, retaining that element and
+     * the rest of the input. If nothing matches, the result is empty.
+     *
+     * @param predicate the condition that ends dropping
+     * @param <T>       the element type
+     * @return a sequential gatherer that includes the first match
+     * @throws NullPointerException if the predicate is null
+     * @since 1.0.0
+     */
+    public static <T> Gatherer<T, ?, T> dropUntil(Predicate<? super T> predicate) {
+        return dropUntil(predicate, false);
+    }
+
+    /**
+     * Drops the prefix through and including the first match. Subsequent
+     * elements pass through without further predicate calls.
+     *
+     * @param predicate the condition identifying the last dropped element
+     * @param <T>       the element type
+     * @return a sequential gatherer that skips the first match
+     * @throws NullPointerException if the predicate is null
+     * @since 1.0.0
+     */
+    public static <T> Gatherer<T, ?, T> dropUntilInclusive(Predicate<? super T> predicate) {
+        return dropUntil(predicate, true);
+    }
+
+    private static <T> Gatherer<T, ?, T> dropUntil(Predicate<? super T> predicate, boolean inclusive) {
+        requireNonNull(predicate, "predicate");
+        class State {
+            boolean matched;
+        }
+        return Gatherer.ofSequential(State::new, (state, element, downstream) -> {
+            if (!state.matched) {
+                if (!predicate.test(element)) return true;
+                state.matched = true;
+                if (inclusive) return true;
+            }
+            return downstream.push(element);
         });
     }
 

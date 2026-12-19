@@ -2,8 +2,11 @@ package io.github.piscescup.pcommon.stream;
 
 import io.github.piscescup.pcommon.lang.pair.Pair;
 
+import java.math.BigDecimal;
 import java.util.*;
+import java.util.function.BinaryOperator;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
 
@@ -12,7 +15,7 @@ import static io.github.piscescup.pcommon.lang.validation.NullValidation.require
 /**
  * Collectors for ranking, counting and grouping elements in sequential or
  * parallel streams. Results are unmodifiable shallow snapshots, including
- * the lists inside grouped maps. Ordered streams retain encounter order
+ * the lists and sets inside grouped maps. Ordered streams retain encounter order
  * among ties and within groups.
  *
  * <pre>{@code
@@ -280,11 +283,53 @@ public final class MoreCollectors {
     public static <T, K, V> Collector<T, ?, Map<K, List<V>>> toListMultimap(
         Function<? super T, ? extends K> keyExtractor, Function<? super T, ? extends V> valueMapper
     ) {
+        return grouped(keyExtractor, valueMapper, ArrayList::new, Collections::unmodifiableList);
+    }
+
+    /**
+     * Groups elements by key, retaining distinct elements in first encounter
+     * order. Both null elements and null keys are permitted.
+     *
+     * @param keyExtractor extracts the grouping key
+     * @param <T>          the element type
+     * @param <K>          the key type
+     * @return a collector of unmodifiable sets in an unmodifiable map
+     * @since 1.0.0
+     */
+    public static <T, K> Collector<T, ?, Map<K, Set<T>>> toSetMultimap(
+        Function<? super T, ? extends K> keyExtractor
+    ) {
+        return toSetMultimap(keyExtractor, Function.identity());
+    }
+
+    /**
+     * Groups distinct mapped values by key, preserving the first occurrence
+     * of each key and each value within a key. Both mappers can return null.
+     *
+     * @param keyExtractor extracts the grouping key
+     * @param valueMapper  extracts each group's values
+     * @param <T>          the element type
+     * @param <K>          the key type
+     * @param <V>          the mapped value type
+     * @return a collector of immutable ordered groups
+     * @throws NullPointerException if a mapper is null
+     * @since 1.0.0
+     */
+    public static <T, K, V> Collector<T, ?, Map<K, Set<V>>> toSetMultimap(
+        Function<? super T, ? extends K> keyExtractor, Function<? super T, ? extends V> valueMapper
+    ) {
+        return grouped(keyExtractor, valueMapper, LinkedHashSet::new, Collections::unmodifiableSet);
+    }
+
+    private static <T, K, V, C extends Collection<V>> Collector<T, ?, Map<K, C>> grouped(
+        Function<? super T, ? extends K> keyExtractor, Function<? super T, ? extends V> valueMapper,
+        Supplier<C> group, Function<C, C> freeze
+    ) {
         requireNonNull(keyExtractor, "keyExtractor");
         requireNonNull(valueMapper, "valueMapper");
         return Collector.of(
-            LinkedHashMap<K, List<V>>::new,
-            (map, element) -> map.computeIfAbsent(keyExtractor.apply(element), key -> new ArrayList<>())
+            LinkedHashMap<K, C>::new,
+            (map, element) -> map.computeIfAbsent(keyExtractor.apply(element), key -> group.get())
                 .add(valueMapper.apply(element)),
             (left, right) -> {
                 right.forEach((key, values) -> left.merge(key, values, (first, second) -> {
@@ -294,9 +339,123 @@ public final class MoreCollectors {
                 return left;
             },
             map -> {
-                map.replaceAll((key, values) -> Collections.unmodifiableList(values));
+                map.replaceAll((key, values) -> freeze.apply(values));
                 return Collections.unmodifiableMap(map);
             }
         );
+    }
+
+    /**
+     * Collects entries in first-key order, permitting null keys and values.
+     * A duplicate key fails even if the existing value is null.
+     *
+     * @param keyMapper   extracts the map key
+     * @param valueMapper extracts the map value
+     * @param <T>         the element type
+     * @param <K>         the key type
+     * @param <V>         the value type
+     * @return a collector producing an unmodifiable ordered map
+     * @throws NullPointerException if a mapper is null
+     * @throws IllegalStateException during collection if a key is repeated
+     * @since 1.0.0
+     */
+    public static <T, K, V> Collector<T, ?, Map<K, V>> toMapOrdered(
+        Function<? super T, ? extends K> keyMapper, Function<? super T, ? extends V> valueMapper
+    ) {
+        return ordered(keyMapper, valueMapper, null);
+    }
+
+    /**
+     * Collects entries into an unmodifiable {@link LinkedHashMap} view.
+     * On a repeated key, the merge function receives the previous and incoming
+     * values, including nulls. A null result remains mapped and retains its
+     * original position. Parallel use requires an associative merge function.
+     *
+     * @param keyMapper     extracts the possibly null key
+     * @param valueMapper   extracts the possibly null value
+     * @param mergeFunction combines duplicate values in encounter order
+     * @param <T>           the element type
+     * @param <K>           the key type
+     * @param <V>           the value type
+     * @return a collector producing an unmodifiable ordered map
+     * @throws NullPointerException if a mapper or merge function is null
+     * @since 1.0.0
+     */
+    public static <T, K, V> Collector<T, ?, Map<K, V>> toMapOrdered(
+        Function<? super T, ? extends K> keyMapper, Function<? super T, ? extends V> valueMapper,
+        BinaryOperator<V> mergeFunction
+    ) {
+        return ordered(keyMapper, valueMapper, requireNonNull(mergeFunction, "mergeFunction"));
+    }
+
+    private static <T, K, V> Collector<T, ?, Map<K, V>> ordered(
+        Function<? super T, ? extends K> keys, Function<? super T, ? extends V> values, BinaryOperator<V> merge
+    ) {
+        requireNonNull(keys, "keyMapper");
+        requireNonNull(values, "valueMapper");
+        class Accumulator {
+            final Map<K, V> entries = new LinkedHashMap<>();
+
+            void put(K key, V value) {
+                if (entries.containsKey(key)) {
+                    if (merge == null) throw new IllegalStateException("Duplicate key " + key);
+                    value = merge.apply(entries.get(key), value);
+                }
+                entries.put(key, value);
+            }
+
+            Accumulator combine(Accumulator other) {
+                other.entries.forEach(this::put);
+                return this;
+            }
+        }
+        return Collector.of(Accumulator::new, (acc, item) -> acc.put(keys.apply(item), values.apply(item)),
+            Accumulator::combine, acc -> Collections.unmodifiableMap(acc.entries));
+    }
+
+    /**
+     * Computes a count, exact sum, numerical minimum and maximum, and an
+     * average with configurable rounding. Empty input produces an empty
+     * {@link BigDecimalSummary} with a zero sum. Ties retain the first value.
+     *
+     * @param mapper maps each input to a non-null decimal
+     * @param <T>    the element type
+     * @return a collector that supports ordered parallel reduction
+     * @throws NullPointerException if the mapper or a mapped decimal is null
+     * @throws ArithmeticException if the count overflows a long
+     * @since 1.0.0
+     */
+    public static <T> Collector<T, ?, BigDecimalSummary> summarizingBigDecimal(
+        Function<? super T, ? extends BigDecimal> mapper
+    ) {
+        requireNonNull(mapper, "mapper");
+        class Stats {
+            long count;
+            BigDecimal sum = BigDecimal.ZERO;
+            BigDecimal min;
+            BigDecimal max;
+
+            void add(T element) {
+                BigDecimal value = requireNonNull(mapper.apply(element), "decimal");
+                update(1, value, value, value);
+            }
+
+            void update(long n, BigDecimal total, BigDecimal low, BigDecimal high) {
+                sum = count == 0 ? total : sum.add(total);
+                count = Math.addExact(count, n);
+                if (min == null || low.compareTo(min) < 0) min = low;
+                if (max == null || high.compareTo(max) > 0) max = high;
+            }
+
+            Stats combine(Stats other) {
+                if (other.count != 0) update(other.count, other.sum, other.min, other.max);
+                return this;
+            }
+
+            BigDecimalSummary finish() {
+                return new BigDecimalSummary(count, sum, Optional.ofNullable(min), Optional.ofNullable(max));
+            }
+        }
+        return Collector.of(Stats::new, Stats::add, Stats::combine, Stats::finish);
     }
 }

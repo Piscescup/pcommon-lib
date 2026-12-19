@@ -22,7 +22,7 @@ import java.util.function.Function;
  * ({@link #andThen(Function)}), partial application ({@link #apply(Object)},
  * {@link #apply(Object, Object)}), currying and uncurrying ({@link #curried()},
  * {@link #fromCurried(Function)}), {@link TriEntry} adaptation
- * ({@link #tupled()}), argument reversal ({@link #reversed()}), factories
+ * ({@link #tupled()}, {@link #fromTupled(Function)}), argument reversal ({@link #reversed()}), factories
  * ({@link #constant(Object)}, {@link #of(TriFunction)},
  * {@link #narrow(TriFunction)}), and thread-safe memoization
  * ({@link #memorized()}).
@@ -114,6 +114,26 @@ public interface TriFunction<X1, X2, X3, Y> {
      */
     default Function<TriEntry<X1, X2, X3>, Y> tupled() {
         return entry -> apply(entry.x1(), entry.x2(), entry.x3());
+    }
+
+    /**
+     * Adapts a function of a {@link TriEntry} to separate arguments.
+     * Each invocation passes a new entry to the supplied function.
+     *
+     * @param tupled the function accepting the entry
+     * @param <X1>   the first argument type
+     * @param <X2>   the second argument type
+     * @param <X3>   the third argument type
+     * @param <Y>    the result type
+     * @return the adapted function
+     * @throws NullPointerException if {@code tupled} is null
+     * @since 1.0.0
+     */
+    static <X1, X2, X3, Y> TriFunction<X1, X2, X3, Y> fromTupled(
+        Function<? super TriEntry<X1, X2, X3>, ? extends Y> tupled
+    ) {
+        NullValidation.requireNonNull(tupled);
+        return (x1, x2, x3) -> tupled.apply(new TriEntry<>(x1, x2, x3));
     }
 
     /**

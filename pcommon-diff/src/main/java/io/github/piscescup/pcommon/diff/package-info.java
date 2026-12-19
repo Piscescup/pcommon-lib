@@ -7,6 +7,11 @@
  * and must remain stable. A detailed difference can be filtered, reversed or
  * applied as a {@link io.github.piscescup.pcommon.diff.patch.MapPatch}.
  *
+ * <p>{@link io.github.piscescup.pcommon.diff.ListDiff} compares ordered
+ * sequences with bounded Myers search. Line-oriented edits from
+ * {@link io.github.piscescup.pcommon.diff.TextDiff} can be rendered by
+ * {@link io.github.piscescup.pcommon.diff.UnifiedDiffFormatter}.
+ *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0

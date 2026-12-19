@@ -305,6 +305,66 @@ public final class StreamUtils {
         }.stream(rows, columns);
     }
 
+    /**
+     * Lazily merges sorted streams using the supplied order. Equal elements
+     * are taken from the earlier input first. Null elements work with a
+     * comparator that accepts them. Each input must already be sorted.
+     *
+     * <p>The first request reads at most one element from each stream.
+     * Subsequent requests replenish only the last selected stream. Closing
+     * the result closes every input in collection order, even after a short
+     * circuit. Use try-with-resources for streams backed by I/O.
+     *
+     * <pre>{@code
+     * try (var merged = StreamUtils.mergeSorted(
+     *         List.of(Stream.of(1, 4), Stream.of(2, 3)), Integer::compare)) {
+     *     merged.toList(); // [1, 2, 3, 4]
+     * }
+     * }</pre>
+     *
+     * @param streams    distinct unused streams in tie-breaking order
+     * @param comparator the ordering shared by all inputs
+     * @param <T>        the element type
+     * @return a sequential stream with O(k) buffering and O(log k) work per result
+     * @throws NullPointerException if an input or the comparator is null
+     * @throws IllegalStateException if an input is already used
+     * @since 1.0.0
+     */
+    public static <T> Stream<T> mergeSorted(Collection<? extends Stream<? extends T>> streams,
+                                             Comparator<? super T> comparator) {
+        requireNonNull(streams, "streams");
+        requireNonNull(comparator, "comparator");
+        var inputs = new ArrayList<Input<? extends T>>(streams.size());
+        for (var stream : streams) inputs.add(new Input<>(stream));
+        record Head<E>(int source, E value) { }
+        var heap = new PriorityQueue<Head<T>>((first, second) -> {
+            int order = comparator.compare(first.value(), second.value());
+            return order != 0 ? order : Integer.compare(first.source(), second.source());
+        });
+        return new OrderedSource<T>() {
+            private int refill = -1;
+
+            private void load(int index) {
+                var input = inputs.get(index);
+                if (input.hasNext()) heap.add(new Head<>(index, input.next()));
+            }
+
+            @Override
+            boolean advance(Consumer<? super T> action) {
+                if (refill < 0) {
+                    for (int i = 0; i < inputs.size(); i++) load(i);
+                } else {
+                    load(refill);
+                }
+                var head = heap.poll();
+                if (head == null) return false;
+                refill = head.source();
+                action.accept(head.value());
+                return true;
+            }
+        }.stream(inputs.toArray(Input<?>[]::new));
+    }
+
     private static <R> Stream<R> zipInputs(Supplier<R> mapper, Input<?>... inputs) {
         return new OrderedSource<R>() {
             @Override
@@ -365,11 +425,23 @@ public final class StreamUtils {
             return null;
         }
 
-        Stream<T> stream(Input<?>... inputs) {
-            Stream<T> result = StreamSupport.stream(this, false);
+        // Chaining thousands of onClose handlers can exhaust the call stack.
+        private static void closeAll(Input<?>[] inputs) {
+            Throwable first = null;
             for (var input : inputs) {
-                result = result.onClose(input.source::close);
+                try {
+                    input.source.close();
+                } catch (RuntimeException | Error failure) {
+                    if (first == null) first = failure;
+                    else if (failure != first) first.addSuppressed(failure);
+                }
             }
+            if (first instanceof RuntimeException failure) throw failure;
+            if (first instanceof Error failure) throw failure;
+        }
+
+        Stream<T> stream(Input<?>... inputs) {
+            Stream<T> result = StreamSupport.stream(this, false).onClose(() -> closeAll(inputs));
             try {
                 for (var input : inputs) input.open();
                 return result;

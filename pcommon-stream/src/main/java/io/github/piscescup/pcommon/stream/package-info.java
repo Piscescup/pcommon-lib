@@ -4,7 +4,9 @@
  * transforms elements within a pipeline, and
  * {@link io.github.piscescup.pcommon.stream.MoreCollectors} collects the results.
  *
- * <p>For example, compute the two largest gaps between consecutive readings:
+ * <p>Merge sorted inputs with {@link io.github.piscescup.pcommon.stream.StreamUtils#mergeSorted}.
+ * Decimal reductions produce an immutable {@link io.github.piscescup.pcommon.stream.BigDecimalSummary}.
+ * The following example computes the two largest gaps between consecutive readings.
  * <pre>{@code
  * var gaps = Stream.of(10, 15, 23, 30)
  *         .gather(MoreGatherers.pairwise((previous, current) -> current - previous))

@@ -4,7 +4,8 @@
  * <ul>
  *     <li>{@link io.github.piscescup.pcommon.text.format.TextTemplate} compiles
  *         {@code ${name}} and {@code ${name:default}} placeholders (or custom
- *         delimiters) once for thread-safe repeated rendering.</li>
+ *         delimiters) once for repeated rendering. It lists required names and
+ *         can report every missing variable before rendering.</li>
  *     <li>{@link io.github.piscescup.pcommon.text.format.StringFormatter}
  *         formats sequential {@code {}} and indexed {@code {0}} placeholders in
  *         a single pass with backslash escaping.</li>
