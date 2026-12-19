@@ -3,7 +3,8 @@
  *
  * <ul>
  *     <li>{@link io.github.piscescup.pcommon.collect.CollectionUtils} searches and counts elements.</li>
- *     <li>{@link io.github.piscescup.pcommon.collect.ListUtils} partitions, pairs and rearranges lists.</li>
+ *     <li>{@link io.github.piscescup.pcommon.collect.ListUtils} partitions and pairs lists
+ *         and exposes lazy combinations and permutations.</li>
  *     <li>{@link io.github.piscescup.pcommon.collect.SetUtils} combines sets and enumerates subsets.</li>
  *     <li>{@link io.github.piscescup.pcommon.collect.MapUtils} indexes elements and transforms mappings.</li>
  * </ul>

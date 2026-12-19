@@ -34,7 +34,7 @@ A modular Java 25 utility library with zero third-party runtime dependencies. De
 
 ## Installation
 
-Requires **JDK 25** and **Maven 3.9+**. Because the current development version is `1.0.0-SNAPSHOT`, install the parent POM and modules into your local Maven repository first (check `mvn -version` to confirm JDK 25 is active):
+Version `1.0.0` targets **JDK 25**. To build from source, use **Maven 3.9+**. Confirm that Maven runs on JDK 25 and install the parent POM and modules into your local Maven repository.
 
 ```shell
 mvn -version
@@ -49,7 +49,7 @@ Add the aggregate module to pull in all feature JARs transitively, or replace `p
 <dependency>
     <groupId>io.github.piscescup</groupId>
     <artifactId>pcommon-lib</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
+    <version>1.0.0</version>
 </dependency>
 ```
 
@@ -63,7 +63,7 @@ Import `pcommon-bom` once in your project's `dependencyManagement`, then declare
         <dependency>
             <groupId>io.github.piscescup</groupId>
             <artifactId>pcommon-bom</artifactId>
-            <version>1.0.0-SNAPSHOT</version>
+            <version>1.0.0</version>
             <type>pom</type>
             <scope>import</scope>
         </dependency>
@@ -85,13 +85,13 @@ Import `pcommon-bom` once in your project's `dependencyManagement`, then declare
 ### Gradle (Kotlin DSL)
 
 ```kotlin
-implementation("io.github.piscescup:pcommon-lib:1.0.0-SNAPSHOT")
+implementation("io.github.piscescup:pcommon-lib:1.0.0")
 ```
 
 To select individual modules with the BOM, use Gradle's `platform` support.
 
 ```kotlin
-implementation(platform("io.github.piscescup:pcommon-bom:1.0.0-SNAPSHOT"))
+implementation(platform("io.github.piscescup:pcommon-bom:1.0.0"))
 implementation("io.github.piscescup:pcommon-text")
 implementation("io.github.piscescup:pcommon-time")
 ```

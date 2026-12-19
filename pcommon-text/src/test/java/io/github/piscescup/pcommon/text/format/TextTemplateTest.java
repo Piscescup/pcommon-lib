@@ -72,4 +72,24 @@ class TextTemplateTest {
         assertThrows(IllegalArgumentException.class, () -> template.render(Map.of()));
         assertThrows(IllegalArgumentException.class, () -> template.render(key -> null));
     }
+
+    @Test
+    void listsNamesAndReportsEveryMissingVariableBeforeRendering() {
+        var template = TextTemplate.of("${a:ok}${b}${a}${c:}${b}${d}\\${literal}");
+        assertEquals(java.util.List.of("a", "b", "c", "d"), java.util.List.copyOf(template.placeholderNames()));
+        assertEquals(java.util.List.of("a", "b", "d"), java.util.List.copyOf(template.requiredPlaceholderNames()));
+        var values = new java.util.HashMap<String, Object>();
+        values.put("b", null);
+        values.put("d", 4);
+        assertEquals(java.util.List.of("a", "b"), java.util.List.copyOf(template.missingVariables(values)));
+        var failure = assertThrows(IllegalArgumentException.class, () -> template.renderStrict(values));
+        assertEquals("Missing variables a, b", failure.getMessage());
+        assertThrows(UnsupportedOperationException.class, () -> template.placeholderNames().clear());
+        assertThrows(UnsupportedOperationException.class, () -> template.requiredPlaceholderNames().clear());
+        assertThrows(UnsupportedOperationException.class, () -> template.missingVariables(values).clear());
+        values.put("a", "");
+        values.put("b", 2);
+        assertEquals("224${literal}", template.renderStrict(values));
+        assertThrows(NullPointerException.class, () -> TextTemplate.of("").renderStrict(null));
+    }
 }

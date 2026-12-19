@@ -4,7 +4,7 @@
 
 ## 版本规则
 
-- 开发版只修改[根 POM](pom.xml) 中的 `revision`，当前为 `1.0.0-SNAPSHOT`。父子 POM 使用 `${revision}`，模块间依赖使用 `${project.version}`。
+- 项目默认版本由[根 POM](pom.xml) 中的 `revision` 统一指定，当前为 `1.0.0`。父子 POM 使用 `${revision}`，模块间依赖使用 `${project.version}`。
 - 新增功能模块时，同步更新 [pcommon-lib](pcommon-lib/pom.xml) 的依赖和 [pcommon-bom](pcommon-bom/pom.xml) 的 `dependencyManagement`。BOM 使用 Flatten 的 `bom` 模式，发布时只管理本项目的功能模块和聚合包。
 - 发布时用 `"-Drevision=1.0.0"` 覆盖版本。Flatten 插件生成供安装和发布使用的 `.flattened-pom.xml`。无需批量替换或提交生成的 POM。参见 [Maven 多模块版本管理](https://maven.apache.org/guides/mini/guide-maven-ci-friendly.html)。
 - 正式版采用 `主版本.次版本.修订号`，分别对应不兼容变更、向后兼容的新功能和修复。标签采用 `v1.0.0` 格式。发布前更新 [CHANGELOG](CHANGELOG.md)，注明兼容性变化、迁移步骤和发布日期。

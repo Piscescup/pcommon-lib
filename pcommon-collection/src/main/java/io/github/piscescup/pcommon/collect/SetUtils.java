@@ -147,7 +147,14 @@ public final class SetUtils {
 
         @Override
         public boolean contains(Object candidate) {
-            return candidate instanceof Set<?> subset && snapshot.containsAll(subset);
+            if (!(candidate instanceof Set<?> subset) || subset.size() > snapshot.size()) return false;
+            // Sets using identity or a custom comparator can contain equal elements.
+            // Every generated subset has distinct elements under ordinary equality.
+            var seen = HashSet.newHashSet(subset.size());
+            for (var element : subset) {
+                if (!snapshot.contains(element) || !seen.add(element)) return false;
+            }
+            return true;
         }
 
         @Override

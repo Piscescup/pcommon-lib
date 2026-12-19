@@ -50,8 +50,8 @@ import java.util.function.Function;
  * int same = cached.andThen(n -> n * 2).apply(1, 2, 3, 4); // 20
  * }</pre>
  *
- * @apiNote Unlike {@link BinFunction} and {@link TriFunction}, this interface
- * does not define {@code tupled()} or {@code fromCurried(...)}.
+ * @apiNote Use {@link #tupled()} and {@link #fromTupled(Function)} to convert
+ * between separate arguments and a single {@link QuadEntry}.
  * @param <X1> the type of the first argument to the function
  * @param <X2> the type of the second argument to the function
  * @param <X3> the type of the third argument to the function
@@ -118,6 +118,38 @@ public interface QuadFunction<X1, X2, X3, X4, Y> {
     default <V> QuadFunction<X1, X2, X3, V, Y> composeX4(Function<? super V, ? extends X4> before) {
         NullValidation.requireNonNull(before);
         return (x1, x2, x3, x4) -> apply(x1, x2, x3, before.apply(x4));
+    }
+
+    /**
+     * Adapts this function to a unary function accepting a {@link QuadEntry}.
+     * Each component is passed through unchanged, including null values.
+     *
+     * @return a function that unpacks the entry in declaration order
+     * @since 1.0.0
+     */
+    default Function<QuadEntry<X1, X2, X3, X4>, Y> tupled() {
+        return entry -> apply(entry.x1(), entry.x2(), entry.x3(), entry.x4());
+    }
+
+    /**
+     * Adapts a function of a {@link QuadEntry} to separate arguments.
+     * Each invocation passes a new entry to the supplied function.
+     *
+     * @param tupled the function accepting the entry
+     * @param <X1>   the first argument type
+     * @param <X2>   the second argument type
+     * @param <X3>   the third argument type
+     * @param <X4>   the fourth argument type
+     * @param <Y>    the result type
+     * @return the adapted function
+     * @throws NullPointerException if {@code tupled} is null
+     * @since 1.0.0
+     */
+    static <X1, X2, X3, X4, Y> QuadFunction<X1, X2, X3, X4, Y> fromTupled(
+        Function<? super QuadEntry<X1, X2, X3, X4>, ? extends Y> tupled
+    ) {
+        NullValidation.requireNonNull(tupled);
+        return (x1, x2, x3, x4) -> tupled.apply(new QuadEntry<>(x1, x2, x3, x4));
     }
 
     /**

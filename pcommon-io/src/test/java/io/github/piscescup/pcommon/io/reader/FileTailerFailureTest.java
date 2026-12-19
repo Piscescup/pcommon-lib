@@ -47,6 +47,32 @@ class FileTailerFailureTest {
     }
 
     @Test
+    void replayingAnExpandingDecoderDiscardsAllHistoricalLines() throws IOException {
+        var path = Files.writeString(directory.resolve("history.log"), "x".repeat(20_000));
+        try (var tailer = FileTailer.builder().startAtEnd().charset(new OneLinePerByte()).open(path)) {
+            assertTrue(tailer.poll().isEmpty());
+            Files.writeString(path, "ab", APPEND);
+            assertEquals(List.of(new Line(1, "a"), new Line(2, "b")), tailer.poll());
+        }
+    }
+
+    @Test
+    void reportsTruncationDuringDecoderInitialization() throws IOException {
+        var file = Files.writeString(directory.resolve("history.log"), "a".repeat(128));
+        var fs = new FaultFileSystem(directory) {
+            @Override
+            public SeekableByteChannel newByteChannel(Path path, Set<? extends OpenOption> options,
+                                                      FileAttribute<?>... attrs) throws IOException {
+                Files.writeString(file, "");
+                return super.newByteChannel(path, options, attrs);
+            }
+        };
+        var builder = FileTailer.builder().startAtEnd().charset(new OneLinePerByte());
+        var failure = assertThrows(IOException.class, () -> builder.open(fs.wrap(file)));
+        assertTrue(failure.getMessage().contains("truncated"));
+    }
+
+    @Test
     void closingFromACallbackStopsEvenWhenTheDecoderHasMoreOutput() throws IOException {
         var file = Files.writeString(directory.resolve("stop.log"), "a".repeat(20_000));
         var tailer = FileTailer.builder().charset(new OneLinePerByte()).open(file);

@@ -9,6 +9,7 @@ import java.nio.CharBuffer;
 import java.nio.channels.SeekableByteChannel;
 import java.nio.charset.Charset;
 import java.nio.charset.CharsetDecoder;
+import java.nio.charset.CoderResult;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
@@ -18,6 +19,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -56,6 +58,9 @@ import static java.util.Objects.requireNonNull;
  * @since 1.0.0
  */
 public final class FileTailer implements Closeable {
+    private static final Set<Charset> SAMPLE_CHARSETS = Set.of(US_ASCII, ISO_8859_1, UTF_8,
+        UTF_16, UTF_16BE, UTF_16LE, UTF_32, UTF_32BE, UTF_32LE);
+
     private final Path path;
     private final CharsetDecoder decoder;
     private final int limit;
@@ -208,13 +213,11 @@ public final class FileTailer implements Closeable {
             channel.position(position);
             // Stop at the size observed for this poll even if writers keep appending.
             while (position < attrs.size() && stopped.getCount() != 0) {
-                bytes.limit(bytes.position() + (int) Math.min(bytes.remaining(), attrs.size() - position));
-                int n = channel.read(bytes);
+                int n = readChunk(channel, attrs.size() - position);
                 if (n < 0) {
                     reset();
                     return;
                 }
-                if (n == 0) throw new IOException("Unable to make progress while decoding " + path);
                 position += n;
                 bytes.flip();
                 decode(action);
@@ -227,23 +230,54 @@ public final class FileTailer implements Closeable {
         }
     }
 
+    private int readChunk(SeekableByteChannel channel, long remaining) throws IOException {
+        bytes.limit(bytes.position() + (int) Math.min(bytes.remaining(), remaining));
+        int n = channel.read(bytes);
+        if (n == 0) throw new IOException("Unable to make progress while decoding " + path);
+        return n;
+    }
+
     private void resumeAtEnd(SeekableByteChannel channel) throws IOException {
         skipLeadingBom = false;
-        // Prime the decoder from the real start, even when the BOM is
-        // outside the tail sample. Never scan the entire existing log.
-        var charset = decoder.charset();
-        if (position > sample.length && (charset.equals(UTF_16) || charset.equals(UTF_32))) {
-            decoder.decode(ByteBuffer.wrap(readAt(channel, 0, 4)), chars.clear(), false);
-        }
-        // The sample may begin mid-character. Only the last character
-        // matters, and newly appended bytes must still be decoded strictly.
+        // Ignore malformed history, but decode every new byte strictly.
         decoder.onMalformedInput(REPLACE).onUnmappableCharacter(REPLACE);
         try {
-            decoder.decode(ByteBuffer.wrap(sample), chars.clear(), false);
+            parser = new LineParser(limit, primeDecoder(channel));
         } finally {
+            bytes.clear();
             decoder.onMalformedInput(REPORT).onUnmappableCharacter(REPORT);
         }
-        parser = new LineParser(limit, chars.position() > 0 && chars.get(chars.position() - 1) == '\r');
+    }
+
+    private boolean primeDecoder(SeekableByteChannel channel) throws IOException {
+        var charset = decoder.charset();
+        if (SAMPLE_CHARSETS.contains(charset)) {
+            // Restore byte order even when the BOM is outside the sample.
+            if (position > sample.length && (charset.equals(UTF_16) || charset.equals(UTF_32))) {
+                decoder.decode(ByteBuffer.wrap(readAt(channel, 0, 4)), chars.clear(), false);
+            }
+            decoder.decode(ByteBuffer.wrap(sample), chars.clear(), false);
+            return chars.position() > 0 && chars.get(chars.position() - 1) == '\r';
+        }
+
+        // A shift sequence (e.g. ISO-2022-JP) can precede the sample by any
+        // distance. Replay only the initial bytes, without accumulating lines.
+        channel.position(0);
+        boolean afterCr = false;
+        for (long remaining = position; remaining > 0;) {
+            int n = readChunk(channel, remaining);
+            if (n < 0) throw new IOException("File truncated while decoding history: " + path);
+            remaining -= n;
+            bytes.flip();
+            CoderResult result;
+            do {
+                result = decodeBlock();
+                if (result.isError()) result.throwException();
+                if (chars.hasRemaining()) afterCr = chars.get(chars.limit() - 1) == '\r';
+            } while (result.isOverflow());
+            bytes.compact();
+        }
+        return afterCr;
     }
 
     private byte[] sample(SeekableByteChannel channel) throws IOException {
@@ -262,12 +296,20 @@ public final class FileTailer implements Closeable {
         return buffer.array();
     }
 
+    private CoderResult decodeBlock() throws IOException {
+        chars.clear();
+        int before = bytes.position();
+        var result = decoder.decode(bytes, chars, false);
+        chars.flip();
+        if (result.isOverflow() && !chars.hasRemaining() && bytes.position() == before) {
+            throw new IOException("Decoder made no progress");
+        }
+        return result;
+    }
+
     private void decode(FailableConsumer<? super Line, ? extends IOException> action) throws IOException {
         while (true) {
-            chars.clear();
-            int before = bytes.position();
-            var result = decoder.decode(bytes, chars, false);
-            chars.flip();
+            var result = decodeBlock();
             while (chars.hasRemaining() && stopped.getCount() != 0) {
                 char value = chars.get();
                 if (skipLeadingBom) {
@@ -279,9 +321,6 @@ public final class FileTailer implements Closeable {
             }
             if (result.isError()) result.throwException();
             if (result.isUnderflow() || stopped.getCount() == 0) return;
-            if (chars.limit() == 0 && bytes.position() == before) {
-                throw new IOException("Decoder made no progress");
-            }
         }
     }
 
@@ -325,6 +364,10 @@ public final class FileTailer implements Closeable {
          * Ignores the current contents of an existing file. The initial end
          * must be a character boundary. An LF completing an existing CRLF
          * is skipped. New files are read from the beginning.
+         *
+         * <p>For {@link java.nio.charset.StandardCharsets} a short sample
+         * and the byte order mark suffice. Other charsets may maintain
+         * shift state, so opening reads the history once in bounded chunks.
          *
          * @return this builder
          */

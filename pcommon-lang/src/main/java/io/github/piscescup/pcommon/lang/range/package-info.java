@@ -11,6 +11,10 @@
  * {@link io.github.piscescup.pcommon.lang.range.Range#empty()} or
  * {@link io.github.piscescup.pcommon.lang.range.Range#all()}.</p>
  *
+ * <p>{@link io.github.piscescup.pcommon.lang.range.RangeSet} merges
+ * connected ranges. {@link io.github.piscescup.pcommon.lang.range.RangeMap}
+ * keeps adjacent mappings distinct and rejects overlaps.
+ *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0

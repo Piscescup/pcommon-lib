@@ -13,24 +13,48 @@ import static java.util.Objects.requireNonNull;
 
 /**
  * Reads the current JVM system properties on each call to {@link #load()}.
- * Property names are used unchanged as both configuration and original keys.
+ * An optional prefix is stripped from mapped keys. Original keys always
+ * retain the full property name.
  *
  * <pre>{@code
  * var jvm = new SystemPropertiesConfigSource(Set.of("server.port"));
  * var entries = jvm.load(); // includes server.port when set, e.g. with -Dserver.port=9090
  * }</pre>
  *
+ * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
+ * Name: <b>Yuantong Ren</b>
+ * @version 1.0.0
  * @since 1.0.0
  */
 public final class SystemPropertiesConfigSource implements ConfigSource {
     private final Set<String> keys;
+    private final String prefix;
 
     /**
      * Selects all string properties, including inherited property defaults.
      * Their iteration order is unspecified.
      */
     public SystemPropertiesConfigSource() {
+        this("");
+    }
+
+    private SystemPropertiesConfigSource(String prefix) {
         keys = null;
+        this.prefix = requireNonNull(prefix, "prefix");
+    }
+
+    /**
+     * Selects properties by a case-sensitive prefix on each load.
+     * Configuration keys omit that prefix, including in a later snapshot
+     * containing newly added properties.
+     *
+     * @param prefix the literal prefix to remove
+     * @return a source selecting matching string properties
+     * @throws NullPointerException if the prefix is null
+     * @since 1.0.0
+     */
+    public static SystemPropertiesConfigSource fromPrefix(String prefix) {
+        return new SystemPropertiesConfigSource(prefix);
     }
 
     /**
@@ -49,6 +73,7 @@ public final class SystemPropertiesConfigSource implements ConfigSource {
             }
         }
         this.keys = Collections.unmodifiableSet(copy);
+        prefix = "";
     }
 
     @Override
@@ -67,9 +92,10 @@ public final class SystemPropertiesConfigSource implements ConfigSource {
         var selected = keys == null ? properties.stringPropertyNames() : keys;
         var entries = LinkedHashMap.<String, ConfigEntry>newLinkedHashMap(selected.size());
         for (String key : selected) {
+            if (!key.startsWith(prefix)) continue;
             String value = properties.getProperty(key);
             if (value != null) {
-                entries.put(key, new ConfigEntry(value, ConfigOrigin.source(name(), key)));
+                entries.put(key.substring(prefix.length()), new ConfigEntry(value, ConfigOrigin.source(name(), key)));
             }
         }
         return Collections.unmodifiableMap(entries);

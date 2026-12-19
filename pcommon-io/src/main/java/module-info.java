@@ -1,10 +1,13 @@
 /**
  * Provides bounded file and resource I/O, atomic writes, exact byte-size
- * arithmetic and formatting, lexical filename and path helpers, reusable file
+ * arithmetic and formatting, bounded ZIP archives, lexical filename and path helpers, reusable file
  * queries and statistics, verified transfers, file splitting and merging,
  * directory snapshots/comparison/watching/synchronization, stream decorators
  * and charset adapters, and BOM/line/reverse/tail text readers.
  *
+ * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
+ * Name: <b>Yuantong Ren</b>
+ * @version 1.0.0
  * @since 1.0.0
  */
 module io.github.piscescup.pcommon.io {
@@ -14,6 +17,7 @@ module io.github.piscescup.pcommon.io {
     requires static org.jetbrains.annotations;
 
     exports io.github.piscescup.pcommon.io;
+    exports io.github.piscescup.pcommon.io.archive;
     exports io.github.piscescup.pcommon.io.exception;
     exports io.github.piscescup.pcommon.io.file;
     exports io.github.piscescup.pcommon.io.reader;

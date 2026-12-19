@@ -4,6 +4,9 @@
  * snapshots, filtering, reversal, and reversible map patches with conflict
  * detection.
  *
+ * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
+ * Name: <b>Yuantong Ren</b>
+ * @version 1.0.0
  * @since 1.0.0
  */
 module io.github.piscescup.pcommon.diff {

@@ -2,6 +2,7 @@ package io.github.piscescup.pcommon.lang.range;
 
 import java.math.BigInteger;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Objects;
 
 import static io.github.piscescup.pcommon.lang.range.BoundType.CLOSED;
@@ -468,10 +469,53 @@ public final class Range<T> {
         return new Range<>(start, end, comparator);
     }
 
-    private void requireCompatible(Range<T> other) {
-        if (other.comparator != null && !comparator.equals(other.comparator)) {
+    // Both range collections use the very same cuts as the scalar operators.
+    // Empty and universal intervals do not impose an ordering.
+    void requireCompatible(Range<T> other) {
+        if (comparator != null && other.comparator != null && !comparator.equals(other.comparator)) {
             throw new IllegalArgumentException("Ranges must use the same ordering");
         }
+    }
+
+    int compareLower(Range<T> other) {
+        return lower.compare(other.lower, comparator);
+    }
+
+    int compareUpper(Range<T> other) {
+        return upper.compare(other.upper, comparator);
+    }
+
+    // These comparisons take two nonempty, compatible ranges. In particular,
+    // a gap between cuts may contain no representable integer.
+    boolean precedes(Range<T> other) {
+        return !other.lower.hasValuesBefore(upper, comparator);
+    }
+
+    boolean hasGapBefore(Range<T> other) {
+        return upper.hasValuesBefore(other.lower, comparator);
+    }
+
+    Range<T> below() {
+        return hasLowerBound() ? create(Cut.belowAll(), lower, comparator) : empty();
+    }
+
+    Range<T> above() {
+        return hasUpperBound() ? create(upper, Cut.aboveAll(), comparator) : empty();
+    }
+
+    // Binary search over nonempty, disjoint ranges in lower-bound order.
+    static <T> Range<T> containing(List<Range<T>> ranges, T value) {
+        if (value == null) return null;
+        int low = 0;
+        int high = ranges.size();
+        while (low < high) {
+            int mid = (low + high) >>> 1;
+            Range<T> range = ranges.get(mid);
+            if (!range.lower.before(value, range.comparator)) high = mid;
+            else if (range.upper.before(value, range.comparator)) low = mid + 1;
+            else return range;
+        }
+        return null;
     }
 
     @Override

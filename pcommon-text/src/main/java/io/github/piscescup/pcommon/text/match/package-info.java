@@ -8,6 +8,8 @@
  *     <li>{@link io.github.piscescup.pcommon.text.match.WildcardMatcher}
  *         compiles glob-style {@code *} and {@code ?} patterns using an
  *         iterative polynomial-time algorithm without regular expressions.</li>
+ *     <li>{@link io.github.piscescup.pcommon.text.match.StringSimilarity}
+ *         computes edit distances and Jaro-Winkler scores by code point.</li>
  * </ul>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>

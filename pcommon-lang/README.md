@@ -23,8 +23,8 @@ reflection and generic type capture, meta-annotation lookup, enum/number/excepti
 
 ## Installation
 
-> The current development version is `1.0.0-SNAPSHOT` and targets **JDK 25**. Run `mvn clean install` from the
-> repository root first to install the parent POM and modules into your local Maven repository.
+> Version `1.0.0` targets **JDK 25**. To build from source, run `mvn clean install` from the
+> repository root to install the parent POM and modules into your local Maven repository.
 
 ### Maven
 
@@ -32,14 +32,14 @@ reflection and generic type capture, meta-annotation lookup, enum/number/excepti
 <dependency>
     <groupId>io.github.piscescup</groupId>
     <artifactId>pcommon-lang</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
+    <version>1.0.0</version>
 </dependency>
 ```
 
 ### Gradle (Kotlin DSL)
 
 ```kotlin
-implementation("io.github.piscescup:pcommon-lang:1.0.0-SNAPSHOT")
+implementation("io.github.piscescup:pcommon-lang:1.0.0")
 ```
 
 To include every `pcommon` module at once, depend on `io.github.piscescup:pcommon-lib` instead.
@@ -268,9 +268,10 @@ int max = maxInt.get(); // Integer.MAX_VALUE
 
 - Property discovery ranks record components first, then zero-arg primitive-boolean `isXxx()`, zero-arg `getXxx()`, and
   finally public instance fields. Initial acronyms are preserved (`getURL()` yields `"URL"`).
-- Lookup defaults to `AccessPolicy.PUBLIC`; pass `AccessPolicy.DECLARED` explicitly when inspecting public members of
-  local/non-public types or non-public class declarations permitted by the declaring module. Caller-sensitive methods
-  such as `MethodHandles.lookup()` are rejected at resolution time.
+- Lookup defaults to `AccessPolicy.PUBLIC`. In a named module, an unqualified `exports` of the package containing a
+  public record or bean is sufficient to read its public properties. No reverse `--add-reads` option is needed.
+- Pass `AccessPolicy.DECLARED` explicitly for local or non-public types and non-public declarations permitted by the
+  declaring module. Caller-sensitive methods such as `MethodHandles.lookup()` are rejected at resolution time.
 
 ### Enums, Exceptions, Numbers & Operating System
 

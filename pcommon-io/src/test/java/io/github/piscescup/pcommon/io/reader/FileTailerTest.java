@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
 import java.nio.charset.Charset;
@@ -149,6 +150,36 @@ class FileTailerTest {
             assertEquals(List.of(new Line(1, "新😀")), tailer.poll());
             Files.writeString(file, "\uFEFFnew\n", encoding, APPEND);
             assertEquals(List.of(new Line(2, "\uFEFFnew")), tailer.poll());
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {30, 31, 10_000})
+    void startAtEndRestoresShiftStateBeforeTheTailSample(int count) throws IOException {
+        var charset = Charset.forName("ISO-2022-JP");
+        String history = "東".repeat(count);
+        byte[] encoded = (history + "京\r\nnext\n").getBytes(charset);
+        // Split one encoded stream after the JIS escape sequence and complete double-byte characters.
+        int boundary = 3 + 2 * count;
+        var file = Files.write(root.resolve("app.log"), Arrays.copyOf(encoded, boundary));
+        assertEquals(history, Files.readString(file, charset));
+        try (var tailer = FileTailer.builder().charset(charset).startAtEnd().maxLineLength(4).open(file)) {
+            Files.write(file, Arrays.copyOfRange(encoded, boundary, boundary + 1), APPEND);
+            assertTrue(tailer.poll().isEmpty());
+            Files.write(file, Arrays.copyOfRange(encoded, boundary + 1, encoded.length), APPEND);
+            assertEquals(List.of(new Line(1, "京"), new Line(2, "next")), tailer.poll());
+        }
+    }
+
+    @Test
+    void replayPreservesTrailingCrAndRestoresStrictDecodingForNewBytes() throws IOException {
+        var charset = Charset.forName("ISO-2022-JP");
+        var file = Files.writeString(root.resolve("stateful.log"), "東".repeat(100) + "\r", charset);
+        try (var tailer = FileTailer.builder().charset(charset).startAtEnd().open(file)) {
+            Files.writeString(file, "\nnew\n", charset, APPEND);
+            assertEquals(List.of(new Line(1, "new")), tailer.poll());
+            Files.write(file, new byte[]{(byte) 0xff}, APPEND);
+            assertThrows(MalformedInputException.class, tailer::poll);
         }
     }
 

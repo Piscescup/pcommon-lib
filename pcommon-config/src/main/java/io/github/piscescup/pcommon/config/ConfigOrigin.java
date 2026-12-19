@@ -1,8 +1,11 @@
 package io.github.piscescup.pcommon.config;
 
 import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 
 import static java.util.Objects.requireNonNull;
 
@@ -16,6 +19,9 @@ import static java.util.Objects.requireNonNull;
  * ConfigOrigin.Definition fallback = new ConfigOrigin.Definition("server.port");
  * }</pre>
  *
+ * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
+ * Name: <b>Yuantong Ren</b>
+ * @version 1.0.0
  * @since 1.0.0
  */
 public sealed interface ConfigOrigin permits ConfigOrigin.Source, ConfigOrigin.Definition {
@@ -27,6 +33,12 @@ public sealed interface ConfigOrigin permits ConfigOrigin.Source, ConfigOrigin.D
     /**
      * The origin of a supplied entry, before any key mapping. Its string
      * representation includes the attribute count without the attribute contents.
+     * Direct interpolation dependencies retain their own source information.
+     *
+     * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
+     * Name: <b>Yuantong Ren</b>
+     * @version 1.0.0
+     * @since 1.0.0
      */
     sealed interface Source extends ConfigOrigin permits SourceSnapshot {
         /**
@@ -38,6 +50,16 @@ public sealed interface ConfigOrigin permits ConfigOrigin.Source, ConfigOrigin.D
          * {@return an unmodifiable snapshot of source metadata in encounter order}
          */
         Map<String, String> attributes();
+
+        /**
+         * Lists the sources directly referenced during interpolation.
+         * Keys are mapped names in first-reference order. Repeated references
+         * share one entry. A literal default has no contributing source.
+         *
+         * @return an immutable map, empty for a raw source
+         * @since 1.0.0
+         */
+        Map<String, Source> references();
     }
 
     /**
@@ -86,17 +108,29 @@ public sealed interface ConfigOrigin permits ConfigOrigin.Source, ConfigOrigin.D
      * @throws IllegalArgumentException if distinct attribute keys are equal strings
      */
     static Source source(String sourceName, String originalKey, Map<String, String> attributes) {
-        return new SourceSnapshot(sourceName, originalKey, attributes);
+        return new SourceSnapshot(sourceName, originalKey, attributes, Map.of());
     }
 }
 
-record SourceSnapshot(String sourceName, String originalKey, Map<String, String> attributes)
-    implements ConfigOrigin.Source {
+/**
+ * Immutable source metadata and any contributing sources.
+ *
+ * @implNote Shared dependencies form a directed acyclic graph. Equality
+ * visits each pair of nodes once, and hashing uses only local metadata and
+ * dependency names. Neither operation expands a shared graph into a tree.
+ * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
+ * Name: <b>Yuantong Ren</b>
+ * @version 1.0.0
+ * @since 1.0.0
+ */
+record SourceSnapshot(String sourceName, String originalKey, Map<String, String> attributes,
+                      Map<String, ConfigOrigin.Source> references) implements ConfigOrigin.Source {
 
     SourceSnapshot {
         requireNonNull(sourceName, "sourceName");
         requireNonNull(originalKey, "originalKey");
         requireNonNull(attributes, "attributes");
+        references = Collections.unmodifiableMap(new LinkedHashMap<>(references));
         if (attributes.isEmpty()) {
             attributes = Map.of();
         } else {
@@ -110,6 +144,33 @@ record SourceSnapshot(String sourceName, String originalKey, Map<String, String>
             }
             attributes = Collections.unmodifiableMap(copy);
         }
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(sourceName, originalKey, attributes, references.keySet());
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        return obj instanceof SourceSnapshot other && same(this, other, new IdentityHashMap<>());
+    }
+
+    private static boolean same(ConfigOrigin.Source left, ConfigOrigin.Source right,
+                                IdentityHashMap<ConfigOrigin.Source, Set<ConfigOrigin.Source>> visited) {
+        if (left == right) return true;
+        if (!left.sourceName().equals(right.sourceName()) || !left.originalKey().equals(right.originalKey())
+            || !left.attributes().equals(right.attributes())
+            || !left.references().keySet().equals(right.references().keySet())) {
+            return false;
+        }
+        if (left.references().isEmpty()) return true;
+        var matches = visited.computeIfAbsent(left, _ -> Collections.newSetFromMap(new IdentityHashMap<>()));
+        if (!matches.add(right)) return true;
+        for (var entry : left.references().entrySet()) {
+            if (!same(entry.getValue(), right.references().get(entry.getKey()), visited)) return false;
+        }
+        return true;
     }
 
     @Override

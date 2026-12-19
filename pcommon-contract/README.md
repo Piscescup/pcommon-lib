@@ -16,8 +16,8 @@ statistics providers in Java 25.
 
 ## Installation
 
-> The current development version is `1.0.0-SNAPSHOT` and targets **JDK 25**. Run `mvn clean install` from the
-> repository root first to install the parent POM and modules into your local Maven repository.
+> Version `1.0.0` targets **JDK 25**. To build from source, run `mvn clean install` from the
+> repository root to install the parent POM and modules into your local Maven repository.
 
 ### Maven
 
@@ -25,14 +25,14 @@ statistics providers in Java 25.
 <dependency>
     <groupId>io.github.piscescup</groupId>
     <artifactId>pcommon-contract</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
+    <version>1.0.0</version>
 </dependency>
 ```
 
 ### Gradle (Kotlin DSL)
 
 ```kotlin
-implementation("io.github.piscescup:pcommon-contract:1.0.0-SNAPSHOT")
+implementation("io.github.piscescup:pcommon-contract:1.0.0")
 ```
 
 To include every `pcommon` module at once, depend on `io.github.piscescup:pcommon-lib` instead.

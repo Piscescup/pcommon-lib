@@ -10,6 +10,7 @@ import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import java.util.stream.Gatherer;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
@@ -305,6 +306,89 @@ public final class StreamUtils {
         }.stream(rows, columns);
     }
 
+    /**
+     * Lazily merges sorted streams using the supplied order. Equal elements
+     * are taken from the earlier input first. Null elements work with a
+     * comparator that accepts them. Each input must already be sorted.
+     *
+     * <p>The first request takes one head from each nonempty input.
+     * Subsequent requests replenish only the last selected stream. Upstream
+     * operations such as sorting can still need additional work or storage.
+     * Unsized inputs are traversed on demand on virtual threads so a
+     * {@link Stream#flatMap} expansion can pause between values. Comparisons
+     * and downstream processing remain sequential.
+     *
+     * <p>Closing the result closes every input in collection order. Use
+     * try-with-resources, especially for I/O or partial iterator traversal.
+     *
+     * <pre>{@code
+     * try (var merged = StreamUtils.mergeSorted(
+     *         List.of(Stream.of(1, 4), Stream.of(2, 3)), Integer::compare)) {
+     *     merged.toList(); // [1, 2, 3, 4]
+     * }
+     * }</pre>
+     *
+     * @param streams    distinct unused streams in tie-breaking order
+     * @param comparator the ordering shared by all inputs
+     * @param <T>        the element type
+     * @return a sequential stream with an O(k) heap and O(log k) merge work per result
+     * @throws NullPointerException if an input or the comparator is null
+     * @throws IllegalStateException if an input is already used
+     * @since 1.0.0
+     */
+    public static <T> Stream<T> mergeSorted(Collection<? extends Stream<? extends T>> streams,
+                                             Comparator<? super T> comparator) {
+        requireNonNull(streams, "streams");
+        requireNonNull(comparator, "comparator");
+        var inputs = new ArrayList<Input<? extends T>>(streams.size());
+        for (var stream : streams) inputs.add(new Input<>(stream));
+        var sources = inputs.toArray(Input<?>[]::new);
+        record Head<E>(int source, E value) { }
+        var heap = new PriorityQueue<Head<T>>((first, second) -> {
+            int order = comparator.compare(first.value(), second.value());
+            return order != 0 ? order : Integer.compare(first.source(), second.source());
+        });
+        var merged = new OrderedSource<T>() {
+            private int refill = -1;
+
+            private void load(int index) {
+                inputs.get(index).advanceHead(value -> heap.add(new Head<>(index, value)));
+            }
+
+            @Override
+            boolean advance(Consumer<? super T> action) {
+                try {
+                    return emit(action);
+                } catch (RuntimeException | Error failure) {
+                    OrderedSource.closeAll(sources, Input::stopMerge, failure);
+                    throw failure;
+                }
+            }
+
+            private boolean emit(Consumer<? super T> action) {
+                if (refill < 0) {
+                    for (int i = 0; i < inputs.size(); i++) load(i);
+                } else {
+                    load(refill);
+                }
+                var head = heap.poll();
+                if (head == null) return false;
+                refill = head.source();
+                action.accept(head.value());
+                return true;
+            }
+        }.stream(sources);
+        if (inputs.stream().allMatch(input -> input.remaining >= 0)) return merged;
+        // A spliterator never sees downstream cancellation. Observe it one head
+        // at a time: gathering the entire result would buffer it on parallel().
+        Gatherer<T, ?, T> forward = Gatherer.ofSequential((_, value, downstream) -> {
+            if (downstream.push(value)) return true;
+            OrderedSource.closeAll(sources, Input::stopMerge, null);
+            return false;
+        });
+        return merged.flatMap(value -> Stream.of(value).gather(forward));
+    }
+
     private static <R> Stream<R> zipInputs(Supplier<R> mapper, Input<?>... inputs) {
         return new OrderedSource<R>() {
             @Override
@@ -324,7 +408,9 @@ public final class StreamUtils {
 
     private static final class Input<T> {
         private final Stream<T> source;
+        private Spliterator<T> spliterator;
         private Iterator<T> iterator;
+        private MergeCursor<T> cursor;
         private long remaining;
 
         Input(Stream<T> source) {
@@ -332,12 +418,31 @@ public final class StreamUtils {
         }
 
         void open() {
-            var spliterator = source.sequential().spliterator();
+            spliterator = source.sequential().spliterator();
             remaining = spliterator.getExactSizeIfKnown();
-            iterator = Spliterators.iterator(spliterator);
+        }
+
+        void advanceHead(Consumer<? super T> action) {
+            if (remaining >= 0) {
+                spliterator.tryAdvance(action);
+            } else {
+                if (cursor == null) cursor = new MergeCursor<>(spliterator);
+                cursor.advance(action);
+            }
+        }
+
+        void stopMerge() {
+            if (cursor != null) cursor.close();
+        }
+
+        void close() {
+            try (source) {
+                stopMerge();
+            }
         }
 
         boolean hasNext() {
+            if (iterator == null) iterator = Spliterators.iterator(spliterator);
             return iterator.hasNext();
         }
 
@@ -365,11 +470,24 @@ public final class StreamUtils {
             return null;
         }
 
-        Stream<T> stream(Input<?>... inputs) {
-            Stream<T> result = StreamSupport.stream(this, false);
+        // Chaining thousands of onClose handlers can exhaust the call stack.
+        private static void closeAll(Input<?>[] inputs, Consumer<Input<?>> close, Throwable primary) {
+            Throwable first = primary;
             for (var input : inputs) {
-                result = result.onClose(input.source::close);
+                try {
+                    close.accept(input);
+                } catch (RuntimeException | Error failure) {
+                    if (first == null) first = failure;
+                    else if (failure != first) first.addSuppressed(failure);
+                }
             }
+            if (first == primary) return;
+            if (first instanceof RuntimeException failure) throw failure;
+            if (first instanceof Error failure) throw failure;
+        }
+
+        Stream<T> stream(Input<?>... inputs) {
+            Stream<T> result = StreamSupport.stream(this, false).onClose(() -> closeAll(inputs, Input::close, null));
             try {
                 for (var input : inputs) input.open();
                 return result;

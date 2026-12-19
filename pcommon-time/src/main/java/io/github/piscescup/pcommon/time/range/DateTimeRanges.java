@@ -1,11 +1,14 @@
 package io.github.piscescup.pcommon.time.range;
 
 import io.github.piscescup.pcommon.lang.range.Range;
+import io.github.piscescup.pcommon.lang.range.RangeSet;
 
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.time.temporal.Temporal;
+import java.util.List;
 
 import static java.util.Objects.requireNonNull;
 
@@ -87,5 +90,49 @@ public final class DateTimeRanges {
             ? LocalDateTime.MAX.atZone(zone).withLaterOffsetAtOverlap().toInstant().plusNanos(1)
             : LocalDate.ofEpochDay(days.end()).atStartOfDay(zone).toInstant();
         return Range.closedOpen(start, end);
+    }
+
+    /**
+     * Merges overlapping and touching time ranges using {@link RangeSet}.
+     * Open and closed bounds are preserved. Two open ends at the same
+     * instant leave that instant uncovered.
+     *
+     * @param ranges the input ranges with compatible ordering
+     * @param <T>    the temporal type, such as {@link LocalDateTime} or {@link Instant}
+     * @return immutable disjoint intervals in range order
+     * @throws IllegalArgumentException if the orderings are incompatible
+     * @since 1.0.0
+     */
+    public static <T extends Temporal> List<Range<T>> merge(Iterable<? extends Range<T>> ranges) {
+        return RangeSet.copyOf(ranges).asRanges();
+    }
+
+    /**
+     * Finds uncovered intervals within the supplied bounds.
+     *
+     * @param bounds the time range to inspect
+     * @param ranges the covered intervals
+     * @param <T>    the temporal type
+     * @return immutable gaps in range order
+     * @throws IllegalArgumentException if the orderings are incompatible
+     * @since 1.0.0
+     */
+    public static <T extends Temporal> List<Range<T>> gaps(Range<T> bounds, Iterable<? extends Range<T>> ranges) {
+        return RangeSet.copyOf(ranges).complement(bounds).asRanges();
+    }
+
+    /**
+     * Removes one interval from another, retaining the endpoint semantics
+     * of the original ranges.
+     *
+     * @param base     the time range to keep
+     * @param excluded the portion to remove
+     * @param <T>      the temporal type
+     * @return zero, one or two immutable intervals
+     * @throws IllegalArgumentException if the orderings are incompatible
+     * @since 1.0.0
+     */
+    public static <T extends Temporal> List<Range<T>> subtract(Range<T> base, Range<T> excluded) {
+        return RangeSet.of(base).difference(RangeSet.of(excluded)).asRanges();
     }
 }

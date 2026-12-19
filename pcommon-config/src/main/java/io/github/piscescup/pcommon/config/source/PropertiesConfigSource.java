@@ -14,6 +14,7 @@ import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.charset.CharacterCodingException;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -34,6 +35,9 @@ import static java.util.Objects.requireNonNull;
  * var external = PropertiesConfigSource.fromPath(Path.of("config/application.properties"));
  * }</pre>
  *
+ * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
+ * Name: <b>Yuantong Ren</b>
+ * @version 1.0.0
  * @since 1.0.0
  */
 public final class PropertiesConfigSource implements ConfigSource {
@@ -67,6 +71,26 @@ public final class PropertiesConfigSource implements ConfigSource {
     }
 
     /**
+     * Reads a file if present. Only an absent file at open time supplies
+     * an empty snapshot. Access, decoding and read failures still propagate.
+     *
+     * @param path the path to try on each load
+     * @return an optional file source
+     * @throws NullPointerException if the path is null
+     * @since 1.0.0
+     */
+    public static PropertiesConfigSource fromOptionalPath(Path path) {
+        requireNonNull(path, "path");
+        return new PropertiesConfigSource("Properties", Map.of("path", path.toString()), () -> {
+            try {
+                return Files.newInputStream(path);
+            } catch (NoSuchFileException missing) {
+                return InputStream.nullInputStream();
+            }
+        });
+    }
+
+    /**
      * Captures the current thread's context class loader, falling back to the
      * system class loader if the context loader is null.
      *
@@ -77,8 +101,39 @@ public final class PropertiesConfigSource implements ConfigSource {
      * @see #fromClasspath(ClassLoader, String)
      */
     public static PropertiesConfigSource fromClasspath(String resource) {
+        return fromClasspath(contextLoader(), resource);
+    }
+
+    private static ClassLoader contextLoader() {
         ClassLoader loader = Thread.currentThread().getContextClassLoader();
-        return fromClasspath(loader == null ? ClassLoader.getSystemClassLoader() : loader, resource);
+        return loader == null ? ClassLoader.getSystemClassLoader() : loader;
+    }
+
+    /**
+     * Looks for a resource using the current context loader. Missing resources
+     * supply an empty snapshot on that load.
+     *
+     * @param resource the class path resource name
+     * @return an optional resource source
+     * @see #fromOptionalClasspath(ClassLoader, String)
+     * @since 1.0.0
+     */
+    public static PropertiesConfigSource fromOptionalClasspath(String resource) {
+        return fromOptionalClasspath(contextLoader(), resource);
+    }
+
+    /**
+     * Reads a resource if the loader provides a URL or stream. Failures
+     * opening a supplied URL or reading a stream propagate as usual.
+     *
+     * @param loader   the caller-owned class loader
+     * @param resource the class path resource name
+     * @return an optional resource source
+     * @throws IllegalArgumentException if the resource name is invalid
+     * @since 1.0.0
+     */
+    public static PropertiesConfigSource fromOptionalClasspath(ClassLoader loader, String resource) {
+        return classpath(loader, resource, true);
     }
 
     /**
@@ -94,6 +149,10 @@ public final class PropertiesConfigSource implements ConfigSource {
      * @throws IllegalArgumentException if the name is empty, ends with a slash or contains consecutive slashes
      */
     public static PropertiesConfigSource fromClasspath(ClassLoader loader, String resource) {
+        return classpath(loader, resource, false);
+    }
+
+    private static PropertiesConfigSource classpath(ClassLoader loader, String resource, boolean optional) {
         requireNonNull(loader, "loader");
         requireNonNull(resource, "resource");
         if (resource.isEmpty() || resource.endsWith("/") || resource.contains("//")) {
@@ -101,15 +160,17 @@ public final class PropertiesConfigSource implements ConfigSource {
         }
         String path = resource.startsWith("/") ? resource.substring(1) : resource;
         return new PropertiesConfigSource("Classpath Properties", Map.of("resource", resource),
-            () -> openResource(loader, path, resource));
+            () -> openResource(loader, path, resource, optional));
     }
 
-    private static InputStream openResource(ClassLoader loader, String path, String resource) throws IOException {
+    private static InputStream openResource(ClassLoader loader, String path, String resource, boolean optional)
+        throws IOException {
         URL url = loader.getResource(path);
         if (url == null) {
             // Some loaders provide streams without exposing resource URLs.
             InputStream input = loader.getResourceAsStream(path);
             if (input == null) {
+                if (optional) return InputStream.nullInputStream();
                 throw new FileNotFoundException("Resource not found: " + resource);
             }
             return input;

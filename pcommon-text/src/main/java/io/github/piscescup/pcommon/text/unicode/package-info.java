@@ -5,7 +5,7 @@
  * <ul>
  *     <li>{@link io.github.piscescup.pcommon.text.unicode.UnicodeUtils} handles
  *         code-point and grapheme counting, slicing, reversal, and NFC/NFD/NFKC/NFKD
- *         normalization.</li>
+ *         normalization and removes combining marks after decomposition.</li>
  *     <li>{@link io.github.piscescup.pcommon.text.unicode.TextWidth} estimates
  *         monospaced terminal column widths (including East Asian wide characters
  *         and emoji sequences) and supports padding, truncation, and wrapping.</li>

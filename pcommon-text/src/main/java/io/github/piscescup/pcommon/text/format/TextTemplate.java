@@ -1,7 +1,10 @@
 package io.github.piscescup.pcommon.text.format;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
@@ -34,6 +37,8 @@ public final class TextTemplate {
     }
 
     private final List<Token> tokens;
+    private final Set<String> names;
+    private final Set<String> required;
 
     private TextTemplate(String source, String prefix, String suffix) {
         Objects.requireNonNull(source, "source");
@@ -74,6 +79,18 @@ public final class TextTemplate {
         }
         if (!literal.isEmpty()) parsed.add(new Literal(literal.toString()));
         tokens = List.copyOf(parsed);
+        var all = new LinkedHashSet<String>();
+        var mandatory = new LinkedHashSet<String>();
+        for (Token token : tokens) {
+            if (token instanceof Variable(var name, var fallback)) {
+                all.add(name);
+                if (fallback == null) mandatory.add(name);
+            }
+        }
+        names = Collections.unmodifiableSet(all);
+        var ordered = new LinkedHashSet<>(all);
+        ordered.retainAll(mandatory);
+        required = Collections.unmodifiableSet(ordered);
     }
 
     /**
@@ -93,6 +110,59 @@ public final class TextTemplate {
      */
     public static Builder builder() {
         return new Builder();
+    }
+
+    /**
+     * Lists distinct variables, including those with defaults. Escaped
+     * delimiters are treated as literal text.
+     *
+     * @return immutable names in order of first appearance
+     * @since 1.0.0
+     */
+    public Set<String> placeholderNames() {
+        return names;
+    }
+
+    /**
+     * Lists names for which at least one occurrence has no default.
+     *
+     * @return immutable required names in order of first appearance
+     * @since 1.0.0
+     */
+    public Set<String> requiredPlaceholderNames() {
+        return required;
+    }
+
+    /**
+     * Checks the supplied values without formatting them. Null and absent
+     * values are both missing. Empty strings are present.
+     *
+     * @param values the named values
+     * @return an immutable ordered set of missing required names
+     * @since 1.0.0
+     */
+    public Set<String> missingVariables(Map<String, ?> values) {
+        Objects.requireNonNull(values, "values");
+        var missing = new LinkedHashSet<>(required);
+        missing.removeIf(name -> values.get(name) != null);
+        return Collections.unmodifiableSet(missing);
+    }
+
+    /**
+     * Validates every required name before formatting any values. Extra keys
+     * are ignored and defaults follow {@link #render(Map)}.
+     *
+     * @param values the named values, stable during this call
+     * @return the rendered text
+     * @throws IllegalArgumentException listing all missing required names
+     * @since 1.0.0
+     */
+    public String renderStrict(Map<String, ?> values) {
+        var missing = missingVariables(values);
+        if (!missing.isEmpty()) {
+            throw new IllegalArgumentException("Missing variables " + String.join(", ", missing));
+        }
+        return render(values);
     }
 
     /**

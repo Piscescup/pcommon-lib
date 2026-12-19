@@ -5,6 +5,7 @@ import io.github.piscescup.pcommon.lang.pair.Pair;
 import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 import static io.github.piscescup.pcommon.lang.validation.NullValidation.requireNonNull;
 
@@ -29,6 +30,136 @@ import static io.github.piscescup.pcommon.lang.validation.NullValidation.require
  */
 public final class ListUtils {
     private ListUtils() {
+    }
+
+    /**
+     * Partitions a single traversal into matches on the left and nonmatches
+     * on the right. Each side retains encounter order, duplicates and nulls.
+     *
+     * <pre>{@code
+     * var groups = ListUtils.partitionBy(List.of(1, 2, 3), n -> n % 2 == 0);
+     * // left [2], right [1, 3]
+     * }</pre>
+     *
+     * @param elements  the source elements
+     * @param predicate the selection rule, called once per element
+     * @param <T>       the element type
+     * @return an immutable pair of unmodifiable list snapshots
+     * @throws NullPointerException if either argument is null
+     * @since 1.0.0
+     */
+    public static <T> Pair<List<T>, List<T>> partitionBy(Iterable<? extends T> elements,
+                                                         Predicate<? super T> predicate) {
+        requireNonNull(elements, "elements");
+        requireNonNull(predicate, "predicate");
+        var matches = new ArrayList<T>();
+        var others = new ArrayList<T>();
+        for (T element : elements) (predicate.test(element) ? matches : others).add(element);
+        return Pair.of(Collections.unmodifiableList(matches), Collections.unmodifiableList(others));
+    }
+
+    /**
+     * Returns all selections of {@code k} distinct positions in lexicographic
+     * index order. Equal values at different positions remain distinct choices.
+     * Choosing zero elements yields one empty list.
+     *
+     * <p>The input is copied once. Each selection is constructed only when
+     * requested and does not require enumerating earlier selections.
+     *
+     * @param list the source list, possibly containing nulls
+     * @param k    the number of positions per selection
+     * @param <T>  the element type
+     * @return an unmodifiable lazy list of unmodifiable selections
+     * @throws IllegalArgumentException if k is outside zero through the list size
+     *                                  or the result count exceeds {@link Integer#MAX_VALUE}
+     * @since 1.0.0
+     */
+    public static <T> List<List<T>> combinations(List<? extends T> list, int k) {
+        int n = requireNonNull(list, "list").size();
+        if (k < 0 || k > n) throw new IllegalArgumentException("Invalid combination size");
+        if (k == 0) return List.of(List.of());
+        int count = binomial(n, k);
+        var source = new ArrayList<T>(list);
+        return Collections.unmodifiableList(new AbstractList<>() {
+            @Override
+            public int size() {
+                return count;
+            }
+
+            @Override
+            public List<T> get(int index) {
+                int rank = Objects.checkIndex(index, count);
+                var result = new ArrayList<T>(k);
+                int start = 0;
+                for (int slots = k; slots > 0; slots--) {
+                    // All choices starting at or beyond p form a suffix
+                    // of C(n - p, slots) combinations.
+                    int total = binomial(n - start, slots);
+                    int low = start;
+                    int high = n - slots;
+                    while (low < high) {
+                        int mid = low + (high - low + 1) / 2;
+                        if (total - binomial(n - mid, slots) <= rank) low = mid;
+                        else high = mid - 1;
+                    }
+                    rank -= total - binomial(n - low, slots);
+                    result.add(source.get(low));
+                    start = low + 1;
+                }
+                return Collections.unmodifiableList(result);
+            }
+        });
+    }
+
+    private static int binomial(int n, int k) {
+        long count = 1;
+        int factors = Math.min(k, n - k);
+        for (int i = 1; i <= factors; i++) {
+            count = count * (n - i + 1) / i;
+            if (count > Integer.MAX_VALUE) throw new IllegalArgumentException("Too many combinations for a list");
+        }
+        return (int) count;
+    }
+
+    /**
+     * Returns all permutations in lexicographic order of original indices.
+     * Repeated values retain their multiplicity. The empty input has one
+     * permutation, the empty list.
+     *
+     * <p>Each lookup selects a position using factorial block sizes. The
+     * input snapshot is shared, and earlier permutations are never generated.
+     *
+     * @param list the source list, possibly containing nulls
+     * @param <T>  the element type
+     * @return an unmodifiable lazy list of unmodifiable permutations
+     * @throws IllegalArgumentException if the input has more than twelve elements
+     * @since 1.0.0
+     */
+    public static <T> List<List<T>> permutations(List<? extends T> list) {
+        int n = requireNonNull(list, "list").size();
+        if (n > 12) throw new IllegalArgumentException("Too many permutations for a list");
+        var source = new ArrayList<T>(list);
+        int[] factorial = new int[n + 1];
+        factorial[0] = 1;
+        for (int i = 1; i <= n; i++) factorial[i] = factorial[i - 1] * i;
+        return Collections.unmodifiableList(new AbstractList<>() {
+            @Override
+            public int size() {
+                return factorial[n];
+            }
+
+            @Override
+            public List<T> get(int index) {
+                int rank = Objects.checkIndex(index, size());
+                var remaining = new ArrayList<>(source);
+                var result = new ArrayList<T>(n);
+                for (int i = n - 1; i >= 0; i--) {
+                    result.add(remaining.remove(rank / factorial[i]));
+                    rank %= factorial[i];
+                }
+                return Collections.unmodifiableList(result);
+            }
+        });
     }
 
     /**

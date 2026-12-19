@@ -228,6 +228,26 @@ class ArrayOverloadTest {
         kind.assertContents(targets, b, a, a);
     }
 
+    @ParameterizedTest
+    @MethodSource("arrays")
+    void genericNewInstanceUsesTheReferenceTypeOfEachClassToken(Kind kind) {
+        Object[] result = ArrayUtils.newInstance(kind.component(), 3);
+        assertEquals(kind.a().getClass().arrayType(), result.getClass());
+        assertArrayEquals(new Object[3], result);
+        result[0] = kind.a();
+        assertEquals(kind.a(), result[0]);
+    }
+
+    @Test
+    void genericNewInstanceBoxesPrimitivesButPreservesArrayComponentsAndRejectsVoid() {
+        Integer[] values = ArrayUtils.newInstance(int.class, 0);
+        assertEquals(Integer[].class, values.getClass());
+        int[][] rows = ArrayUtils.newInstance(int[].class, 2);
+        assertArrayEquals(new int[2][], rows);
+        assertThrows(IllegalArgumentException.class, () -> ArrayUtils.newInstance(void.class, 0));
+        assertThrows(NegativeArraySizeException.class, () -> ArrayUtils.newInstance(int.class, -1));
+    }
+
     @Test
     void runtimeTypeAndBoundsAreCheckedBeforeAccess() {
         var matrix = ArrayUtils.newInstance(String[].class, 2);

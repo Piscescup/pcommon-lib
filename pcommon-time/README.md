@@ -24,8 +24,8 @@ deterministic stopwatches.
 
 ## Installation
 
-> The current development version is `1.0.0-SNAPSHOT` and targets **JDK 25**. Run `mvn clean install` from the
-> repository root first to install the parent POM and modules into your local Maven repository.
+> Version `1.0.0` targets **JDK 25**. To build from source, run `mvn clean install` from the
+> repository root to install the parent POM and modules into your local Maven repository.
 
 ### Maven
 
@@ -33,14 +33,14 @@ deterministic stopwatches.
 <dependency>
     <groupId>io.github.piscescup</groupId>
     <artifactId>pcommon-time</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
+    <version>1.0.0</version>
 </dependency>
 ```
 
 ### Gradle (Kotlin DSL)
 
 ```kotlin
-implementation("io.github.piscescup:pcommon-time:1.0.0-SNAPSHOT")
+implementation("io.github.piscescup:pcommon-time:1.0.0")
 ```
 
 To include every `pcommon` module at once, depend on `io.github.piscescup:pcommon-lib` instead.

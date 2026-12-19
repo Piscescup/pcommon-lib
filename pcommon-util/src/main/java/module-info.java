@@ -1,9 +1,13 @@
 /**
  * Provides everyday utilities covering full-primitive array operations, fluent
  * comparison builders, failable pair transforms, resettable counters, null-safe
- * string checks, and the sealed {@link io.github.piscescup.pcommon.util.result.Try}
- * result type.
+ * string checks, {@link io.github.piscescup.pcommon.util.Lazy} computations,
+ * {@link io.github.piscescup.pcommon.util.result.Try} for exceptions and
+ * {@link io.github.piscescup.pcommon.util.result.Result} for business errors.
  *
+ * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
+ * Name: <b>Yuantong Ren</b>
+ * @version 1.0.0
  * @since 1.0.0
  */
 module io.github.piscescup.pcommon.util {

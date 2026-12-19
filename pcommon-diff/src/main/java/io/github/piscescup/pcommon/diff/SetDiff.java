@@ -2,6 +2,7 @@ package io.github.piscescup.pcommon.diff;
 
 import io.github.piscescup.pcommon.collect.SetUtils;
 import io.github.piscescup.pcommon.contract.diff.Difference;
+import io.github.piscescup.pcommon.diff.patch.SetPatch;
 
 import java.util.Collections;
 import java.util.LinkedHashSet;
@@ -78,6 +79,16 @@ public final class SetDiff<T> implements Difference<T> {
      */
     public SetDiff<T> reverse() {
         return new SetDiff<>(deleted, created);
+    }
+
+    /**
+     * Captures these membership changes as a reversible patch.
+     *
+     * @return a patch that checks affected elements before applying changes
+     * @since 1.0.0
+     */
+    public SetPatch<T> toPatch() {
+        return SetPatch.from(this);
     }
 
     /**
