@@ -16,6 +16,42 @@ import java.util.function.Function;
  * <p>This is a <a href="package-summary.html">functional interface</a>
  * whose functional method is {@link #apply(Object, Object, Object, Object)}.
  *
+ * <p>Provides per-argument preprocessing ({@link #composeX1(Function)} through
+ * {@link #composeX4(Function)}), post-composition ({@link #andThen(Function)}),
+ * partial application ({@link #apply(Object)}, {@link #apply(Object, Object)},
+ * {@link #apply(Object, Object, Object)}), currying ({@link #curried()}),
+ * argument reversal ({@link #reversed()}), constant/identity-like factories
+ * ({@link #constant(Object)}, {@link #of(QuadFunction)},
+ * {@link #narrow(QuadFunction)}), and thread-safe memoization
+ * ({@link #memorized()}).
+ *
+ * <p>Null handling: {@link #apply(Object, Object, Object, Object)} imposes no
+ * null checks of its own. All partial-application overloads reject any
+ * {@code null} bound argument, {@link #constant(Object)} rejects a
+ * {@code null} value, and composition/factory methods reject {@code null}
+ * function arguments with {@link NullPointerException}.
+ *
+ * <p>Memoization: calling {@link #memorized()} wraps this function in a
+ * {@link Memorized} instance backed by an unbounded {@link ConcurrentHashMap}
+ * keyed by {@link QuadEntry}. Null reference arguments are supported as keys,
+ * non-null results are cached, and {@code null} results or thrown exceptions
+ * leave the key uncached so later calls can retry. Recursive calls to the same
+ * memoized instance are unsupported. Calling {@link #memorized()} on an
+ * already memoized instance returns {@code this}.
+ *
+ * <pre>{@code
+ * QuadFunction<Integer, Integer, Integer, Integer, Integer> sum4 =
+ *     (a, b, c, d) -> a + b + c + d;
+ *
+ * BinFunction<Integer, Integer, Integer> addTo3 = sum4.apply(1, 2);
+ * int result = addTo3.apply(3, 4); // 10
+ *
+ * QuadFunction<Integer, Integer, Integer, Integer, Integer> cached = sum4.memorized();
+ * int same = cached.andThen(n -> n * 2).apply(1, 2, 3, 4); // 20
+ * }</pre>
+ *
+ * @apiNote Unlike {@link BinFunction} and {@link TriFunction}, this interface
+ * does not define {@code tupled()} or {@code fromCurried(...)}.
  * @param <X1> the type of the first argument to the function
  * @param <X2> the type of the second argument to the function
  * @param <X3> the type of the third argument to the function
@@ -24,6 +60,9 @@ import java.util.function.Function;
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see Function
+ * @see Memorized
+ * @see io.github.piscescup.pcommon.function.failable.FailableQuadFunction
  * @since 1.0.0
  */
 @FunctionalInterface

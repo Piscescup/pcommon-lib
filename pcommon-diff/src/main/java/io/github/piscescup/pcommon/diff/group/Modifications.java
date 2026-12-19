@@ -7,9 +7,26 @@ import java.util.Map;
 import java.util.function.Predicate;
 
 /**
- * Modifications in encounter order of the new state. The original and new
- * item views follow the same identifier order, even when the input order
- * changed between states.
+ * A {@link ChangeGroup} containing {@link Modification} changes in encounter
+ * order of the new state.
+ *
+ * <p>All returned views—{@link #beforeItems()}, {@link #afterItems()},
+ * {@link #beforeMap()}, and {@link #afterMap()}—are unmodifiable shallow
+ * snapshots aligned to the same identifier iteration order, even when input
+ * order changed between states. Item views preserve duplicates and {@code null}
+ * values; map views support {@code null} keys and values.
+ *
+ * <p>{@link #reverse()} returns a {@code Modifications} group with the same
+ * iteration order and swapped before/after views. Both
+ * {@link #filter(Predicate)} and {@link #filterIdentifiers(Predicate)} preserve
+ * the {@code Modifications} type and reject {@code null} predicates with
+ * {@link NullPointerException}.
+ *
+ * <pre>{@code
+ * Map<String, Integer> before = modifications.beforeMap();
+ * Map<String, Integer> after = modifications.afterMap();
+ * Modifications<String, Integer> undone = modifications.reverse();
+ * }</pre>
  *
  * @param <I> the identifier type
  * @param <T> the item type

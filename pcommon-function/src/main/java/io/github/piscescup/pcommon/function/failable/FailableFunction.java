@@ -9,20 +9,46 @@ import java.util.function.Function;
 
 /**
  * Represents a function that accepts one argument and produces a result,
- * potentially throwing a checked exception.
- * <p>
- * This is a {@link FunctionalInterface} whose functional method is
- * {@link #applyOrThrow(Object)}.
- * <p>
- * This interface is similar to {@link Function},
- * but allows the operation to throw a specified exception type.
+ * potentially throwing a {@link Throwable} of type {@code E}.
  *
+ * <p>This is a <a href="package-summary.html">functional interface</a> whose
+ * functional method is {@link #applyOrThrow(Object)}.
+ *
+ * <p>This interface is similar to {@link Function}, but allows the operation
+ * to throw a specified exception type (checked or unchecked, since
+ * {@code E extends Throwable}). Provides input preprocessing via
+ * {@link #compose(Function)}, post-composition with either a standard
+ * {@link Function} ({@link #andThen(Function)}) or another
+ * {@code FailableFunction} ({@link #andThenTry(FailableFunction)}), factories
+ * ({@link #constant(Object)}, {@link #identity()}), and variance widening
+ * ({@link #narrow(FailableFunction)}).
+ *
+ * <p>Exception and null handling: {@link #applyOrThrow(Object)} imposes no
+ * null checks of its own. {@link #constant(Object)} rejects a {@code null}
+ * value, and composition/narrowing methods reject {@code null} function
+ * arguments with {@link NullPointerException}. Any exception of type {@code E}
+ * (or any unchecked exception) thrown during preprocessing, this function, or
+ * {@code after} propagates directly to the caller without wrapping.
+ *
+ * <pre>{@code
+ * FailableFunction<Path, String, IOException> readText = Files::readString;
+ * FailableFunction<String, Integer, IOException> lineCount =
+ *     readText.compose(Path::of)
+ *             .andThen(s -> s.lines().toList().size());
+ *
+ * int lines = lineCount.applyOrThrow("README.md");
+ * }</pre>
+ *
+ * @apiNote {@link #andThenTry(FailableFunction)} requires the exact same
+ * exception type {@code E}. Use {@link #narrow(FailableFunction)} to widen a
+ * function with a more specific exception type before composing.
  * @param <X> the type of the input to the function
  * @param <Y> the type of the result of the function
  * @param <E> the type of exception that may be thrown by this function
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see Function
  * @since 1.0.0
  */
 @FunctionalInterface

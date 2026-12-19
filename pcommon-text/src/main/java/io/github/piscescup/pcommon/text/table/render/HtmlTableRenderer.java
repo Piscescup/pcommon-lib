@@ -9,13 +9,35 @@ import java.util.Objects;
 import java.util.regex.Pattern;
 
 /**
- * Renders a table as an HTML fragment with column headers and an explicit
- * body. Header and data cells share the column's text alignment. The renderer
- * escapes their full text and converts each line break to {@code <br>}.
+ * Renders a {@link TextTable} as a standalone HTML {@code <table>} fragment
+ * with {@code <thead>} and {@code <tbody>} sections.
+ *
+ * <p>Each header cell uses {@code <th scope="col">} and each data cell uses
+ * {@code <td>}, both carrying an inline {@code style="text-align: ..."}
+ * attribute derived from the column's {@link Alignment}. Cell and header text
+ * is escaped for HTML text content via {@link Escaper#htmlText()} (encoding
+ * {@code &}, {@code <}, and {@code >}, without escaping quotes), and each
+ * {@code \R} line break becomes {@code <br>}. Output uses LF line separators
+ * with no trailing newline.
+ *
+ * <p>Column width limits ({@code minWidth}, {@code maxWidth}) and overflow
+ * policies are not applied. Instances are stateless, immutable, and safe for
+ * concurrent reuse across threads.
+ *
+ * <pre>{@code
+ * var table = TextTable.builder()
+ *         .headers("Name", "Note")
+ *         .row("Alice", "a < b\nnext")
+ *         .build();
+ * String html = table.render(new HtmlTableRenderer());
+ * }</pre>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see TableRenderer
+ * @see MarkdownTableRenderer
+ * @see PlainTextTableRenderer
  * @since 1.0.0
  */
 public final class HtmlTableRenderer implements TableRenderer {

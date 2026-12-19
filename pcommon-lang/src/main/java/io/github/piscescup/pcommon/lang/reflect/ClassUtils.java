@@ -5,8 +5,26 @@ import java.lang.invoke.MethodType;
 import static io.github.piscescup.pcommon.lang.validation.NullValidation.requireNonNull;
 
 /**
- * Utilities for runtime classes, primitive wrappers and reference array component types.
+ * Utility methods for runtime {@link Class} tokens, primitive wrapper
+ * normalization, and reference array component types.
  *
+ * <p>Null handling differs by method: {@link #boxed(Class)} requires a non-null
+ * class token and throws {@link NullPointerException} for {@code null}, whereas
+ * {@link #getClass(Object)} and {@link #getComponentType(Class)} are null-safe
+ * and return {@code null} when given {@code null}.
+ *
+ * <pre>{@code
+ * Class<Integer> wrapper = ClassUtils.boxed(int.class);                 // Integer.class
+ * Class<Void> voidWrapper = ClassUtils.boxed(void.class);               // Void.class
+ * Class<? extends CharSequence> type = ClassUtils.getClass((CharSequence) "hi"); // String.class
+ * Class<? extends Integer> elem = ClassUtils.getComponentType(Integer[].class);  // Integer.class
+ * }</pre>
+ *
+ * <p>This class cannot be instantiated, holds no mutable state, and is thread-safe.
+ *
+ * @implNote {@link #boxed(Class)} delegates primitive wrapping to
+ * {@link MethodType#wrap()} so that all primitive types and {@code void.class}
+ * map consistently to their wrapper classes.
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0

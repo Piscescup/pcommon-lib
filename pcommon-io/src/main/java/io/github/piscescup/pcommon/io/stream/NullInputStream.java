@@ -10,9 +10,29 @@ import static java.util.Objects.checkFromIndexSize;
 import static java.util.Objects.requireNonNull;
 
 /**
- * Supplies a finite number of zero bytes without allocating the entire input.
- * Useful for exercising large transfers.
+ * An {@link InputStream} that generates a finite number of zero ({@code 0x00})
+ * bytes on demand without allocating storage for the full stream. It is useful
+ * for testing or exercising large transfers with constant memory usage.
  *
+ * <p>{@link #read(byte[], int, int)} validates array bounds before checking
+ * whether the stream is closed or empty; a zero-length read on an open stream
+ * returns {@code 0} even at EOF. {@link #skip(long)} clamps the requested count
+ * to the range from {@code 0} to the remaining length, so negative skip values
+ * return {@code 0}. {@link #available()} reports the remaining byte count
+ * capped at {@link Integer#MAX_VALUE}. Mark and reset are unsupported.
+ *
+ * <p>{@link #close()} is idempotent and does not throw {@link IOException};
+ * subsequent reads, skips, and {@code available()} calls on a closed stream
+ * throw {@link IOException}. Instances are not thread-safe.
+ *
+ * <pre>{@code
+ * try (var zeros = new NullInputStream(DataSize.ofMebibytes(64))) {
+ *     long copied = zeros.transferTo(destination);
+ * }
+ * }</pre>
+ *
+ * @apiNote For a zero-length input stream with no payload, prefer the standard
+ * {@link InputStream#nullInputStream()}.
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0

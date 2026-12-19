@@ -11,8 +11,42 @@ import java.util.function.BooleanSupplier;
 import static java.util.Objects.requireNonNull;
 
 /**
- * Immutable copy settings. Each transfer uses a separate buffer and counters.
- * Listeners and cancellation checks are supplied by the caller.
+ * Immutable configuration for a byte-transfer operation.
+ *
+ * <p>Each transfer allocates its own buffer and byte counters and obtains a
+ * fresh {@link MessageDigest} via {@link #newDigest()} when digesting is
+ * enabled. Instances may be reused across multiple transfers, provided that the
+ * caller-supplied {@code listener} and {@code cancelled} callbacks are
+ * thread-safe if used concurrently.
+ *
+ * <p>All components must be non-null (a {@code null} {@code bufferSize},
+ * {@code digestAlgorithm}, or {@code expectedDigest} triggers
+ * {@link NullPointerException} when inspected). {@code bufferSize} must be
+ * between {@code 1} and {@code Integer.MAX_VALUE - 8} bytes inclusive. If
+ * {@code digestAlgorithm} is present, it must name an available JCA algorithm.
+ * If {@code expectedDigest} is present, {@code digestAlgorithm} must also be
+ * present, and the value must be nonempty valid hexadecimal matching the
+ * algorithm's digest length (when nonzero); it is normalized to lower-case
+ * hexadecimal.
+ *
+ * <pre>{@code
+ * CopyOptions options = CopyOptions.builder()
+ *     .bufferSize(DataSize.ofKibibytes(64))
+ *     .maxSize(DataSize.ofMebibytes(10))
+ *     .verifySha256(expectedHex)
+ *     .onProgress(progress -> System.out.println(progress.transferred()))
+ *     .cancelWhen(cancelled::get)
+ *     .build();
+ * CopyResult result = FileUtils.copy(source, target, options);
+ * }</pre>
+ *
+ * @apiNote When used with
+ * {@link io.github.piscescup.pcommon.io.IOUtils#copy(java.io.InputStream, java.io.OutputStream, CopyOptions)},
+ * digest verification runs at EOF after bytes have already been written to the
+ * destination stream. When used with
+ * {@link io.github.piscescup.pcommon.io.FileUtils#copy(java.nio.file.Path, java.nio.file.Path, CopyOptions)},
+ * data is staged in a sibling file and moved into place atomically only after
+ * verification succeeds.
  *
  * @param bufferSize      the positive maximum transfer chunk size, small enough for one array
  * @param maxSize         the inclusive byte limit
@@ -20,6 +54,9 @@ import static java.util.Objects.requireNonNull;
  * @param cancelled       the cancellation check between chunks
  * @param digestAlgorithm the optional JCA digest algorithm, with a fresh instance per transfer
  * @param expectedDigest  the expected hexadecimal digest, if verification was requested
+ * @see CopyProgress
+ * @see CopyResult
+ * @see ProgressListener
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
@@ -87,7 +124,12 @@ public record CopyOptions(DataSize bufferSize, DataSize maxSize,
     }
 
     /**
-     * Configures options independently of previously built instances.
+     * Mutable builder for {@link CopyOptions} instances.
+     *
+     * <p>Setter methods validate non-null arguments immediately, while buffer
+     * bounds, JCA algorithm availability, and expected digest format are
+     * validated when {@link #build()} is called. Modifying the builder leaves
+     * previously built instances unchanged. This builder is not thread-safe.
      *
      * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
      * Name: <b>Yuantong Ren</b>

@@ -8,19 +8,44 @@ import java.util.*;
 import static java.util.Objects.requireNonNull;
 
 /**
- * The result of comparing the fields registered with an {@link ObjectDiffer}.
- * Both objects have the same configured fields, so only modifications are
- * reported. A transition to or from {@code null} is a modification when the
- * field's comparison policy treats the values as different.
+ * Immutable result of comparing the fields registered with an
+ * {@link ObjectDiffer}.
  *
- * <p>All views are unmodifiable shallow snapshots in field registration
- * order. Unchanged fields retain only their names. Registration order
- * affects iteration only. Keep recorded values stable while using this
- * result as a key in a hash-based collection.
+ * <p>Because both compared objects share the same registered field schema, only
+ * modifications are reported; {@link #created()} and {@link #deleted()} always
+ * return empty unmodifiable lists. Transitions to or from {@code null} are
+ * recorded as modifications whenever the field's comparison policy treats the
+ * values as different. Unchanged fields retain only their names, not their
+ * values.
+ *
+ * <p>All returned {@link List} and {@link Set} views are unmodifiable shallow
+ * snapshots in field registration order. {@link #equals(Object)} and
+ * {@link #hashCode()} compare recorded {@link FieldChange} entries by field
+ * name together with {@link #unchangedFields()}, ignoring registration order
+ * and never invoking the original comparison predicates. {@link #toString()}
+ * includes only counts, omitting field names and values.
+ *
+ * <p>Instances are thread-safe as long as the referenced field values remain
+ * stable. Keep recorded values stable while using an {@code ObjectDiff} as a
+ * key in a hash-based collection.
+ *
+ * <pre>{@code
+ * record User(String name, int age) {}
+ * var differ = ObjectDiffer.<User>builder()
+ *         .field("name", User::name)
+ *         .field("age", User::age)
+ *         .build();
+ * ObjectDiff diff = differ.diff(new User("Bob", 20), new User("Ben", 20));
+ * diff.modifiedFields();                  // ["name"]
+ * diff.unchangedFields();                 // ["age"]
+ * diff.find("name").orElseThrow().after(); // "Ben"
+ * }</pre>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see ObjectDiffer
+ * @see FieldChange
  * @since 1.0.0
  */
 public final class ObjectDiff implements Difference<FieldChange<?>> {

@@ -12,11 +12,40 @@ import static java.util.Objects.checkFromIndexSize;
 import static java.util.Objects.requireNonNull;
 
 /**
- * Encodes a reader incrementally as a byte stream. A trailing high surrogate
- * is retained across reads and the encoder is flushed at EOF. Malformed or
- * unmappable characters are reported as I/O errors. Closing closes the reader.
- * Mark and reset are unsupported. A read or encoding failure is terminal.
+ * An {@link InputStream} adapter that lazily encodes characters from a
+ * {@link Reader} using a {@link Charset}. No characters are read from the
+ * source until the first nonzero read. Trailing high surrogates are retained
+ * across buffer refills and combined with the next character, and the
+ * {@link CharsetEncoder} is flushed when the reader reaches EOF.
  *
+ * <p>Because the encoder is obtained from {@link Charset#newEncoder()} with its
+ * default {@link java.nio.charset.CodingErrorAction#REPORT} actions, malformed
+ * or unmappable input (including a lone trailing high surrogate at EOF) throws
+ * {@link java.nio.charset.CharacterCodingException}, a subclass of
+ * {@link IOException}. An {@link IOException} is also thrown if the reader
+ * returns {@code 0} for a nonempty read, if the encoder consumes no characters
+ * from a full buffer, or if the encoder makes no progress on overflow.
+ *
+ * <p>Any read or encoding failure ({@link IOException} or
+ * {@link RuntimeException}) is terminal: subsequent reads and
+ * {@link #available()} calls throw {@link IOException}.
+ * {@link #read(byte[], int, int)} validates array bounds before checking
+ * whether the stream is closed or failed. {@link #available()} reports only the
+ * already-encoded bytes buffered internally and never reads from the underlying
+ * reader. Mark and reset are unsupported. {@link #close()} is idempotent and
+ * closes the underlying {@link Reader}. Instances are not thread-safe.
+ *
+ * <pre>{@code
+ * try (var input = new ReaderInputStream(reader, StandardCharsets.UTF_8)) {
+ *     input.transferTo(destination);
+ * }
+ * }</pre>
+ *
+ * @apiNote See {@link WriterOutputStream} for the reverse adaptation from bytes
+ * to characters.
+ * @implNote Encodes incrementally with a 4096-char input buffer and an
+ * 8192-byte output buffer, draining all buffered output bytes before issuing
+ * another read against the underlying {@link Reader}.
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0

@@ -5,9 +5,26 @@ import java.util.*;
 import static io.github.piscescup.pcommon.lang.validation.NullValidation.requireNonNull;
 
 /**
- * Inspects the cause chain of a throwable, including the original throwable.
- * Traversal stops before revisiting the same instance, even for cyclic chains.
- * Suppressed exceptions are outside the cause chain.
+ * Utility methods for inspecting the cause chain of a {@link Throwable}.
+ *
+ * <p>Traversal starts with the supplied throwable itself and follows
+ * {@link Throwable#getCause()} from outermost to innermost. Previously visited
+ * instances are tracked by object identity, so traversal terminates safely
+ * before revisiting any instance even on cyclic cause chains or when
+ * {@code equals} is overridden. Suppressed exceptions returned by
+ * {@link Throwable#getSuppressed()} are not part of the cause chain.
+ *
+ * <pre>{@code
+ * List<Throwable> chain = ExceptionUtils.getCauseChain(error);
+ * Throwable root = ExceptionUtils.getRootCause(error);
+ * Optional<IllegalStateException> cause =
+ *     ExceptionUtils.findCause(error, IllegalStateException.class);
+ * }</pre>
+ *
+ * <p>All methods require non-null arguments and throw {@link NullPointerException}
+ * otherwise. Lists returned by {@link #getCauseChain(Throwable)} are immutable
+ * and nonempty. This class cannot be instantiated, holds no mutable state, and is
+ * thread-safe.
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>

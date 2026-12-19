@@ -7,15 +7,38 @@ import java.util.Optional;
 import static java.util.Objects.requireNonNull;
 
 /**
- * Immutable summary of matching entries. Only regular files contribute to
- * the byte count and extrema. Hard links count once per matching path.
- * Symbolic links and special files contribute to neither count.
+ * Immutable summary of matching directory entries.
+ *
+ * <p>Only regular files contribute to {@code fileCount}, {@code totalSize},
+ * {@code largestFile}, {@code smallestFile}, and {@link #averageSize()}. Hard
+ * links are counted once per matching path. Symbolic links and special files
+ * contribute to neither count.
+ *
+ * <p>All reference components must be non-null (a {@code null}
+ * {@code totalSize}, {@code largestFile}, or {@code smallestFile} triggers
+ * {@link NullPointerException}), and counts must be nonnegative. When
+ * {@code fileCount} is {@code 0}, {@code totalSize} must equal
+ * {@link DataSize#ZERO} and both extrema must be empty. When {@code fileCount}
+ * is positive, both extrema must be present, refer to regular files, and
+ * satisfy {@code smallestFile.size() <= largestFile.size() <= totalSize}.
+ *
+ * <p>Instances are immutable and thread-safe when the contained
+ * {@link FileInfo} instances are immutable.
+ *
+ * <pre>{@code
+ * FileStatistics stats = FileQuery.from(directory).recursive().statistics();
+ * long files = stats.fileCount();
+ * DataSize average = stats.averageSize();
+ * Optional<FileInfo> largest = stats.largestFile();
+ * }</pre>
  *
  * @param fileCount      the number of regular files
  * @param directoryCount the number of matching directories, excluding the query root
  * @param totalSize      the sum of logical file lengths
  * @param largestFile    the first largest regular file, empty if there are none
  * @param smallestFile   the first smallest regular file, empty if there are none
+ * @see FileCollectors#summarizingFiles()
+ * @see FileQuery#statistics()
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0

@@ -12,11 +12,40 @@ import static java.util.Objects.checkFromIndexSize;
 import static java.util.Objects.requireNonNull;
 
 /**
- * Decodes bytes incrementally into a writer. Incomplete byte sequences are
- * retained across writes and flushes. Malformed and unmappable input is
- * reported as an I/O error. Closing finishes decoding and closes the writer,
- * even when the last sequence is incomplete.
+ * An {@link OutputStream} adapter that incrementally decodes incoming bytes
+ * into a {@link Writer} using a {@link Charset}. Incomplete multibyte sequences
+ * are retained in an internal buffer across writes and {@link #flush()} calls.
  *
+ * <p>Because the decoder is obtained from {@link Charset#newDecoder()} with its
+ * default {@link java.nio.charset.CodingErrorAction#REPORT} actions, malformed
+ * or unmappable byte sequences (including an incomplete trailing sequence at
+ * {@link #close()}) throw {@link java.nio.charset.CharacterCodingException}, a
+ * subclass of {@link IOException}. Valid characters decoded before the error
+ * within the same call are written to the underlying writer before the
+ * exception is thrown. An {@link IOException} is also thrown if the byte
+ * buffer is full and the decoder consumes no bytes, or if the decoder makes no
+ * progress on overflow.
+ *
+ * <p>Any decoding or write failure ({@link IOException} or
+ * {@link RuntimeException}) is terminal: subsequent writes and flushes throw
+ * {@link IOException}. {@link #write(byte[], int, int)} validates array bounds
+ * before checking whether the stream is closed or failed. {@link #flush()}
+ * flushes the underlying writer without flushing the decoder or rejecting an
+ * incomplete trailing byte sequence. {@link #close()} is idempotent, finishes
+ * decoding (unless a prior failure occurred), and always closes the underlying
+ * {@link Writer}. Instances are not thread-safe.
+ *
+ * <pre>{@code
+ * try (var output = new WriterOutputStream(writer, StandardCharsets.UTF_8)) {
+ *     source.transferTo(output);
+ *     output.flush();
+ * }
+ * }</pre>
+ *
+ * @apiNote See {@link ReaderInputStream} for the reverse adaptation from
+ * characters to bytes.
+ * @implNote Decodes incrementally with an 8192-byte input buffer and a
+ * 4096-char output buffer.
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0

@@ -8,8 +8,30 @@ import io.github.piscescup.pcommon.diff.change.Modification;
 import java.util.Objects;
 
 /**
- * A change whose starting state differs from the target. Presence is
- * tracked separately because a present key may map to {@code null}.
+ * Immutable record describing a {@link Change} whose expected starting state
+ * differs from the target map.
+ *
+ * <p>Key presence ({@code actualPresent}) is tracked separately from
+ * {@code actualValue} because a present key may legitimately map to
+ * {@code null}. A {@link Creation} expects an absent key, whereas a
+ * {@link Modification} or {@link Deletion} expects a present key whose value
+ * matches the recorded original value via {@link Objects#equals(Object, Object)}.
+ *
+ * <p>The compact constructor enforces that {@code change} is non-null, that an
+ * absent key does not carry a non-null {@code actualValue}, and that the
+ * supplied target state actually conflicts with {@code change}. Equality,
+ * hashing, and {@code toString()} follow standard record semantics; references
+ * to {@code change} and {@code actualValue} are retained without copying.
+ *
+ * <pre>{@code
+ * for (PatchConflict<String, Integer> conflict : patch.conflicts(target)) {
+ *     String state = conflict.actualPresent()
+ *             ? String.valueOf(conflict.actualValue())
+ *             : "<absent>";
+ *     System.out.println(conflict.identifier() + ": expected "
+ *             + conflict.expectedValue() + ", found " + state);
+ * }
+ * }</pre>
  *
  * @param <I>           the key type
  * @param <T>           the value type
@@ -19,6 +41,9 @@ import java.util.Objects;
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see MapPatch#conflicts(java.util.Map)
+ * @see PatchConflictException
+ * @see ConflictPolicy
  * @since 1.0.0
  */
 public record PatchConflict<I, T>(Change<I, T> change, boolean actualPresent, T actualValue) {

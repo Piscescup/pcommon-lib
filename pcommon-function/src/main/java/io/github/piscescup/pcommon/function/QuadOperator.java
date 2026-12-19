@@ -5,12 +5,31 @@ import org.jetbrains.annotations.NotNull;
 
 /**
  * Represents an operation upon four operands of the same type, producing a
- * result of the same type. This is a specialization of the four-arity
- * function where inputs and output share the same type.
+ * result of the same type. This is a specialization of {@link QuadFunction}
+ * where all inputs and the output share the same type.
  *
- * <p>This is a functional interface whose functional method is
- * {@link #apply(Object, Object, Object, Object)}.
+ * <p>This is a <a href="package-summary.html">functional interface</a> whose
+ * functional method is {@link #apply(Object, Object, Object, Object)}.
  *
+ * <p>Null handling: {@link #apply(Object, Object, Object, Object)} imposes no
+ * null checks of its own. {@link #constant(Object)}, {@link #of(QuadOperator)},
+ * and {@link #narrow(QuadOperator)} reject {@code null} arguments with
+ * {@link NullPointerException}.
+ *
+ * <pre>{@code
+ * QuadOperator<Integer> max4 =
+ *     (a, b, c, d) -> Math.max(Math.max(a, b), Math.max(c, d));
+ * int largest = max4.apply(3, 9, 4, 7); // 9
+ *
+ * QuadOperator<String> fallback = QuadOperator.constant("n/a");
+ * String value = fallback.apply("a", "b", "c", "d"); // "n/a"
+ * }</pre>
+ *
+ * @apiNote {@link #narrow(QuadOperator)} is type-invariant and delegates to
+ * {@link #of(QuadOperator)} because {@code T} appears in both parameter and
+ * return positions. Inherited fluent methods such as {@link #memorized()},
+ * {@link #reversed()}, and {@link #andThen(java.util.function.Function)}
+ * return {@link QuadFunction} rather than {@code QuadOperator}.
  * @param <T> the operand/result type
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>

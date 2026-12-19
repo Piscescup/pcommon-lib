@@ -15,12 +15,50 @@ import java.util.function.Function;
  * <p>This is a <a href="package-summary.html">functional interface</a>
  * whose functional method is {@link #apply(Object, Object)}.
  *
+ * <p>This interface extends {@link BiFunction} with per-argument
+ * preprocessing ({@link #composeX1(Function)}, {@link #composeX2(Function)}),
+ * partial application ({@link #apply(Object)}), argument reversal
+ * ({@link #reversed()}), currying and uncurrying ({@link #curried()},
+ * {@link #fromCurried(Function)}), {@link BinEntry} adaptation
+ * ({@link #tupled()}), and thread-safe memoization ({@link #memorized()}).
+ *
+ * <p>Null handling: {@link #apply(Object, Object)} imposes no null checks of
+ * its own. Partial application via {@link #apply(Object)} rejects a
+ * {@code null} bound argument, {@link #constant(Object)} rejects a
+ * {@code null} return value, and composition/factory methods
+ * ({@link #composeX1(Function)}, {@link #composeX2(Function)},
+ * {@link #andThen(Function)}, {@link #fromCurried(Function)},
+ * {@link #of(BinFunction)}, {@link #narrow(BinFunction)}) reject {@code null}
+ * function arguments with {@link NullPointerException}.
+ *
+ * <p>Memoization: calling {@link #memorized()} wraps this function in a
+ * {@link Memorized} instance backed by an unbounded {@link ConcurrentHashMap}
+ * keyed by {@link BinEntry}. Null reference arguments are supported as keys,
+ * non-null results are cached, and {@code null} results or thrown exceptions
+ * leave the key uncached so later calls can retry. Recursive calls to the same
+ * memoized instance are unsupported. Calling {@link #memorized()} on an
+ * already memoized instance returns {@code this}.
+ *
+ * <pre>{@code
+ * BinFunction<String, Integer, String> repeat = String::repeat;
+ * Function<BinEntry<String, Integer>, String> tupled = repeat.tupled();
+ * String text = tupled.apply(new BinEntry<>("ab", 3)); // "ababab"
+ *
+ * BinFunction<String, Integer, String> cached = repeat.memorized();
+ * String same = cached.apply("ab").apply(3); // "ababab"
+ * }</pre>
+ *
+ * @apiNote {@link #andThen(Function)} is overridden to return a
+ * {@code BinFunction} rather than a {@link BiFunction}.
  * @param <X1> the type of the first argument to the function
  * @param <X2> the type of the second argument to the function
  * @param <Y>  the type of the result of the function
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see BiFunction
+ * @see Memorized
+ * @see io.github.piscescup.pcommon.function.failable.FailableBinFunction
  * @since 1.0.0
  */
 @FunctionalInterface

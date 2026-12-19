@@ -11,10 +11,31 @@ import static java.util.Objects.checkFromIndexSize;
 import static java.util.Objects.requireNonNull;
 
 /**
- * Enforces an inclusive byte budget. A write exceeding the remaining budget
- * throws {@link SizeLimitExceededException} before forwarding any part of that
- * write. Successful earlier writes remain visible.
+ * An {@link OutputStream} decorator that enforces an inclusive byte budget on
+ * writes to an underlying destination. Any write whose length exceeds the
+ * remaining budget throws {@link SizeLimitExceededException} before forwarding
+ * any bytes from that call, while earlier successful writes remain in the
+ * destination.
  *
+ * <p>{@link #write(byte[], int, int)} validates the array slice before checking
+ * the remaining budget, so invalid bounds throw {@link IndexOutOfBoundsException}
+ * regardless of remaining space. A zero-length write is permitted even when
+ * {@link #remaining()} is zero and is forwarded unchanged. If the underlying
+ * write throws an exception, the remaining budget is not decremented.
+ *
+ * <p>Flushing and closing are inherited from {@link FilterOutputStream} and
+ * propagate to the underlying destination (closing flushes first). Instances
+ * are not thread-safe.
+ *
+ * <pre>{@code
+ * try (var bounded = new BoundedOutputStream(destination, DataSize.ofMebibytes(1))) {
+ *     bounded.write(payload);
+ *     DataSize left = bounded.remaining();
+ * }
+ * }</pre>
+ *
+ * @apiNote Pair with {@link BoundedInputStream} when imposing symmetric size
+ * limits on framed or streamed I/O.
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0

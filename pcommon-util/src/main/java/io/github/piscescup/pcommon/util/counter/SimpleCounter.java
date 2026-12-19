@@ -7,12 +7,37 @@ import java.io.Serial;
 import java.io.Serializable;
 
 /**
- * A simple mutable counter implementation backed by a {@code long} value.
+ * A simple, mutable, serializable {@link Counter} backed by a plain {@code long} field.
  *
- * <p>This class is not thread-safe. Confine each instance to one thread
- * or synchronize all access externally. Use {@link AtomicCounter} for
- * concurrent updates.
+ * <p>This class is <strong>not</strong> thread-safe. Confine each instance to a single
+ * thread or synchronize all reads and writes externally. Use {@link AtomicCounter} for
+ * concurrent updates without external locking.
  *
+ * <p>All updates follow Java 64-bit two's-complement {@code long} arithmetic and wrap
+ * around on overflow. Instances remember the initial value supplied at construction
+ * and restore it on {@link #reset()}, including after Java deserialization. Instances
+ * are created via {@link #create()}, {@link #create(long)},
+ * {@link #createFor(Number)}, and {@link #createFor(String)}.
+ *
+ * <pre>{@code
+ * SimpleCounter counter = SimpleCounter.create(10L);
+ * counter.increment();        // 11L
+ * long next = counter.addAndGet(4L); // 15L
+ * counter.reset();            // 10L
+ * }</pre>
+ *
+ * @apiNote This class does not override {@link Object#equals(Object)},
+ * {@link Object#hashCode()}, or {@link Object#toString()}. As a result, its natural
+ * ordering via {@link #compareTo(SimpleCounter)} is <em>not</em> consistent with
+ * {@code equals}, and {@code toString()} returns the default {@code Object}
+ * representation rather than the numeric value (unlike {@link AtomicCounter}). The
+ * {@link #intValue()}, {@link #floatValue()}, and {@link #doubleValue()} conversions
+ * cast the {@code long} value directly and may narrow or lose precision for large
+ * magnitudes.
+ * @implNote {@link #createFor(Number)} invokes {@link Number#longValue()} directly
+ * (throwing {@link NullPointerException} for {@code null}), and
+ * {@link #createFor(String)} delegates to {@link Long#parseLong(String)} (throwing
+ * {@link NumberFormatException} for {@code null} or unparseable input).
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0

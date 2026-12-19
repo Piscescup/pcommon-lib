@@ -13,4 +13,11 @@
     <name>pcommon-text</name>
     <description>Unicode text processing, splitting, formatting and templates.</description>
 
+    <dependencies>
+        <dependency>
+            <groupId>org.jetbrains</groupId>
+            <artifactId>annotations</artifactId>
+        </dependency>
+    </dependencies>
+
 </project>

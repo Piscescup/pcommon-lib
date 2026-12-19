@@ -65,15 +65,11 @@ Atomically update a configuration file and read it back with a strict byte limit
 ```java
 import io.github.piscescup.pcommon.io.FileUtils;
 import io.github.piscescup.pcommon.io.size.DataSize;
-
 import java.io.IOException;
 import java.nio.file.Path;
 
 Path config = Path.of("config", "app.properties");
-FileUtils.
-
-writeAtomically(config, "port=8080");
-
+FileUtils.writeAtomically(config, "port=8080");
 String text = FileUtils.readUtf8(config, DataSize.ofKibibytes(4));
 ```
 
@@ -90,57 +86,28 @@ import io.github.piscescup.pcommon.io.PathUtils;
 import io.github.piscescup.pcommon.io.ResourceUtils;
 import io.github.piscescup.pcommon.io.size.DataSize;
 import io.github.piscescup.pcommon.io.size.DataSizeFormatter;
-
 import java.nio.file.Path;
 
 // Exact IEC binary vs SI decimal parsing and display formatting
 DataSize binary = DataSize.parse("1.5 KiB");  // 1536 bytes
-    DataSize decimal = DataSize.parse("1.5 KB");  // 1500 bytes
-DataSizeFormatter.
-
-    binary().
-
-    format(binary);    // "1.50 KiB"
-DataSizeFormatter.
-
-    builder().
-
-    decimal().
-
-    precision(1).
-
-    build().
-
-    format(binary); // "1.5 KB"
+DataSize decimal = DataSize.parse("1.5 KB");  // 1500 bytes
+DataSizeFormatter.binary().format(binary);    // "1.50 KiB"
+DataSizeFormatter.builder().decimal().precision(1).build().format(binary); // "1.5 KB"
 
 // Cross-platform lexical filename operations (leading dots belong to the filename)
-FilenameUtils.
+FilenameUtils.extensions("dir.v1/archive.tar.gz"); // ["tar", "gz"]
+FilenameUtils.baseName("dir.v1/archive.tar.gz");   // "archive.tar"
+FilenameUtils.extension(".gitignore");             // ""
+FilenameUtils.extension(".env.local");             // "local"
 
-    extensions("dir.v1/archive.tar.gz"); // ["tar", "gz"]
-FilenameUtils.
+// Lexical Path helpers (do not touch the filesystem or resolve symlinks)
+Path file = Path.of("config", "app.json");
+PathUtils.replaceExtension(file, "yaml");          // config/app.yaml
+PathUtils.appendSuffix(file, "-backup");           // config/app-backup.json
+PathUtils.isSubPath(Path.of("config"), file);      // true
 
-    baseName("dir.v1/archive.tar.gz");   // "archive.tar"
-FilenameUtils.
-
-    extension(".gitignore");             // ""
-FilenameUtils.
-
-    extension(".env.local");             // "local"
-
-    // Lexical Path helpers (do not touch the filesystem or resolve symlinks)
-    Path file = Path.of("config", "app.json");
-PathUtils.
-
-    replaceExtension(file, "yaml");          // config/app.yaml
-PathUtils.
-
-    appendSuffix(file, "-backup");           // config/app-backup.json
-PathUtils.
-
-    isSubPath(Path.of("config"),file);      // true
-
-    // Bounded classpath resource reading (closes the stream automatically)
-    String license = ResourceUtils.readUtf8("/META-INF/LICENSE", DataSize.ofKibibytes(64));
+// Bounded classpath resource reading (closes the stream automatically)
+String license = ResourceUtils.readUtf8("/META-INF/LICENSE", DataSize.ofKibibytes(64));
 ```
 
 ### Atomic Writes & Auto-Cleaning Temporary Storage
@@ -149,26 +116,17 @@ PathUtils.
 import io.github.piscescup.pcommon.io.FileUtils;
 import io.github.piscescup.pcommon.io.file.AtomicFileWriter;
 import io.github.piscescup.pcommon.io.file.TempDirectory;
-
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 
-try(var temp = TempDirectory.create("pcommon-")){
-Path target = temp.resolve("settings.conf"); // rejects path traversal ("..")
-    AtomicFileWriter.
+try (var temp = TempDirectory.create("pcommon-")) {
+    Path target = temp.resolve("settings.conf"); // rejects path traversal ("..")
+    AtomicFileWriter.to(target)
+            .charset(StandardCharsets.UTF_8)
+            .allowNonAtomicFallback()
+            .write("mode=prod\n");
 
-to(target)
-            .
-
-charset(StandardCharsets.UTF_8)
-            .
-
-allowNonAtomicFallback()
-            .
-
-write("mode=prod\n");
-
-String content = FileUtils.readUtf8(target);
+    String content = FileUtils.readUtf8(target);
 } // directory and contents deleted automatically without following symlinks
 ```
 
@@ -198,16 +156,8 @@ StatisticsProvider<FileStatistics, RuntimeException> captured = sources.snapshot
 
 FileStatistics current = live.statistics();
 FileStatistics previous = captured.statistics();
-System.out.
-
-println(current.totalSize());
-    current.
-
-largestFile().
-
-ifPresent(file ->System.out.
-
-println(file.path()));
+System.out.println(current.totalSize());
+current.largestFile().ifPresent(file -> System.out.println(file.path()));
 
 // Group statistics by case-sensitive extension ("" for extensionless files)
 var byExt = sources.statisticsByExtension();
@@ -291,53 +241,34 @@ import java.nio.file.Path;
 
 // 1. Compare two snapshots of the same directory
 var configs = FileQuery.from(Path.of("config"))
-    .recursive()
-    .excludeDirectory("target")
-    .filesOnly()
-    .extension("yaml");
-    var before = configs.snapshot();
-FileUtils.
+        .recursive()
+        .excludeDirectory("target")
+        .filesOnly()
+        .extension("yaml");
+var before = configs.snapshot();
+FileUtils.writeAtomically(configs.root().resolve("app.yaml"), "port: 8080");
+Difference<Path> changes = before.diff(configs.snapshot());
+changes.created(); // [app.yaml]
 
-    writeAtomically(configs.root().
-
-    resolve("app.yaml"), "port: 8080");
-    Difference<Path> changes = before.diff(configs.snapshot());
-changes.
-
-    created(); // [app.yaml]
-
-    // 2. Preview and execute one-way synchronization
-    Path sourceDir = Path.of("config");
-    Path backupDir = Path.of("backup/config");
-    var preview = DirectorySynchronizer.sync(sourceDir, backupDir,
+// 2. Preview and execute one-way synchronization
+Path sourceDir = Path.of("config");
+Path backupDir = Path.of("backup/config");
+var preview = DirectorySynchronizer.sync(sourceDir, backupDir,
         SyncOptions.builder().dryRun(true).build());
-System.out.
-
-    println(preview.changes().
-
-    created());
-    System.out.
-
-    println(preview.changes().
-
-    modified());
+System.out.println(preview.changes().created());
+System.out.println(preview.changes().modified());
 
 // Perform actual sync (re-scans directories; preserves target-only files by default)
-    DirectorySynchronizer.
+DirectorySynchronizer.sync(sourceDir, backupDir);
 
-    sync(sourceDir, backupDir);
-
-    // Inspect entries unique to the backup directory
-    var diff = DirectoryComparison.compare(sourceDir, backupDir);
-System.out.
-
-    println(diff.onlyInRight());
+// Inspect entries unique to the backup directory
+var diff = DirectoryComparison.compare(sourceDir, backupDir);
+System.out.println(diff.onlyInRight());
 
 // 3. Watch continuously using the same FileQuery filter
-    try(
-    var watcher = configs.watch().onChanges(System.out::println).start()){
+try (var watcher = configs.watch().onChanges(System.out::println).start()) {
     // keep open while watching
-    }
+}
 ```
 
 - `before.diff(after)` requires the same root directory and `SnapshotMode`. Cross-directory comparison uses
@@ -367,17 +298,14 @@ import java.io.StringWriter;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 var sink = new StringWriter();
-try(
-var encoded = IOUtils.asInputStream(new StringReader("Hello 🌊"), UTF_8);
-var replayable = ReplayableInput.builder()
-    .memoryThreshold(DataSize.ofMebibytes(8))
-    .maxSize(DataSize.ofMebibytes(32))
-    .capture(encoded);
-var firstRead = replayable.openStream();
-var decoded = IOUtils.asOutputStream(sink, UTF_8)){
-    firstRead.
-
-transferTo(decoded);
+try (var encoded = IOUtils.asInputStream(new StringReader("Hello 🌊"), UTF_8);
+     var replayable = ReplayableInput.builder()
+             .memoryThreshold(DataSize.ofMebibytes(8))
+             .maxSize(DataSize.ofMebibytes(32))
+             .capture(encoded);
+     var firstRead = replayable.openStream();
+     var decoded = IOUtils.asOutputStream(sink, UTF_8)) {
+    firstRead.transferTo(decoded);
 }
 ```
 
@@ -407,33 +335,25 @@ import java.util.List;
 Path log = Path.of("app.log");
 
 // Strip leading UTF-8/UTF-16/UTF-32 BOM automatically
-try(
-var bom = BomReader.open(log)){
-    System.out.
-
-println("Detected charset: "+bom.charset());
-    }
+try (var bom = BomReader.open(log)) {
+    System.out.println("Detected charset: " + bom.charset());
+}
 
 // Stream 1-based numbered lines with optional blank skipping and max line length
-    try(
-var lines = LineReader.builder().skipBlankLines().maxLineLength(8192).open(log)){
-List<Line> errors = lines.stream()
-    .filter(line -> line.content().contains("ERROR"))
-    .toList();
+try (var lines = LineReader.builder().skipBlankLines().maxLineLength(8192).open(log)) {
+    List<Line> errors = lines.stream()
+            .filter(line -> line.content().contains("ERROR"))
+            .toList();
 }
 
 // Read the last 20 lines newest-first
-    try(
-var reverse = ReverseLineReader.open(log)){
-List<String> newestFirst = reverse.readLines(20);
+try (var reverse = ReverseLineReader.open(log)) {
+    List<String> newestFirst = reverse.readLines(20);
 }
 
 // Poll or follow appended log lines (handles truncation/rotation)
-    try(
-var tailer = FileTailer.builder().startAtEnd().open(log)){
-    tailer.
-
-poll(System.out::println); // only emits completed lines
+try (var tailer = FileTailer.builder().startAtEnd().open(log)) {
+    tailer.poll(System.out::println); // only emits completed lines
 }
 ```
 

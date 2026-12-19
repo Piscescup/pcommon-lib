@@ -10,11 +10,36 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.util.Objects.requireNonNull;
 
 /**
- * Decodes text strictly, stripping one leading Unicode byte order mark and
- * using the encoding it indicates. With no mark, all bytes are decoded using
- * the fallback. Construction may wait for up to four bytes or EOF.
- * The reader owns the input and closes it on initialization failure.
+ * A {@link Reader} that detects and removes one leading Unicode byte order mark
+ * (BOM) and decodes the remaining bytes strictly using the charset indicated by
+ * the mark, or a caller-supplied fallback charset if none is present.
  *
+ * <p>Construction wraps the input in a four-byte {@link PushbackInputStream}
+ * and may block until up to four bytes or EOF arrive. Decoding uses
+ * {@link Charset#newDecoder()} with its default strict error actions, reporting
+ * malformed input and unmappable characters. Only a single leading BOM is
+ * stripped; subsequent occurrences in the stream remain in the decoded text.
+ *
+ * <p>This reader owns the underlying {@link InputStream} and closes it when
+ * {@link #close()} is called. If initialization fails after the stream has been
+ * wrapped, the stream is closed before the failure propagates. A {@code null}
+ * fallback charset is rejected before wrapping the stream.
+ *
+ * <pre>{@code
+ * try (var reader = BomReader.open(path, StandardCharsets.ISO_8859_1)) {
+ *     Charset effective = reader.charset();
+ *     Optional<ByteOrderMark> bom = reader.byteOrderMark();
+ *     reader.transferTo(writer);
+ * }
+ * }</pre>
+ *
+ * @implNote The JDK's {@code UTF-32BE} and {@code UTF-32LE} decoders consume a
+ * matching leading BOM themselves, whereas {@code UTF-8}, {@code UTF-16BE}, and
+ * {@code UTF-16LE} do not. {@code BomReader} skips the signature bytes only for
+ * encodings whose decoder would otherwise leave them in the character stream.
+ *
+ * @see ByteOrderMark
+ * @see LineReader
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0

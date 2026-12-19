@@ -5,7 +5,30 @@ import java.lang.reflect.*;
 import static io.github.piscescup.pcommon.lang.validation.NullValidation.requireNonNull;
 
 /**
- * Inspects generic types returned by Java reflection.
+ * Utility methods for inspecting generic {@link Type} hierarchies returned by
+ * Java reflection.
+ *
+ * <p>Both methods handle the five standard reflective type forms:
+ * {@link Class}, {@link ParameterizedType}, {@link GenericArrayType},
+ * {@link TypeVariable}, and {@link WildcardType}. Supplying {@code null} throws
+ * {@link NullPointerException}; supplying any other custom {@link Type}
+ * implementation throws {@link IllegalArgumentException}.
+ *
+ * <p>{@link #isResolved(Type)} recursively verifies that no {@link TypeVariable}
+ * appears anywhere in the type (including enclosing owner types, parameterized
+ * type arguments, array component types, and both upper and lower wildcard
+ * bounds), treating any {@link Class} literal as resolved even when raw.
+ * {@link #getRawType(Type)} computes the erased {@link Class} while preserving
+ * array dimensions, using the first upper bound for type variables and
+ * wildcards (for example, {@code ? super Integer} erases to {@code Object.class}).
+ *
+ * <pre>{@code
+ * Type fieldType = MyClass.class.getDeclaredField("names").getGenericType();
+ * boolean resolved = TypeUtils.isResolved(fieldType); // true for List<String>
+ * Class<?> raw = TypeUtils.getRawType(fieldType);     // List.class
+ * }</pre>
+ *
+ * <p>This class cannot be instantiated, holds no mutable state, and is thread-safe.
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>

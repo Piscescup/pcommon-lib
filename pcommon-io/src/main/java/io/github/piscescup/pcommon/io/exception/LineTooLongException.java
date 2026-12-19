@@ -4,8 +4,33 @@ import java.io.IOException;
 import java.io.Serial;
 
 /**
- * Signals that a line exceeded its length limit during decoding.
+ * Signals that a line exceeded its configured maximum length while being
+ * assembled during decoding.
  *
+ * <p>The limit is measured in UTF-16 code units excluding line terminators
+ * ({@code LF}, {@code CR}, or {@code CRLF}), and the offending line number is
+ * one-based. Both values are retained as immutable primitive fields and
+ * formatted into the exception message.
+ *
+ * <p>Instances are immutable and serializable ({@code serialVersionUID = 1L}).
+ *
+ * <pre>{@code
+ * try (var lines = LineReader.builder().maxLineLength(80).open(path)) {
+ *     while (lines.readLine().isPresent()) {
+ *         // process line
+ *     }
+ * } catch (LineTooLongException e) {
+ *     long line = e.number();
+ *     int max = e.limit();
+ * }
+ * }</pre>
+ *
+ * @apiNote Line length checks apply to every physical line encountered during
+ * reading, including blank lines that would otherwise be skipped by
+ * {@link io.github.piscescup.pcommon.io.reader.LineReader}.
+ *
+ * @see io.github.piscescup.pcommon.io.reader.LineReader
+ * @see io.github.piscescup.pcommon.io.reader.LineReader.Builder#maxLineLength(int)
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0

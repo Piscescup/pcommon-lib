@@ -8,9 +8,30 @@ import java.util.Optional;
 import static java.util.Objects.requireNonNull;
 
 /**
- * Unicode signatures at the start of a byte stream. Detection tries longer
- * signatures first because UTF-32LE starts with the UTF-16LE signature.
+ * Unicode byte order mark (BOM) signatures recognized at the beginning of a
+ * byte stream.
  *
+ * <p>Constants are declared in descending signature-length order so that
+ * {@link #detect(byte[])} matches four-byte {@link #UTF_32LE}
+ * ({@code FF FE 00 00}) before two-byte {@link #UTF_16LE} ({@code FF FE}).
+ * {@link #bytes()} returns a defensive copy of the internal byte array, and
+ * {@link #detect(byte[])} rejects a {@code null} prefix with
+ * {@link NullPointerException}.
+ *
+ * <p>Enum constants are immutable and thread-safe.
+ *
+ * <pre>{@code
+ * byte[] prefix = input.readNBytes(4);
+ * Optional<ByteOrderMark> mark = ByteOrderMark.detect(prefix);
+ * Charset charset = mark.map(ByteOrderMark::charset).orElse(StandardCharsets.UTF_8);
+ * }</pre>
+ *
+ * @apiNote When decoding a byte stream directly, prefer {@link BomReader},
+ * which strips the BOM consistently across encodings—including JDK
+ * {@code UTF-32BE} and {@code UTF-32LE} decoders that already consume a
+ * matching leading BOM on their own.
+ *
+ * @see BomReader
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0

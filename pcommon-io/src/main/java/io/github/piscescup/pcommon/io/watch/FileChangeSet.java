@@ -10,13 +10,37 @@ import java.util.Set;
 import static java.util.Objects.requireNonNull;
 
 /**
- * Disjoint, immutable path changes between two query snapshots. Paths are
- * relative to the query root. Entries entering or leaving a filter count as
- * creations or deletions. Renaming normally yields a deletion and a creation.
+ * Immutable, pairwise-disjoint sets of relative path changes between two query
+ * snapshots.
+ *
+ * <p>All three sets are defensively copied into unmodifiable sets preserving
+ * iteration order. Every set and path element must be non-null
+ * ({@link NullPointerException}). Each path must be a nonempty, normalized
+ * relative path without a root or leading {@code ..}, and the three sets must
+ * not overlap ({@link IllegalArgumentException}).
+ *
+ * <p>Entries entering or leaving a query filter appear in {@code created} or
+ * {@code deleted}, respectively, even if the underlying file did not change on
+ * disk. Renaming a path normally produces a deletion of the old path and a
+ * creation of the new path.
+ *
+ * <p>Instances are immutable and thread-safe when the contained {@link Path}
+ * instances are immutable.
+ *
+ * <pre>{@code
+ * FileChangeSet changes = before.diff(after);
+ * if (changes.hasChanges()) {
+ *     changes.created().forEach(path -> System.out.println("+ " + path));
+ *     changes.modified().forEach(path -> System.out.println("~ " + path));
+ *     changes.deleted().forEach(path -> System.out.println("- " + path));
+ * }
+ * }</pre>
  *
  * @param created  keys present only in the later snapshot
  * @param modified keys with different captured states
  * @param deleted  keys present only in the earlier snapshot
+ * @see DirectorySnapshot#diff(DirectorySnapshot)
+ * @see Difference
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0

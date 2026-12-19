@@ -11,10 +11,39 @@ import static java.util.Objects.checkFromIndexSize;
 import static java.util.Objects.requireNonNull;
 
 /**
- * Paces output in small chunks. Each chunk waits for its budget before writing.
- * An interrupted wait throws {@link java.io.InterruptedIOException} reporting
- * the bytes already written by the current call and preserves the interrupt flag.
+ * An {@link OutputStream} decorator that paces writes created via
+ * {@link #of(OutputStream, DataSize, Duration)}. Unlike
+ * {@link RateLimitedInputStream}, each {@link #write(int)} call and each chunk
+ * of {@link #write(byte[], int, int)} waits for its pacing interval
+ * <em>before</em> forwarding bytes to the underlying destination; time spent
+ * inside the underlying write is not credited toward the delay.
  *
+ * <p>{@link #write(byte[], int, int)} validates array bounds first and returns
+ * immediately without pausing or calling the underlying stream when
+ * {@code length} is zero. Nonempty writes loop until all requested bytes have
+ * been forwarded in bounded chunks or an exception is thrown.
+ *
+ * <p>If waiting is interrupted (or the thread is already interrupted when the
+ * wait check runs), {@link java.io.InterruptedIOException} is thrown with
+ * {@link java.io.InterruptedIOException#bytesTransferred} set to the number of
+ * bytes already written by the current call ({@code 0} for
+ * {@link #write(int)}) and the current thread's interrupt status preserved.
+ * Flushing and closing are inherited from {@link FilterOutputStream} and
+ * propagate to the underlying destination (closing flushes first).
+ *
+ * <pre>{@code
+ * try (var throttled = RateLimitedOutputStream.of(
+ *         destination, DataSize.ofKilobytes(512), Duration.ofSeconds(1))) {
+ *     source.transferTo(throttled);
+ * }
+ * }</pre>
+ *
+ * @apiNote No unused credit accumulates while idle, and each write paces
+ * independently without coordinating a shared aggregate rate across concurrent
+ * callers.
+ * @implNote Chunk sizes are clamped between {@code 1} and {@code 8192} bytes,
+ * targeting roughly 50 milliseconds of delay per chunk when at least one byte
+ * fits within that window.
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0

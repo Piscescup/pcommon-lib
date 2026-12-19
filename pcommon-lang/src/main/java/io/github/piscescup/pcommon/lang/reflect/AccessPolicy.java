@@ -1,13 +1,27 @@
 package io.github.piscescup.pcommon.lang.reflect;
 
 /**
- * Selects how an {@link AccessorRef} looks up and obtains access to members.
- * The policy applies at resolution time. A resolved reader retains the
- * access it obtained.
+ * Selects how an {@link AccessorRef} looks up and obtains access to fields and
+ * zero-argument methods during resolution.
+ *
+ * <p>The policy is evaluated once at resolution time. A resolved
+ * {@link Accessor} or {@link java.util.function.Supplier} retains the linked
+ * handle and whatever access was granted when it was resolved.
+ *
+ * <p>Both policies reject caller-sensitive methods and report lookup or access
+ * failures as {@link IllegalArgumentException}.
+ *
+ * <pre>{@code
+ * Accessor<String, Integer> len = AccessorRef.method("length")
+ *     .resolve(String.class, int.class, AccessPolicy.PUBLIC);
+ * Accessor<MyType, String> internal = AccessorRef.field("token")
+ *     .resolve(MyType.class, String.class, AccessPolicy.DECLARED);
+ * }</pre>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see AccessorRef
  * @since 1.0.0
  */
 public enum AccessPolicy {

@@ -9,12 +9,30 @@ import java.util.OptionalDouble;
 import static java.util.Objects.requireNonNull;
 
 /**
- * A point-in-time measurement of a byte copy. The expected total may differ
- * from the final size if a source file changes during transfer.
+ * Immutable point-in-time measurement of a byte copy passed to a
+ * {@link ProgressListener}.
+ *
+ * <p>All components must be non-null (a {@code null} {@code elapsed} triggers
+ * {@link NullPointerException}), and {@code elapsed} must be nonnegative
+ * ({@link IllegalArgumentException}). Because {@code total} records the initial
+ * expected length, it may be smaller than {@code transferred} if a source file
+ * grows during transfer. In that case {@link #percentage()} clamps at
+ * {@code 100.0} and {@link #estimatedRemaining()} returns
+ * {@link Duration#ZERO}.
+ *
+ * <p>Instances are immutable and thread-safe.
+ *
+ * <pre>{@code
+ * ProgressListener listener = progress ->
+ *     progress.percentage().ifPresent(pct ->
+ *         System.out.printf("%.1f%% (%s)%n", pct, progress.transferred()));
+ * }</pre>
  *
  * @param transferred the bytes already written
  * @param total       the initial file size, empty for an input stream of unknown length
  * @param elapsed     the elapsed time since copying began
+ * @see ProgressListener
+ * @see CopyResult
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0

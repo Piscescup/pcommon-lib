@@ -12,7 +12,11 @@ escapers.
 - **Templates & formatting (`format`)**: Pre-parsed `TextTemplate` (`${name}` / `${name:default}` with custom delimiters
   and escaping) and single-pass positional `StringFormatter` (`{}` and `{0}`).
 - **Unicode & grapheme clusters (`unicode`)**: `UnicodeUtils` for code-point counting/slicing/reversing, extended
-  grapheme cluster counting and slicing (keeping multi-code-point Emoji intact), and NFC/NFD/NFKC/NFKD normalization.
+  grapheme cluster counting and slicing (keeping multi-code-point Emoji intact), and NFC/NFD/NFKC/NFKD normalization;
+  `TextWidth` for terminal column width measurement, padding, truncation, and wrapping.
+- **Tables & trees (`table`, `table.render`, `tree`, `tree.render`)**: Immutable `TextTable` and `TextTree` snapshots
+  with configurable styles (`TableStyle`, `TreeStyle`), column alignment/overflow rules (`Alignment`, `Overflow`), and
+  plain-text, GitHub Flavored Markdown, and escaped HTML renderers.
 - **Matching (`match`)**: Code-point `CharMatcher` (implements `IntPredicate`) and polynomial-time, ReDoS-safe
   `WildcardMatcher` (implements `Predicate<String>`).
 - **Naming conventions (`naming`)**: `CaseFormat` converting between 11 camel, snake, kebab, and space formats with
@@ -238,13 +242,77 @@ custom.escape("a\tb\r"); // "a\\tb"
 - Built-in escapers produce inner text without surrounding quotes, run in a single pass without re-escaping replacement
   text, and return the original `String` instance when no code point matches.
 
+### Terminal Display Width (`TextWidth`)
+
+```java
+import io.github.piscescup.pcommon.text.unicode.TextWidth;
+import java.util.List;
+
+int cols = TextWidth.widthOf("中e\u0301👩‍💻");  // 5
+String padded = TextWidth.padEnd("中", 4);        // "中  "
+String clipped = TextWidth.truncate("中国人", 3, "…"); // "中…"
+List<String> lines = TextWidth.wrap("ab中文cd", 4);   // ["ab中", "文cd"]
+```
+
+- `TextWidth` measures JDK `\X` extended grapheme clusters: East Asian wide/fullwidth characters and emoji
+  presentations occupy 2 columns; combining marks, format characters, and controls occupy 0.
+
+### Tables & Trees (`TextTable` & `TextTree`)
+
+```java
+import io.github.piscescup.pcommon.text.table.Alignment;
+import io.github.piscescup.pcommon.text.table.TableColumn;
+import io.github.piscescup.pcommon.text.table.TableStyle;
+import io.github.piscescup.pcommon.text.table.TextTable;
+import io.github.piscescup.pcommon.text.table.render.PlainTextTableRenderer;
+import io.github.piscescup.pcommon.text.tree.TextTree;
+import io.github.piscescup.pcommon.text.tree.TreeStyle;
+import io.github.piscescup.pcommon.text.tree.render.PlainTextTreeRenderer;
+import java.util.List;
+
+record User(String name, int age) {}
+
+var table = TextTable.from(List.of(new User("Alice", 20), new User("Bob", 25)))
+        .column("Name", User::name)
+        .column(TableColumn.of("Age", User::age).align(Alignment.RIGHT))
+        .build();
+
+var tableRenderer = PlainTextTableRenderer.builder()
+        .style(TableStyle.ROUNDED)
+        .padding(1)
+        .build();
+String plainTable = table.render(tableRenderer);
+String markdownTable = table.toMarkdown();
+
+var tree = TextTree.builder("Department")
+        .child("name = Software")
+        .child("members", node -> node
+                .table(table)
+                .child("Alice", tasks -> tasks.child("Design").child("Review")))
+        .build();
+
+var treeRenderer = PlainTextTreeRenderer.builder()
+        .style(TreeStyle.ASCII)
+        .indent(3)
+        .build();
+String plainTree = tree.render(treeRenderer);
+String htmlTree = tree.toHtml();
+```
+
+- Both `TextTable` and `TextTree` are immutable snapshots; rendering never revisits the original data source or re-runs
+  column extractors.
+
 ## Package Overview
 
-| Package                                    | Key Types                         | Purpose                                                                 |
-|--------------------------------------------|-----------------------------------|-------------------------------------------------------------------------|
-| `io.github.piscescup.pcommon.text.split`   | `Splitter`, `Joiner`              | Fluent string/map splitting and joining                                 |
-| `io.github.piscescup.pcommon.text.format`  | `TextTemplate`, `StringFormatter` | Named templates with defaults and positional formatting                 |
-| `io.github.piscescup.pcommon.text.unicode` | `UnicodeUtils`                    | Code points, extended grapheme clusters, Unicode normalization          |
-| `io.github.piscescup.pcommon.text.match`   | `CharMatcher`, `WildcardMatcher`  | Code-point character matching/transforming and ReDoS-safe glob matching |
-| `io.github.piscescup.pcommon.text.naming`  | `CaseFormat`                      | Conversion across 11 camel, snake, kebab, and space naming styles       |
-| `io.github.piscescup.pcommon.text.escape`  | `Escaper`                         | Single-pass HTML, Java, JSON, and custom code-point escaping            |
+| Package | Key Types | Purpose |
+| --- | --- | --- |
+| `io.github.piscescup.pcommon.text.split` | `Splitter`, `Joiner` | Fluent string/map splitting and joining |
+| `io.github.piscescup.pcommon.text.format` | `TextTemplate`, `StringFormatter` | Named templates with defaults and positional formatting |
+| `io.github.piscescup.pcommon.text.unicode` | `UnicodeUtils`, `TextWidth` | Code points, extended grapheme clusters, normalization, and display-width layout |
+| `io.github.piscescup.pcommon.text.match` | `CharMatcher`, `WildcardMatcher` | Code-point character matching/transforming and ReDoS-safe glob matching |
+| `io.github.piscescup.pcommon.text.naming` | `CaseFormat` | Conversion across 11 camel, snake, kebab, and space naming styles |
+| `io.github.piscescup.pcommon.text.escape` | `Escaper` | Single-pass HTML, Java, JSON, and custom code-point escaping |
+| `io.github.piscescup.pcommon.text.table` | `TextTable`, `TableColumn`, `TableStyle`, `Alignment`, `Overflow` | Immutable tabular snapshots and column layout settings |
+| `io.github.piscescup.pcommon.text.table.render` | `TableRenderer`, `PlainTextTableRenderer`, `MarkdownTableRenderer`, `HtmlTableRenderer` | Plain-text, Markdown, and HTML table renderers |
+| `io.github.piscescup.pcommon.text.tree` | `TextTree`, `TreeStyle` | Immutable hierarchical trees with text and embedded table blocks |
+| `io.github.piscescup.pcommon.text.tree.render` | `TreeRenderer`, `TreeTraversal`, `PlainTextTreeRenderer`, `MarkdownTreeRenderer`, `HtmlTreeRenderer` | Plain-text, Markdown, and HTML tree renderers and traversal |

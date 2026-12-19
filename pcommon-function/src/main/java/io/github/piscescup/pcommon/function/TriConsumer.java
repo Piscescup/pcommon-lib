@@ -17,12 +17,42 @@ import java.util.function.Function;
  * <p>This is a <a href="package-summary.html">functional interface</a>
  * whose functional method is {@link #accept(Object, Object, Object)}.
  *
+ * <p>Null handling: {@link #accept(Object, Object, Object)} imposes no null
+ * checks of its own. The partial-application overloads
+ * ({@link #accept(Object)} and {@link #accept(Object, Object)}) reject any
+ * {@code null} bound argument with {@link NullPointerException}, and
+ * {@link #composeX1(Function)}, {@link #composeX2(Function)},
+ * {@link #composeX3(Function)}, {@link #andThen(TriConsumer)}, and
+ * {@link #narrow(TriConsumer)} reject {@code null} function arguments.
+ *
+ * <p>Sequential execution: {@link #andThen(TriConsumer)} performs this
+ * operation followed by {@code after}. If either throws an exception, it is
+ * relayed to the caller; if this operation throws, {@code after} is not
+ * performed.
+ *
+ * <pre>{@code
+ * TriConsumer<String, String, Integer> put =
+ *     (section, key, value) -> System.out.printf("[%s] %s=%d%n", section, key, value);
+ *
+ * Consumer<Integer> putTimeout = put.accept("http", "timeoutMs");
+ * putTimeout.accept(3000);
+ *
+ * TriConsumer<String, String, Integer> both =
+ *     put.andThen((s, k, v) -> metrics.record(s, k, v));
+ * both.accept("http", "retries", 2);
+ * }</pre>
+ *
+ * @apiNote Unlike {@link BinConsumer}, {@link QuadConsumer}, and
+ * {@link QuinConsumer}, this interface does not define {@code reversed()} or
+ * {@code schedule(...)}.
  * @param <X1> the type of the first argument to the operation
  * @param <X2> the type of the second argument to the operation
  * @param <X3> the type of the third argument to the operation
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see Consumer
+ * @see io.github.piscescup.pcommon.function.failable.FailableTriConsumer
  * @since 1.0.0
  */
 @FunctionalInterface

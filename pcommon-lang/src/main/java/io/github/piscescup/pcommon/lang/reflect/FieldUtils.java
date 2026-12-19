@@ -9,8 +9,30 @@ import java.util.Optional;
 import static io.github.piscescup.pcommon.lang.validation.NullValidation.requireNonNull;
 
 /**
- * Field lookup along a class and its superclasses. Searches include private
- * declarations and leave Java access checks unchanged.
+ * Utility methods for looking up declared {@link Field} objects along a class
+ * and its superclass hierarchy.
+ *
+ * <p>Traversal starts at the supplied {@code Class} and follows
+ * {@link Class#getSuperclass()} up to {@link Object}; implemented interfaces
+ * are not searched. Lookups inspect all declared fields regardless of visibility
+ * (including {@code private} declarations) without calling
+ * {@code setAccessible} or altering Java access checks.
+ *
+ * <p>{@link #findField(Class, String)} returns the closest matching declaration
+ * (including static or synthetic fields if named).
+ * {@link #getInstanceFields(Class)} returns an unmodifiable {@link List} of all
+ * non-static, non-synthetic fields, preserving shadowed superclass declarations
+ * in subclass-before-superclass order; order within each declaring class is
+ * unspecified per {@link Class#getDeclaredFields()}.
+ *
+ * <pre>{@code
+ * Optional<Field> field = FieldUtils.findField(MySubclass.class, "id");
+ * List<Field> instanceFields = FieldUtils.getInstanceFields(MySubclass.class);
+ * }</pre>
+ *
+ * <p>All methods require non-null arguments and throw {@link NullPointerException}
+ * otherwise. This class cannot be instantiated, holds no mutable state, and is
+ * thread-safe.
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>

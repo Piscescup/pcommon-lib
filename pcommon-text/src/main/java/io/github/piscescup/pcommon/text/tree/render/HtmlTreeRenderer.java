@@ -6,14 +6,40 @@ import io.github.piscescup.pcommon.text.tree.TextTree;
 import java.util.regex.Pattern;
 
 /**
- * Renders a tree as nested HTML unordered lists. Each list item contains
- * its escaped label, its text or table blocks and finally its child list.
- * Label line breaks become {@code <br>}. Text blocks preserve whitespace
- * in {@code <pre>} elements, and tables retain their HTML structure.
+ * Renders a {@link TextTree} as nested HTML unordered lists ({@code <ul>}).
+ *
+ * <p>Each node emits an {@code <li>} containing its escaped label, followed by
+ * its body blocks and then its child list, all in insertion order. Output uses
+ * four spaces per nesting level (starting at two spaces inside the outer
+ * {@code <ul>}), LF line separators, and no trailing newline. Labels escape
+ * HTML text characters via {@link Escaper#htmlText()} and convert each
+ * {@code \R} line break to {@code <br>}.
+ *
+ * <p>Body blocks are formatted according to their type:
+ * {@link TextTree.TextBlock} normalizes line breaks to LF, escapes HTML text,
+ * and wraps the result in {@code <pre>...</pre>} (inserting an extra leading
+ * LF when the body begins with LF, because HTML parsers discard the first LF
+ * immediately following {@code <pre>}); {@link TextTree.TableBlock} embeds the
+ * output of {@code table.toHtml()} indented beneath the list item.
+ *
+ * <p>Instances are stateless, immutable, and safe for concurrent reuse across
+ * threads. Traversal is iterative, visiting each occurrence of a shared
+ * subtree independently.
+ *
+ * <pre>{@code
+ * var tree = TextTree.builder("Service")
+ *         .block("status = ok")
+ *         .child("health")
+ *         .build();
+ * String html = tree.render(new HtmlTreeRenderer());
+ * }</pre>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  *                Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see TreeRenderer
+ * @see MarkdownTreeRenderer
+ * @see PlainTextTreeRenderer
  * @since 1.0.0
  */
 public final class HtmlTreeRenderer implements TreeRenderer {

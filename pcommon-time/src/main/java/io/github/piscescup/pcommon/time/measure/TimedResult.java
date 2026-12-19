@@ -6,8 +6,26 @@ import static io.github.piscescup.pcommon.lang.validation.ArgumentValidation.req
 import static io.github.piscescup.pcommon.lang.validation.NullValidation.requireNonNull;
 
 /**
- * The result and elapsed time of one successful operation.
+ * Immutable holder pairing the return value and elapsed {@link Duration} of a single
+ * successful operation.
  *
+ * <p>The {@code elapsed} component must be non-null and non-negative; the compact
+ * constructor rejects {@code null} with {@link NullPointerException} and negative
+ * durations with {@link IllegalArgumentException}. The {@code value} component may be
+ * {@code null}.
+ *
+ * <p>Because {@link Duration} is immutable, a {@code TimedResult} is shallowly
+ * immutable and thread-safe; it is deeply immutable when {@code T} is immutable.
+ *
+ * <pre>{@code
+ * TimedResult<String> result = new TimedResult<>("ok", Duration.ofMillis(12));
+ * String value = result.value();      // "ok"
+ * Duration took = result.elapsed();   // PT0.012S
+ * }</pre>
+ *
+ * @apiNote The generated {@code toString()} method includes {@code value} directly
+ * without redaction. Avoid logging instances verbatim when {@code value} holds
+ * sensitive data.
  * @param value   the returned value, possibly null
  * @param elapsed the time taken by the operation
  * @param <T>     the value type

@@ -9,12 +9,32 @@ import java.io.Serializable;
 import java.util.Map;
 
 /**
- * An immutable implementation of {@link Pair}.
+ * An immutable implementation of {@link Pair} backed by {@code final} fields.
  *
- * <p>Represents a pair of values whose left and right elements
- * are fixed at construction time and can never be modified.</p>
+ * <p>Both the {@code left} and {@code right} references are fixed at
+ * construction time and cannot be reassigned. Immutability is shallow: if the
+ * referenced element objects are themselves mutable, their internal state may
+ * still change. This class is thread-safe when both element objects are
+ * immutable or safely published.</p>
  *
- * <p>This class is thread-safe due to its immutability.</p>
+ * <p>{@code null} elements are permitted by {@link #of(Object, Object)},
+ * {@link #of(Map.Entry)}, {@link #left(Object)}, and {@link #right(Object)}.
+ * Use {@link #ofAllNonNull(Object, Object)} or {@link #ofAllNonNull(Map.Entry)}
+ * to reject {@code null} elements with {@link NullPointerException}. The
+ * {@link Map.Entry} overloads always reject a {@code null} entry.</p>
+ *
+ * <pre>{@code
+ * ImmutablePair<String, Integer> pair = ImmutablePair.of("port", 8080);
+ * ImmutablePair<String, Integer> nonNull = ImmutablePair.ofAllNonNull("host", 443);
+ * ImmutablePair<String, Integer> leftOnly = ImmutablePair.left("key"); // ("key", null)
+ * }</pre>
+ *
+ * <p>Equality, hashing, and natural ordering are inherited from
+ * {@link AbstractPair}: pairs compare equal by {@code left} and {@code right}
+ * via {@link java.util.Objects#equals(Object, Object)} across any {@link Pair}
+ * implementation, and {@code compareTo} orders lexicographically with
+ * {@code null} sorting first. Instances are {@link Serializable} when both
+ * element values are serializable.</p>
  *
  * @param <L> the left element type
  * @param <R> the right element type

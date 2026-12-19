@@ -12,10 +12,26 @@ import java.util.zip.CRC32;
 import java.util.zip.CheckedOutputStream;
 
 /**
- * Streaming checksums of regular files. Each call owns its channel and
- * digest state. A final symbolic link is rejected. The file may change
- * while being read.
+ * Utility methods for computing streaming checksums and message digests of
+ * regular files.
  *
+ * <p>Each method reads the file in a single pass via
+ * {@link java.io.InputStream#transferTo(OutputStream)} without loading the full
+ * contents into memory, owns its opened channel and digest or CRC state, and
+ * closes them before returning or throwing. Non-regular entries—including a
+ * final symbolic link—are rejected.
+ *
+ * <p>Methods are stateless and safe to call concurrently from multiple threads.
+ * However, a file is not locked during hashing; if it is modified while being
+ * read, the computed value may reflect an inconsistent view of its contents.
+ *
+ * <pre>{@code
+ * String sha256 = FileChecksums.sha256(path);
+ * long crc = FileChecksums.crc32(path);
+ * String sha1 = FileChecksums.digest(path, "SHA-1");
+ * }</pre>
+ *
+ * @see FileInfo
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0

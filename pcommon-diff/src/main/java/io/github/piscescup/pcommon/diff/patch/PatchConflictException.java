@@ -7,12 +7,36 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Applying a patch with {@link ConflictPolicy#FAIL} detected one or more
- * conflicts. The target remains unchanged.
+ * Unchecked exception thrown when applying a {@link MapPatch} under
+ * {@link ConflictPolicy#FAIL} detects one or more conflicts with the target.
+ *
+ * <p>All conflicts are validated before any updates are applied, leaving the
+ * target unchanged. The exception message summarizes the total conflict count
+ * along with the first conflicting key and reason ({@code "key already present"},
+ * {@code "key missing"}, or {@code "value changed"}). The full list is
+ * available from {@link #conflicts()} in patch check order (creations,
+ * modifications, then deletions).
+ *
+ * <p>Because the underlying conflict list is {@code transient}, deserialized
+ * instances preserve the exception message while returning an empty
+ * unmodifiable list from {@link #conflicts()}.
+ *
+ * <pre>{@code
+ * try {
+ *     updated = patch.applyTo(target);
+ * } catch (PatchConflictException e) {
+ *     for (PatchConflict<?, ?> conflict : e.conflicts()) {
+ *         System.err.println("Conflict on key: " + conflict.identifier());
+ *     }
+ * }
+ * }</pre>
  *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see ConflictPolicy#FAIL
+ * @see PatchConflict
+ * @see MapPatch
  * @since 1.0.0
  */
 public final class PatchConflictException extends IllegalStateException {

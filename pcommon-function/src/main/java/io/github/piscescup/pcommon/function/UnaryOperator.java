@@ -9,17 +9,51 @@ import java.util.function.Function;
 
 /**
  * Represents an operation on a single operand that produces a result of the
- * same type as its operand. This is a specialization of {@code Function} for
+ * same type as its operand. This is a specialization of {@link Function} for
  * the case where the operand and result are of the same type.
  *
  * <p>This is a <a href="package-summary.html">functional interface</a>
  * whose functional method is {@link #apply(Object)}.
  *
+ * <p>Unlike {@link java.util.function.UnaryOperator}, this interface extends
+ * {@link Function} directly and adds {@link #constant(Object)},
+ * {@link #of(UnaryOperator)}, {@link #narrow(UnaryOperator)}, and thread-safe
+ * memoization ({@link #memorized()}, {@link #isMemorized()}).
+ *
+ * <p>Null handling: {@link #apply(Object)} imposes no null checks of its own.
+ * {@link #constant(Object)}, {@link #of(UnaryOperator)}, and
+ * {@link #narrow(UnaryOperator)} reject {@code null} arguments with
+ * {@link NullPointerException}.
+ *
+ * <p>Memoization: calling {@link #memorized()} wraps this operator in a
+ * {@link Memorized} instance backed by an unbounded {@link ConcurrentHashMap}
+ * keyed by a private record wrapper so {@code null} inputs are supported.
+ * Non-null results are cached; {@code null} results or thrown exceptions leave
+ * the key uncached so later calls can retry. Recursive calls to the same
+ * memoized instance are unsupported. Calling {@link #memorized()} on an
+ * already memoized instance returns {@code this}.
+ *
+ * <pre>{@code
+ * UnaryOperator<String> normalize = s -> s.trim().toLowerCase();
+ * UnaryOperator<String> cached = normalize.memorized();
+ * String result = cached.apply("  Hello  "); // "hello"
+ *
+ * UnaryOperator<String> id = UnaryOperator.identity();
+ * String same = id.apply("unchanged"); // "unchanged"
+ * }</pre>
+ *
+ * @apiNote {@link #narrow(UnaryOperator)} is type-invariant and delegates to
+ * {@link #of(UnaryOperator)} because {@code T} appears in both parameter and
+ * return positions. Inherited {@link #compose(Function)} and
+ * {@link #andThen(Function)} return {@link Function} rather than
+ * {@code UnaryOperator}.
  * @param <T> the type of the operand and result of the operator
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
  * @see BinFunction
+ * @see Function
+ * @see Memorized
  * @since 1.0.0
  */
 @FunctionalInterface

@@ -9,9 +9,30 @@ import java.io.InputStream;
 import static java.util.Objects.requireNonNull;
 
 /**
- * Counts bytes read or skipped. Resetting the input does not rewind the count.
- * Bytes read again after a reset are counted again.
+ * An {@link InputStream} decorator that counts the bytes consumed by
+ * {@link #read()}, {@link #read(byte[], int, int)}, and {@link #skip(long)}.
+ * The running total starts at zero and is exposed via {@link #count()} and
+ * {@link #size()}.
  *
+ * <p>Mark and reset are inherited from {@link FilterInputStream} and do not
+ * rewind the counter; bytes read or skipped again after a reset are counted
+ * again. Failed reads or skips do not modify the count. If the count would
+ * exceed {@link Long#MAX_VALUE}, {@link ArithmeticException} is thrown after
+ * the underlying read or skip returns, without wrapping. Closing this stream
+ * closes the underlying source. Instances are not thread-safe.
+ *
+ * <pre>{@code
+ * try (var counting = new CountingInputStream(source)) {
+ *     counting.transferTo(OutputStream.nullOutputStream());
+ *     long bytesRead = counting.count();
+ *     DataSize totalSize = counting.size();
+ * }
+ * }</pre>
+ *
+ * @apiNote See {@link CountingOutputStream} for counting bytes written to an
+ * output stream.
+ * @implNote Counts are updated using {@link Math#incrementExact(long)} and
+ * {@link Math#addExact(long, long)}.
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0

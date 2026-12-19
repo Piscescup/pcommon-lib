@@ -10,23 +10,48 @@ import java.util.function.Function;
 
 /**
  * Represents a predicate (boolean-valued function) of two arguments,
- * potentially throwing an exception.
- * <p>
- * This is a {@link FunctionalInterface} whose functional method is
- * {@link #testOrThrow(Object, Object)}.
- * <p>
- * This interface is similar to {@link java.util.function.BiPredicate},
- * but allows the predicate evaluation to throw a specified exception type.
+ * potentially throwing a {@link Throwable} of type {@code E}.
  *
- * <p>Use {@link #and} and {@link #or} for ordinary predicates, or
- * {@link #andTry} and {@link #orTry} for predicates that may throw {@code E}.
+ * <p>This is a <a href="package-summary.html">functional interface</a> whose
+ * functional method is {@link #testOrThrow(Object, Object)}.
  *
+ * <p>This interface is similar to {@link java.util.function.BiPredicate} and
+ * {@link BinPredicate}, but allows evaluation to throw a specified exception
+ * type. Use {@link #and(BinPredicate)} and {@link #or(BinPredicate)} for
+ * non-failable predicates, or {@link #andTry(FailableBinPredicate)} and
+ * {@link #orTry(FailableBinPredicate)} for predicates that may throw {@code E}.
+ *
+ * <p>Short-circuiting, exceptions, and null handling:
+ * {@link #testOrThrow(Object, Object)} imposes no null checks of its own.
+ * Composition and narrowing methods reject {@code null} arguments with
+ * {@link NullPointerException}. In {@code and}/{@code andTry}, {@code other}
+ * is skipped when this predicate returns {@code false}; in {@code or}/{@code orTry},
+ * {@code other} is skipped when this predicate returns {@code true}. Any
+ * exception of type {@code E} (or any unchecked exception) thrown by
+ * preprocessing, this predicate, or {@code other} propagates directly without
+ * wrapping.
+ *
+ * <pre>{@code
+ * FailableBinPredicate<Path, Long, IOException> largerThan =
+ *     (path, minBytes) -> Files.size(path) > minBytes;
+ *
+ * FailableBinPredicate<Path, Long, IOException> check =
+ *     largerThan.and((path, min) -> Files.isRegularFile(path));
+ * boolean matches = check.testOrThrow(Path.of("app.jar"), 1024L);
+ * }</pre>
+ *
+ * @apiNote {@link #andTry(FailableBinPredicate)} and
+ * {@link #orTry(FailableBinPredicate)} require the exact same exception type
+ * {@code E}. Use {@link #narrow(FailableBinPredicate)} to widen a predicate
+ * with a more specific exception type before composing.
  * @param <X1> the type of the first argument to the predicate
  * @param <X2> the type of the second argument to the predicate
  * @param <E>  the type of exception that may be thrown by this predicate
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
+ * @see BinPredicate
+ * @see java.util.function.BiPredicate
  * @since 1.0.0
  */
 @FunctionalInterface
