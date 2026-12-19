@@ -29,6 +29,7 @@ A modular Java 25 utility library with zero third-party runtime dependencies. De
 | [pcommon-dump](pcommon-dump/) | `Dump`, `DumpName`, `DumpIgnore` | `pcommon-lang`, `pcommon-text` |
 | [pcommon-config](pcommon-config/README.md) | `Config`, `ConfigDefinition`, `ConfigResolution`, `ConfigSource`, `ConfigProperty`, `ConfigOrigin` | None |
 | [pcommon-lib](pcommon-lib/README.md) | Aggregate dependency pulling in all feature modules | All modules above |
+| [pcommon-bom](pcommon-bom/pom.xml) | Aligns versions of feature modules and `pcommon-lib` | None |
 | [pcommon-benchmarks](pcommon-benchmarks/README.md) | Local JMH benchmarks (optional `-Pbenchmarks` profile, not published) | `pcommon-collection`, `pcommon-stream`, JMH |
 
 ## Installation
@@ -42,7 +43,7 @@ mvn clean install
 
 ### Maven
 
-Add the aggregate module to pull in all feature JARs transitively, or replace `pcommon-lib` with any single module name from the table above.
+Add the aggregate module to pull in all feature JARs transitively, or replace `pcommon-lib` with a single feature module.
 
 ```xml
 <dependency>
@@ -52,10 +53,47 @@ Add the aggregate module to pull in all feature JARs transitively, or replace `p
 </dependency>
 ```
 
+#### Manage multiple modules with the BOM
+
+Import `pcommon-bom` once in your project's `dependencyManagement`, then declare the modules you need without versions. The BOM adds no JARs to your classpath. Each selected module still brings in its own transitive dependencies.
+
+```xml
+<dependencyManagement>
+    <dependencies>
+        <dependency>
+            <groupId>io.github.piscescup</groupId>
+            <artifactId>pcommon-bom</artifactId>
+            <version>1.0.0-SNAPSHOT</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+    </dependencies>
+</dependencyManagement>
+
+<dependencies>
+    <dependency>
+        <groupId>io.github.piscescup</groupId>
+        <artifactId>pcommon-text</artifactId>
+    </dependency>
+    <dependency>
+        <groupId>io.github.piscescup</groupId>
+        <artifactId>pcommon-time</artifactId>
+    </dependency>
+</dependencies>
+```
+
 ### Gradle (Kotlin DSL)
 
 ```kotlin
 implementation("io.github.piscescup:pcommon-lib:1.0.0-SNAPSHOT")
+```
+
+To select individual modules with the BOM, use Gradle's `platform` support.
+
+```kotlin
+implementation(platform("io.github.piscescup:pcommon-bom:1.0.0-SNAPSHOT"))
+implementation("io.github.piscescup:pcommon-text")
+implementation("io.github.piscescup:pcommon-time")
 ```
 
 ## Quick Start

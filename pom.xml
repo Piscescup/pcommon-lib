@@ -35,6 +35,7 @@
     </scm>
 
     <modules>
+        <module>pcommon-bom</module>
         <module>pcommon-lang</module>
         <module>pcommon-contract</module>
         <module>pcommon-function</module>
