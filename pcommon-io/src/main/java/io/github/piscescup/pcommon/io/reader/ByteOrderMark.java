@@ -89,11 +89,14 @@ public enum ByteOrderMark {
         return signature.length;
     }
 
-    // The JDK's UTF-32 decoders consume a matching BOM even when the
-    // byte order is explicit. UTF-16LE and UTF-16BE leave it in the text.
+    // The JDK's UTF-32 decoders and BOM-writing variants consume a matching BOM.
+    // Check optional charset names without requiring their providers at startup.
     static boolean decoderConsumesBom(Charset charset) {
         return charset.equals(StandardCharsets.UTF_16) || charset.equals(StandardCharsets.UTF_32)
-            || charset.equals(StandardCharsets.UTF_32LE) || charset.equals(StandardCharsets.UTF_32BE);
+            || charset.equals(StandardCharsets.UTF_32LE) || charset.equals(StandardCharsets.UTF_32BE)
+            || charset.name().equalsIgnoreCase("x-UTF-16LE-BOM")
+            || charset.name().equalsIgnoreCase("X-UTF-32LE-BOM")
+            || charset.name().equalsIgnoreCase("X-UTF-32BE-BOM");
     }
 
     /**

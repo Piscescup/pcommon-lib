@@ -55,7 +55,7 @@ public final class TextWidth {
      */
     public static String padStart(CharSequence input, int width) {
         String text = input.toString();
-        return padding(text, width) + text;
+        return padding(text, width, true) + text;
     }
 
     /**
@@ -69,12 +69,20 @@ public final class TextWidth {
      */
     public static String padEnd(CharSequence input, int width) {
         String text = input.toString();
-        return text + padding(text, width);
+        return text + padding(text, width, false);
     }
 
-    private static String padding(String text, int width) {
+    private static String padding(String text, int width, boolean before) {
         if (width < 0) throw new IllegalArgumentException("Width must be non-negative");
-        return " ".repeat((int) Math.max(0, width - measure(text)));
+        long used = measure(text);
+        if (used >= width) return "";
+        int spaces = width - (int) used;
+        // Only the adjacent space can join a grapheme at the text boundary.
+        if (used > 0 && text.charAt(before ? 0 : text.length() - 1) > 0x7F
+            && measure(before ? " " + text : text + " ") == used) {
+            spaces++;
+        }
+        return " ".repeat(spaces);
     }
 
     /**

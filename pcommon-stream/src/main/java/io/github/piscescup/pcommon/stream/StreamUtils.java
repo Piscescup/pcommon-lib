@@ -24,7 +24,13 @@ import static io.github.piscescup.pcommon.lang.validation.NullValidation.require
  * <p>Each input stream must be distinct and unused. Combining streams takes
  * ownership of their traversal. Closing the result closes all inputs in
  * argument order. If opening a traversal fails, all input streams are
- * closed. Use try-with-resources when the inputs hold resources.
+ * closed. Use try-with-resources when the inputs hold resources or
+ * when stopping an iterator or spliterator early.
+ *
+ * <p>An input without a known exact size is traversed on a virtual thread
+ * so a {@link Stream#flatMap} expansion can pause between elements.
+ * Upstream callbacks on such inputs must not depend on the caller's
+ * thread-local state or on locks held by the caller.
  *
  * <p>Zip stops at the shortest input. When its length is unknown, looking
  * for the next complete group may read one extra element from earlier inputs.
@@ -218,7 +224,7 @@ public final class StreamUtils {
     public static <T> Stream<T> interleave(Stream<? extends T> left, Stream<? extends T> right) {
         var a = new Input<>(left);
         var b = new Input<>(right);
-        return new OrderedSource<T>() {
+        return new OrderedSource<T>(a, b) {
             private boolean leftTurn = true;
 
             @Override
@@ -231,7 +237,7 @@ public final class StreamUtils {
                 action.accept(next.next());
                 return true;
             }
-        }.stream(a, b);
+        }.stream();
     }
 
     /**
@@ -280,7 +286,7 @@ public final class StreamUtils {
         requireNonNull(mapper, "mapper");
         var rows = new Input<>(left);
         var columns = new Input<>(right);
-        return new OrderedSource<T>() {
+        return new OrderedSource<T>(rows, columns) {
             private final List<R> cache = new ArrayList<>();
             private L row;
             private int index;
@@ -303,7 +309,7 @@ public final class StreamUtils {
                 action.accept(mapper.apply(row, cache.get(index++)));
                 return true;
             }
-        }.stream(rows, columns);
+        }.stream();
     }
 
     /**
@@ -348,24 +354,15 @@ public final class StreamUtils {
             int order = comparator.compare(first.value(), second.value());
             return order != 0 ? order : Integer.compare(first.source(), second.source());
         });
-        var merged = new OrderedSource<T>() {
+        return new OrderedSource<T>(sources) {
             private int refill = -1;
 
             private void load(int index) {
-                inputs.get(index).advanceHead(value -> heap.add(new Head<>(index, value)));
+                inputs.get(index).advance(value -> heap.add(new Head<>(index, value)));
             }
 
             @Override
             boolean advance(Consumer<? super T> action) {
-                try {
-                    return emit(action);
-                } catch (RuntimeException | Error failure) {
-                    OrderedSource.closeAll(sources, Input::stopMerge, failure);
-                    throw failure;
-                }
-            }
-
-            private boolean emit(Consumer<? super T> action) {
                 if (refill < 0) {
                     for (int i = 0; i < inputs.size(); i++) load(i);
                 } else {
@@ -377,20 +374,11 @@ public final class StreamUtils {
                 action.accept(head.value());
                 return true;
             }
-        }.stream(sources);
-        if (inputs.stream().allMatch(input -> input.remaining >= 0)) return merged;
-        // A spliterator never sees downstream cancellation. Observe it one head
-        // at a time: gathering the entire result would buffer it on parallel().
-        Gatherer<T, ?, T> forward = Gatherer.ofSequential((_, value, downstream) -> {
-            if (downstream.push(value)) return true;
-            OrderedSource.closeAll(sources, Input::stopMerge, null);
-            return false;
-        });
-        return merged.flatMap(value -> Stream.of(value).gather(forward));
+        }.stream();
     }
 
     private static <R> Stream<R> zipInputs(Supplier<R> mapper, Input<?>... inputs) {
-        return new OrderedSource<R>() {
+        return new OrderedSource<R>(inputs) {
             @Override
             boolean advance(Consumer<? super R> action) {
                 // Check known lengths first so a shorter sized input stops even an infinite peer.
@@ -403,15 +391,16 @@ public final class StreamUtils {
                 action.accept(mapper.get());
                 return true;
             }
-        }.stream(inputs);
+        }.stream();
     }
 
     private static final class Input<T> {
         private final Stream<T> source;
         private Spliterator<T> spliterator;
-        private Iterator<T> iterator;
         private MergeCursor<T> cursor;
         private long remaining;
+        private boolean buffered;
+        private T value;
 
         Input(Stream<T> source) {
             this.source = requireNonNull(source, "source");
@@ -422,46 +411,59 @@ public final class StreamUtils {
             remaining = spliterator.getExactSizeIfKnown();
         }
 
-        void advanceHead(Consumer<? super T> action) {
-            if (remaining >= 0) {
-                spliterator.tryAdvance(action);
-            } else {
-                if (cursor == null) cursor = new MergeCursor<>(spliterator);
-                cursor.advance(action);
-            }
+        boolean advance(Consumer<? super T> action) {
+            if (remaining >= 0) return spliterator.tryAdvance(action);
+            if (cursor == null) cursor = new MergeCursor<>(spliterator);
+            return cursor.advance(action);
         }
 
-        void stopMerge() {
+        void stopCursor() {
             if (cursor != null) cursor.close();
         }
 
         void close() {
             try (source) {
-                stopMerge();
+                stopCursor();
             }
         }
 
         boolean hasNext() {
-            if (iterator == null) iterator = Spliterators.iterator(spliterator);
-            return iterator.hasNext();
+            // Null can be an element. Repeated probes must not resume the cursor.
+            if (!buffered) buffered = advance(element -> value = element);
+            return buffered;
         }
 
         T next() {
             if (remaining > 0) remaining--;
-            return iterator.next();
+            T result = value;
+            value = null;
+            buffered = false;
+            return result;
         }
     }
 
     private abstract static class OrderedSource<T> extends Spliterators.AbstractSpliterator<T> {
-        OrderedSource() {
+        private final Input<?>[] sources;
+
+        OrderedSource(Input<?>... sources) {
             super(Long.MAX_VALUE, ORDERED);
+            this.sources = sources;
         }
 
         abstract boolean advance(Consumer<? super T> action);
 
         @Override
         public boolean tryAdvance(Consumer<? super T> action) {
-            return advance(requireNonNull(action, "action"));
+            requireNonNull(action, "action");
+            try {
+                if (advance(action)) return true;
+            } catch (RuntimeException | Error failure) {
+                closeAll(sources, Input::stopCursor, failure);
+                throw failure;
+            }
+            // A short zip or an empty product can leave another input suspended.
+            closeAll(sources, Input::stopCursor, null);
+            return false;
         }
 
         @Override
@@ -486,17 +488,29 @@ public final class StreamUtils {
             if (first instanceof Error failure) throw failure;
         }
 
-        Stream<T> stream(Input<?>... inputs) {
-            Stream<T> result = StreamSupport.stream(this, false).onClose(() -> closeAll(inputs, Input::close, null));
+        Stream<T> stream() {
+            Stream<T> result = StreamSupport.stream(this, false).onClose(() -> closeAll(sources, Input::close, null));
             try {
-                for (var input : inputs) input.open();
-                return result;
+                boolean unsized = false;
+                for (var input : sources) {
+                    input.open();
+                    unsized |= input.remaining < 0;
+                }
+                if (!unsized) return result;
             } catch (RuntimeException | Error failure) {
                 // Preserve the original failure if closing an input also fails.
                 try (var _ = result) {
                     throw failure;
                 }
             }
+            // A spliterator never sees downstream cancellation. Observe it one value
+            // at a time: gathering the entire result would buffer it on parallel().
+            Gatherer<T, ?, T> forward = Gatherer.ofSequential((_, value, downstream) -> {
+                if (downstream.push(value)) return true;
+                closeAll(sources, Input::stopCursor, null);
+                return false;
+            });
+            return result.flatMap(value -> Stream.of(value).gather(forward));
         }
     }
 }

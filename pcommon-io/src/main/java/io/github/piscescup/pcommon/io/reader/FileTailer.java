@@ -1,6 +1,7 @@
 package io.github.piscescup.pcommon.io.reader;
 
 import io.github.piscescup.pcommon.function.failable.FailableConsumer;
+import io.github.piscescup.pcommon.io.file.FileInfo;
 
 import java.io.Closeable;
 import java.io.IOException;
@@ -28,7 +29,6 @@ import static java.nio.charset.CodingErrorAction.REPLACE;
 import static java.nio.charset.CodingErrorAction.REPORT;
 import static java.nio.charset.StandardCharsets.*;
 import static java.nio.file.LinkOption.NOFOLLOW_LINKS;
-import static java.nio.file.StandardOpenOption.READ;
 import static java.util.Objects.requireNonNull;
 
 /**
@@ -58,6 +58,7 @@ import static java.util.Objects.requireNonNull;
  * @since 1.0.0
  */
 public final class FileTailer implements Closeable {
+    private static final int SAMPLE_SIZE = 64;
     private static final Set<Charset> SAMPLE_CHARSETS = Set.of(US_ASCII, ISO_8859_1, UTF_8,
         UTF_16, UTF_16BE, UTF_16LE, UTF_32, UTF_32BE, UTF_32LE);
 
@@ -189,8 +190,7 @@ public final class FileTailer implements Closeable {
     private OpenFile openIfPresent() throws IOException {
         try {
             var attrs = Files.readAttributes(path, BasicFileAttributes.class, NOFOLLOW_LINKS);
-            if (!attrs.isRegularFile()) throw new IOException("Expected a regular file: " + path);
-            return new OpenFile(Files.newByteChannel(path, READ, NOFOLLOW_LINKS), attrs);
+            return new OpenFile(FileInfo.openRegularFile(path), attrs);
         } catch (NoSuchFileException missing) {
             return null;
         }
@@ -219,11 +219,17 @@ public final class FileTailer implements Closeable {
                     return;
                 }
                 position += n;
+                rememberSample(n);
                 bytes.flip();
                 decode(action);
                 bytes.compact();
+                // A writer may have truncated and regrown the file during delivery.
+                // Never continue a pending line across a detected rewrite.
+                if (position < attrs.size() && stopped.getCount() != 0 && !Arrays.equals(sample, sample(channel))) {
+                    reset();
+                    return;
+                }
             }
-            sample = sample(channel);
         } catch (IOException | RuntimeException | Error failure) {
             close();
             throw failure;
@@ -280,8 +286,19 @@ public final class FileTailer implements Closeable {
         return afterCr;
     }
 
+    // Capture bytes actually read, before the callback can change the underlying file.
+    // A partial character retained by compact() was already sampled on its first read.
+    private void rememberSample(int count) {
+        int added = Math.min(count, SAMPLE_SIZE);
+        int kept = Math.min(sample.length, SAMPLE_SIZE - added);
+        byte[] next = kept + added == sample.length ? sample : new byte[kept + added];
+        System.arraycopy(sample, sample.length - kept, next, 0, kept);
+        bytes.get(bytes.position() - added, next, kept, added);
+        sample = next;
+    }
+
     private byte[] sample(SeekableByteChannel channel) throws IOException {
-        int length = (int) Math.min(position, 64);
+        int length = (int) Math.min(position, SAMPLE_SIZE);
         return readAt(channel, position - length, length);
     }
 

@@ -99,6 +99,26 @@ class PlainTextTableRendererTest {
     }
 
     @Test
+    void keepsBordersAndPaddingAlignedAtGraphemeBoundaries() {
+        for (var alignment : Alignment.values()) {
+            var table = TextTable.builder()
+                .column(TableColumn.of("name").align(alignment))
+                .column(TableColumn.of("B").align(alignment))
+                .row("🏽", "\u0D4E")
+                .row("\u0D4E", "🏽")
+                .row("🧑🏽", "ok").build();
+            for (var style : TableStyle.values()) {
+                for (int padding : List.of(0, 1)) {
+                    var renderer = PlainTextTableRenderer.builder().style(style).padding(padding).build();
+                    String rendered = table.render(renderer);
+                    int expected = TextWidth.widthOf(rendered.lines().findFirst().orElseThrow());
+                    rendered.lines().forEach(line -> assertEquals(expected, TextWidth.widthOf(line), rendered));
+                }
+            }
+        }
+    }
+
+    @Test
     void handlesOversizeGraphemesAndControlCharactersWithoutChangingStoredText() {
         var table = TextTable.builder().column(TableColumn.of("A").maxWidth(1).overflow(Overflow.WRAP))
             .headers("B").row("中x", "\t\u001B[0m\u0007").build();

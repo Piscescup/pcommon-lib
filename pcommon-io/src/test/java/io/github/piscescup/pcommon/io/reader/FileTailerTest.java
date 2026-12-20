@@ -10,6 +10,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import java.io.IOException;
 import java.nio.charset.Charset;
 import java.nio.charset.MalformedInputException;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -19,6 +20,8 @@ import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import static java.nio.charset.StandardCharsets.*;
 import static java.nio.file.StandardOpenOption.APPEND;
@@ -27,6 +30,68 @@ import static org.junit.jupiter.api.Assertions.*;
 class FileTailerTest {
     @TempDir
     Path root;
+
+    @ParameterizedTest
+    @ValueSource(strings = {"two", "two-and-more"})
+    void detectsInPlaceRegrowthDuringTheLastCallback(String replacement) throws IOException {
+        var path = Files.writeString(root.resolve("regrown.log"), "one\n");
+        try (var tailer = FileTailer.open(path)) {
+            tailer.poll(line -> {
+                assertEquals(new Line(1, "one"), line);
+                Files.writeString(path, replacement + "\n");
+            });
+            assertEquals(List.of(new Line(1, replacement)), tailer.poll());
+            assertTrue(tailer.poll().isEmpty());
+        }
+    }
+
+    @Test
+    void discardsPartialLinesWhenTheFileIsRewrittenBetweenChunks() throws IOException {
+        var path = Files.writeString(root.resolve("large.log"), "A\n" + "x".repeat(20_000) + "old\n");
+        String replacement = "y".repeat(20_000) + "new";
+        try (var tailer = FileTailer.open(path)) {
+            var delivered = new ArrayList<Line>();
+            tailer.poll(line -> {
+                delivered.add(line);
+                Files.writeString(path, "B\n" + replacement + "\n");
+            });
+            assertEquals(List.of(new Line(1, "A")), delivered);
+            assertEquals(List.of(new Line(1, "B"), new Line(2, replacement)), tailer.poll());
+            assertTrue(tailer.poll().isEmpty());
+        }
+    }
+
+    @Test
+    void retainsThePreviousSampleAcrossShortAppends() throws IOException {
+        String prefix = "x".repeat(80);
+        var path = Files.writeString(root.resolve("appends.log"), prefix + "before");
+        try (var tailer = FileTailer.open(path)) {
+            assertTrue(tailer.poll().isEmpty());
+            Files.writeString(path, "\n", APPEND);
+            assertEquals(List.of(new Line(1, prefix + "before")), tailer.poll());
+            Files.writeString(path, prefix + "change\n");
+            assertEquals(List.of(new Line(1, prefix + "change")), tailer.poll());
+        }
+    }
+
+    @Test
+    void readsRegularZipEntriesFromTheBeginningOrEnd() throws IOException {
+        var archive = root.resolve("logs.zip");
+        try (var zip = new ZipOutputStream(Files.newOutputStream(archive))) {
+            zip.putNextEntry(new ZipEntry("app.log"));
+            zip.write("one\n".getBytes(UTF_8));
+            zip.closeEntry();
+        }
+        try (var fs = FileSystems.newFileSystem(archive)) {
+            Path path = fs.getPath("/app.log");
+            try (var tailer = FileTailer.open(path);
+                 var atEnd = FileTailer.builder().startAtEnd().open(path)) {
+                assertEquals(List.of(new Line(1, "one")), tailer.poll());
+                assertTrue(tailer.poll().isEmpty());
+                assertTrue(atEnd.poll().isEmpty());
+            }
+        }
+    }
 
     @Test
     void restartsAtTheBeginningWhenTheFileIsTruncatedDuringDelivery() throws IOException {
@@ -195,7 +260,8 @@ class FileTailerTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"UTF-16, UTF-16LE", "UTF-16, UTF-16BE", "UTF-32, UTF-32LE", "UTF-32, UTF-32BE"})
+    @CsvSource({"UTF-16, UTF-16LE", "UTF-16, UTF-16BE", "UTF-32, UTF-32LE", "UTF-32, UTF-32BE",
+        "x-UTF-16LE-BOM, UTF-16LE", "X-UTF-32LE-BOM, UTF-32LE", "X-UTF-32BE-BOM, UTF-32BE"})
     void byteByBytePollingSkipsOnlyTheInitialBom(Charset charset, Charset encoding) throws IOException {
         var file = Files.createFile(root.resolve("app.log"));
         try (var tailer = FileTailer.builder().charset(charset).startAtEnd().open(file)) {

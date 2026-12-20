@@ -37,6 +37,27 @@ class PairTest {
     }
 
     @Test
+    void checkedMutablePairStoresExactlyTheValuesItValidated() {
+        var entry = new AbstractMap.SimpleEntry<>("key", 1) {
+            int keyReads;
+
+            @Override
+            public String getKey() {
+                keyReads++;
+                return super.getKey();
+            }
+
+            @Override
+            public Integer getValue() {
+                return setValue(null);
+            }
+        };
+        assertEquals(Pair.of("key", 1), MutablePair.ofAllNonNull(entry));
+        assertEquals(1, entry.keyReads);
+        assertThrows(NullPointerException.class, () -> MutablePair.ofAllNonNull(entry));
+    }
+
+    @Test
     void transformationsProduceIndependentSnapshots() {
         var pair = MutablePair.of("abc", 4);
         var left = pair.mappedLeft(String::length);

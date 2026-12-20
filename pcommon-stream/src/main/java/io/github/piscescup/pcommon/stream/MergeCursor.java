@@ -5,10 +5,10 @@ import java.util.concurrent.Semaphore;
 import java.util.function.Consumer;
 
 /**
- * Resumes an unsized stream at the last value handed to the merge. Calling
+ * Resumes an unsized stream at the last value handed to a stream combinator. Calling
  * tryAdvance on a flatMap pipeline can buffer an entire expansion. Instead,
  * forEachRemaining pushes values directly, and a virtual thread lets us
- * suspend that call until the merge asks for another value.
+ * suspend that call until the next value is requested.
  */
 final class MergeCursor<T> implements AutoCloseable {
     private final Spliterator<T> source;

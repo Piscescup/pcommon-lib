@@ -183,17 +183,26 @@ public final class PlainTextTableRenderer implements TableRenderer {
                 if (i > 0) out.append(border.vertical);
                 var cell = lines.get(i);
                 String text = line < cell.size() ? cell.get(line) : "";
-                int spare = widths[i] - TextWidth.widthOf(text);
+                int used = TextWidth.widthOf(text);
+                int spare = widths[i] - used;
                 if (spare < 0) {
                     text = "…";
-                    spare = widths[i] - 1;
+                    used = 1;
+                    spare = widths[i] - used;
                 }
-                int left = switch (columns.get(i).alignment()) {
+                int left = padding + switch (columns.get(i).alignment()) {
                     case LEFT -> 0;
                     case CENTER -> spare / 2;
                     case RIGHT -> spare;
                 };
-                out.repeat(' ', padding + left).append(text).repeat(' ', padding + spare - left);
+                int right = 2 * padding + spare - left;
+                // A cell can absorb the adjacent space or, with no padding, the separator itself.
+                if (used > 0 && text.charAt(0) > 0x7F && (left > 0 || border.boxed() || i > 0)
+                    && TextWidth.widthOf(" " + text) == used) left++;
+                if (used > 0 && text.charAt(text.length() - 1) > 0x7F
+                    && (right > 0 || border.boxed() || i + 1 < widths.length)
+                    && TextWidth.widthOf(text + " ") == used) right++;
+                out.repeat(' ', left).append(text).repeat(' ', right);
             }
             if (border.boxed()) out.append(border.vertical);
             out.append('\n');
