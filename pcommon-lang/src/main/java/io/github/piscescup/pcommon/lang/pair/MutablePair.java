@@ -138,9 +138,7 @@ public class MutablePair<L, R>
     @Contract("_ -> new")
     public static <L, R> @NotNull MutablePair<L, R> ofAllNonNull(final Map.Entry<L, R> entry) {
         NullValidation.requireNonNull(entry);
-        NullValidation.requireNonNull(entry.getKey());
-        NullValidation.requireNonNull(entry.getValue());
-        return new MutablePair<>(entry.getKey(), entry.getValue());
+        return ofAllNonNull(entry.getKey(), entry.getValue());
     }
 
     /**

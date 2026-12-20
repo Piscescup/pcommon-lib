@@ -113,9 +113,10 @@ try (Stream<Pair<String, String>> pairs = StreamUtils.zip(Stream.of("x"), Stream
   exceptions). Always use try-with-resources when any input stream holds I/O resources.
 - `zip` checks exact known sizes before pulling elements, avoiding unnecessary peeks into infinite streams when a
   shorter sized peer ends.
-- `mergeSorted` keeps one candidate per sorted input and breaks ties in input order. An unsized input runs on a
-  virtual thread so a `flatMap` expansion can pause between values. Its callbacks should not depend on the caller's
-  thread-local state. Close the merged stream if you stop an iterator early.
+- `mergeSorted` keeps one candidate per sorted input and breaks ties in input order.
+- All four combinators traverse inputs of unknown size on demand on virtual threads so a `flatMap` expansion can
+  pause between values. Upstream callbacks on these inputs should avoid depending on the caller's thread-local
+  state or locks held by the caller. Close the combined stream if you stop an iterator or spliterator early.
 
 ### Sequential Gatherers (`MoreGatherers`)
 

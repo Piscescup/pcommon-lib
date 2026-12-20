@@ -55,6 +55,20 @@ class TextWidthTest {
     }
 
     @Test
+    void compensatesWhenTheNearestSpaceJoinsAVisibleGrapheme() {
+        for (String text : List.of("🏽", "\u0E33", "\uFF9E", "\u0301🏽x")) {
+            int width = widthOf(text) + 1;
+            assertEquals("  " + text, padStart(text, width));
+            assertEquals(width, widthOf(padStart(text, width)));
+            assertEquals(text, padStart(text, width - 1));
+        }
+        assertEquals("\u0D4E   ", padEnd("\u0D4E", 3));
+        assertEquals(3, widthOf(padEnd("\u0D4E", 3)));
+        assertEquals(" \u0301", padStart("\u0301", 1));
+        assertEquals("🧑🏽 ", padEnd("🧑🏽", 3));
+    }
+
+    @Test
     void reservesWholeMarkerOrClipsItAtAGraphemeBoundary() {
         String text = "中e\u0301👩‍💻";
         assertEquals(text, truncate(text, 5, "a long marker"));

@@ -57,6 +57,29 @@ class FileTailerFailureTest {
     }
 
     @Test
+    void retriesFromTheBeginningIfTheFileIsTruncatedAfterMeasuringItsSize() throws IOException {
+        var file = Files.writeString(directory.resolve("shrinking.log"), "old\n");
+        var fs = new FaultFileSystem(directory) {
+            boolean truncate = true;
+
+            @Override
+            public SeekableByteChannel newByteChannel(Path path, Set<? extends OpenOption> options,
+                                                      FileAttribute<?>... attrs) throws IOException {
+                if (truncate) {
+                    truncate = false;
+                    Files.writeString(file, "");
+                }
+                return super.newByteChannel(path, options, attrs);
+            }
+        };
+        try (var tailer = FileTailer.open(fs.wrap(file))) {
+            assertTrue(tailer.poll().isEmpty());
+            Files.writeString(file, "new\n");
+            assertEquals(List.of(new Line(1, "new")), tailer.poll());
+        }
+    }
+
+    @Test
     void reportsTruncationDuringDecoderInitialization() throws IOException {
         var file = Files.writeString(directory.resolve("history.log"), "a".repeat(128));
         var fs = new FaultFileSystem(directory) {

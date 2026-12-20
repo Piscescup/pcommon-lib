@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -68,6 +69,81 @@ class StreamUtilsTest {
         assertEquals(List.of(11, 22), result.toList());
         var unknown = Stream.of(4, 5, 6).filter(n -> n < 6);
         assertEquals(List.of(5, 7), StreamUtils.zip(guardedSequence(3), unknown, Integer::sum).toList());
+    }
+
+    @Test
+    void shortestZipInputStopsAnExpansionWithoutRequestingAnotherElement() {
+        var closed = new AtomicInteger();
+        var input = Stream.of(0).flatMap(_ -> guardedSequence(1).onClose(closed::incrementAndGet));
+        try (var result = StreamUtils.zip(input, Stream.of(10), Integer::sum)) {
+            assertEquals(List.of(11), result.toList());
+            assertEquals(1, closed.get());
+        }
+        assertEquals(1, closed.get());
+    }
+
+    @Test
+    void interleaveStopsAtTheFirstElementOfAnExpansionAndLeavesTheOtherInputUntouched() {
+        var closed = new AtomicInteger();
+        var left = Stream.of(0).flatMap(_ -> guardedSequence(1).onClose(closed::incrementAndGet));
+        try (var result = StreamUtils.interleave(left, guardedSequence(0))) {
+            assertEquals(1, result.findFirst().orElseThrow());
+            assertEquals(1, closed.get());
+        }
+    }
+
+    @Test
+    void productOnlyConsumesTheRequestedColumnsOfAnExpansion() {
+        var closed = new AtomicInteger();
+        var columns = Stream.of(0).flatMap(_ -> guardedSequence(2).onClose(closed::incrementAndGet));
+        try (var result = StreamUtils.cartesianProduct(Stream.of(10, 20), columns, Integer::sum)) {
+            assertEquals(List.of(11, 12), result.parallel().limit(2).toList());
+            assertEquals(1, closed.get());
+        }
+    }
+
+    @Test
+    void emptyColumnsStopASuspendedRow() {
+        var closed = new AtomicInteger();
+        var rows = Stream.of(0).flatMap(_ -> guardedSequence(1).onClose(closed::incrementAndGet));
+        try (var product = StreamUtils.cartesianProduct(rows, Stream.of(1).filter(_ -> false))) {
+            assertTrue(product.toList().isEmpty());
+            assertEquals(1, closed.get());
+        }
+    }
+
+    @Test
+    void repeatedProbesDoNotSkipABufferedNull() {
+        var values = Stream.of(0).flatMap(_ -> Stream.of(null, 1));
+        try (var result = StreamUtils.interleave(values, Stream.of(2))) {
+            assertEquals(Arrays.asList(null, 2, 1), result.toList());
+        }
+    }
+
+    @Test
+    void closingPartiallyTraversedZipUnwindsTheExpansionBeforeTheSource() {
+        var closed = new ArrayList<String>();
+        var left = Stream.of(0).flatMap(_ -> guardedSequence(1).onClose(() -> closed.add("inner")))
+            .onClose(() -> closed.add("left"));
+        try (var result = StreamUtils.zip(left, Stream.of(10, 20).onClose(() -> closed.add("right")), Integer::sum)) {
+            assertEquals(11, result.iterator().next());
+            assertTrue(closed.isEmpty());
+        }
+        assertEquals(List.of("inner", "left", "right"), closed);
+    }
+
+    @Test
+    void failedZipMapperStopsBothExpansionsAndKeepsCloseFailuresSuppressed() {
+        var primary = new IllegalArgumentException("mapper");
+        var close = new IllegalStateException("close");
+        var closed = new AtomicInteger();
+        var a = Stream.of(1).flatMap(_ -> Stream.of(1, 2).onClose(() -> { throw close; }));
+        var b = Stream.of(1).flatMap(_ -> Stream.of(3, 4).onClose(closed::incrementAndGet));
+        try (var result = StreamUtils.zip(a, b, (_, _) -> { throw primary; })) {
+            assertSame(primary, assertThrows(IllegalArgumentException.class, result::toList));
+            assertArrayEquals(new Throwable[]{close}, primary.getSuppressed());
+            assertEquals(1, closed.get());
+        }
     }
 
     @Test
