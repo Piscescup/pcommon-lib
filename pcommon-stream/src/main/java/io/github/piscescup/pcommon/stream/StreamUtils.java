@@ -428,8 +428,12 @@ public final class StreamUtils {
         }
 
         boolean hasNext() {
+            if (remaining == 0) return false;
             // Null can be an element. Repeated probes must not resume the cursor.
-            if (!buffered) buffered = advance(element -> value = element);
+            if (!buffered) {
+                buffered = advance(element -> value = element);
+                if (!buffered) remaining = 0;
+            }
             return buffered;
         }
 

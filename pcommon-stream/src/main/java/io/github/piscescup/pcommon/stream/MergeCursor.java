@@ -45,6 +45,8 @@ final class MergeCursor<T> implements AutoCloseable {
     private void produce() {
         try {
             source.forEachRemaining(element -> {
+                // An upstream that swallowed Stop must never publish a value to close().
+                if (cancelled) throw new Stop();
                 value = element;
                 ready.release();
                 demand.acquireUninterruptibly();
@@ -79,9 +81,9 @@ final class MergeCursor<T> implements AutoCloseable {
         awaitResult();
     }
 
-    // Consumer has no cancellation signal. Unwind the suspended traversal
-    // before it can evaluate another element, including in nested flatMap.
-    private static final class Stop extends RuntimeException {
+    // Consumer has no cancellation signal. Unwind even through mapMulti handlers
+    // that catch Exception around sink.accept(). Keep nested close failures.
+    private static final class Stop extends Error {
         private static final long serialVersionUID = 1L;
 
         Stop() {

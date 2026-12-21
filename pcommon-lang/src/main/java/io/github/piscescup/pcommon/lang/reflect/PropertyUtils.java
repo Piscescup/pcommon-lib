@@ -24,9 +24,10 @@ import static io.github.piscescup.pcommon.lang.validation.NullValidation.require
  *
  * <p>Getter names preserve initial acronyms, so {@code getURL()} yields
  * {@code URL} and {@code getName()} yields {@code name}. A lowercase letter
- * immediately after the prefix does not start a property. Static, synthetic
- * and bridge members, {@code Object.getClass()} and ordinary methods such
- * as {@code format()} are excluded.
+ * immediately after the prefix does not start a property. Static and synthetic
+ * members, {@code Object.getClass()} and ordinary methods such as {@code format()}
+ * are excluded. For a compiler bridge that exposes an inherited public getter,
+ * the original getter supplies the property metadata.
  *
  * <pre>{@code
  * var properties = PropertyUtils.getReadableProperties(User.class);
@@ -97,21 +98,26 @@ public final class PropertyUtils {
                                                      AccessPolicy policy) {
         requireNonNull(type, "type");
         var result = new ArrayList<Property<T, ?>>();
-        var components = new HashSet<String>();
+        var componentMethods = new HashSet<String>();
+        var readableComponents = new HashSet<String>();
         if (type.isRecord()) {
             for (var component : type.getRecordComponents()) {
                 String name = component.getName();
-                components.add(name);
-                if (include.test(name)) add(result, type, name, component, policy);
+                componentMethods.add(name);
+                if (include.test(name) && add(result, type, name, component, policy)) readableComponents.add(name);
             }
         }
 
         var candidates = new TreeMap<String, List<Property<T, ?>>>();
         for (var method : type.getMethods()) {
             // A component called isActive or getId already has its own logical name.
-            if (components.contains(method.getName())) continue;
+            if (componentMethods.contains(method.getName())) continue;
+            if (method.isBridge()) {
+                method = inheritedGetter(method);
+                if (method == null) continue;
+            }
             String name = getterName(method);
-            if (name != null && !components.contains(name) && include.test(name)) {
+            if (name != null && !readableComponents.contains(name) && include.test(name)) {
                 add(candidates.computeIfAbsent(name, key -> new ArrayList<>()), type, name, method, policy);
             }
         }
@@ -126,6 +132,22 @@ public final class PropertyUtils {
             if (!readable.isEmpty()) result.add(select(type, name, readable));
         });
         return List.copyOf(result);
+    }
+
+    private static Method inheritedGetter(Method bridge) {
+        if (bridge.getParameterCount() != 0) return null;
+        var declaring = bridge.getDeclaringClass();
+        var parent = declaring.getSuperclass();
+        if (parent == null) return null;
+        try {
+            // A covariant override has a more specific real method in this class.
+            // A visibility bridge only forwards to the inherited declaration.
+            if (!declaring.getDeclaredMethod(bridge.getName()).equals(bridge)) return null;
+            Method inherited = parent.getMethod(bridge.getName());
+            return inherited.getReturnType() == bridge.getReturnType() ? inherited : null;
+        } catch (NoSuchMethodException ignored) {
+            return null;
+        }
     }
 
     private static String getterName(Method method) {
@@ -179,15 +201,16 @@ public final class PropertyUtils {
             && b.getReturnType().isAssignableFrom(a.getReturnType());
     }
 
-    private static <T> void add(List<Property<T, ?>> result, Class<T> type, String name,
-                                AnnotatedElement source, AccessPolicy policy) {
+    private static <T> boolean add(List<Property<T, ?>> result, Class<T> type, String name,
+                                   AnnotatedElement source, AccessPolicy policy) {
         Member member = source instanceof RecordComponent component ? component.getAccessor() : (Member) source;
         try {
-            if (policy == AccessPolicy.DECLARED && !((AccessibleObject) member).trySetAccessible()) return;
-            var reader = AccessorResolver.instance(type, member);
+            var reader = AccessorResolver.instance(type, member, policy);
             result.add(new ReadableProperty<>(name, source, reader));
+            return true;
         } catch (IllegalAccessException ignored) {
             // Public members of inaccessible types and caller-sensitive getters are not readable here.
+            return false;
         }
     }
 

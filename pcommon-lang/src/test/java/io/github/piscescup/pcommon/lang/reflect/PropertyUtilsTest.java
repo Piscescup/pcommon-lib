@@ -10,9 +10,12 @@ import java.lang.classfile.ClassFile;
 import java.lang.constant.ClassDesc;
 import java.lang.constant.MethodTypeDesc;
 import java.lang.invoke.MethodHandles;
+import java.lang.reflect.AccessibleObject;
 import java.lang.reflect.Method;
 import java.lang.reflect.RecordComponent;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static java.lang.constant.ConstantDescs.CD_int;
 import static org.junit.jupiter.api.Assertions.*;
@@ -227,8 +230,11 @@ class PropertyUtilsTest {
         var bean = ClassDesc.of(PropertyUtilsTest.class.getPackageName(), "GeneratedBean");
         int generated = ClassFile.ACC_PUBLIC | ClassFile.ACC_SYNTHETIC;
         byte[] bytes = ClassFile.of().build(bean, builder -> builder
+            .withFlags(ClassFile.ACC_PUBLIC | ClassFile.ACC_SUPER)
             .withField("visible", CD_int, ClassFile.ACC_PUBLIC)
             .withField("state", CD_int, generated)
+            .withMethodBody("getOrphan", MethodTypeDesc.of(CD_int), generated | ClassFile.ACC_BRIDGE,
+                code -> code.iconst_0().ireturn())
             .withMethodBody("getHelper", MethodTypeDesc.of(CD_int), generated, code -> code.iconst_0().ireturn()));
         var type = MethodHandles.lookup().defineHiddenClass(bytes, false).lookupClass();
         var names = PropertyUtils.getReadableProperties(type).stream().map(Property::name).toList();
@@ -282,6 +288,88 @@ class PropertyUtilsTest {
         public Integer getValue() {
             return 10;
         }
+    }
+
+    @Test
+    void readsJdkPropertiesThroughPublicInterfacesAndVisibilityBridges() {
+        var entry = Map.entry("key", "value");
+        assertEquals(List.of("key", "value"), PropertyUtils.getReadableProperties(entry.getClass())
+            .stream().map(Property::name).toList());
+        var keys = ConcurrentHashMap.newKeySet();
+        var map = PropertyUtils.findProperty(ConcurrentHashMap.KeySetView.class, "map").orElseThrow();
+        assertSame(keys.getMap(), map.get(keys));
+        assertEquals(ConcurrentHashMap.class, map.rawType());
+    }
+
+    private static class Internal {
+        public final String id = "id";
+
+        @Label("Items")
+        public List<String> getItems() {
+            return List.of("one");
+        }
+    }
+
+    public static class Published extends Internal {
+    }
+
+    @Test
+    void aVisibilityBridgePreservesTheOriginalGetterMetadata() throws NoSuchMethodException {
+        var items = PropertyUtils.findProperty(Published.class, "items").orElseThrow();
+        assertEquals(List.of("one"), items.get(new Published()));
+        assertEquals(Internal.class.getMethod("getItems"), items.source());
+        assertEquals("Items", items.source().getAnnotation(Label.class).value());
+        assertEquals(new TypeReference<List<String>>() {}.getType(), items.genericType());
+        assertEquals("id", PropertyUtils.findProperty(Published.class, "id").orElseThrow().get(new Published()));
+    }
+
+    @Test
+    @SuppressWarnings("deprecation") // Inspect the override flag, independent of the test's own access.
+    void declaredAccessIsRetainedByTheReaderOnly() {
+        var properties = PropertyUtils.getReadableProperties(Internal.class, AccessPolicy.DECLARED);
+        assertEquals(List.of("id", List.of("one")), properties.stream().map(p -> p.get(new Internal())).toList());
+        for (var property : properties) {
+            assertFalse(((AccessibleObject) property.source()).isAccessible());
+        }
+        assertTrue(PropertyUtils.getReadableProperties(Internal.class).isEmpty());
+    }
+
+    public interface Named {
+        default String getName() {
+            return "public";
+        }
+    }
+
+    private record LocalName(String name) implements Named {}
+
+    @Test
+    void anInaccessibleRecordComponentDoesNotReserveTheGetterName() {
+        var target = new LocalName("component");
+        assertEquals("public", PropertyUtils.findProperty(LocalName.class, "name").orElseThrow().get(target));
+        var declared = PropertyUtils.getReadableProperties(LocalName.class, AccessPolicy.DECLARED);
+        assertEquals(1, declared.size());
+        assertEquals("component", declared.getFirst().get(target));
+    }
+
+    public interface Count {
+        Number getCount();
+    }
+
+    private static class HiddenCount implements Count {
+        @Override
+        public Integer getCount() {
+            return 42;
+        }
+    }
+
+    @Test
+    void aPublicInterfaceCanDispatchToANarrowerHiddenOverride() {
+        var target = new HiddenCount();
+        var property = PropertyUtils.findProperty(HiddenCount.class, "count").orElseThrow();
+        assertEquals(Integer.class, property.rawType());
+        assertEquals(42, property.get(target));
+        assertEquals(42, AccessorRef.method("getCount").resolve(HiddenCount.class, Integer.class).get(target));
+        assertThrows(IllegalArgumentException.class, () -> AccessorRef.method("getCount").resolve(Count.class, Integer.class));
     }
 
     @Test

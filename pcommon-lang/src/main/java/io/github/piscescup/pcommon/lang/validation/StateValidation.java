@@ -94,7 +94,7 @@ public final class StateValidation {
      * }</pre>
      *
      * @param expression   the state condition to check
-     * @param errorMessage the error message, may be {@code null}
+     * @param errorMessage the exception message, preserved even when {@code null}
      * @throws IllegalStateException if {@code expression} is {@code false}
      */
     public static void checkState(
@@ -102,9 +102,7 @@ public final class StateValidation {
         @Nullable String errorMessage
     ) {
         if (!expression) {
-            throw new IllegalStateException(
-                String.valueOf(errorMessage)
-            );
+            throw new IllegalStateException(errorMessage);
         }
     }
 

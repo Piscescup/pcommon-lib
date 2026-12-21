@@ -97,6 +97,16 @@ class FileStatisticsTest {
     }
 
     @Test
+    void checksEveryReferenceBeforeValidatingCountsAndExtrema() {
+        assertThrows(NullPointerException.class,
+            () -> new FileStatistics(-1, 0, null, Optional.empty(), Optional.empty()));
+        assertThrows(NullPointerException.class,
+            () -> new FileStatistics(-1, 0, DataSize.ZERO, null, Optional.empty()));
+        assertThrows(NullPointerException.class,
+            () -> new FileStatistics(1, 0, DataSize.ZERO, Optional.empty(), null));
+    }
+
+    @Test
     void rejectsExtremaThatDisagreeWithTheCountsOrTotalSize() {
         var file = Optional.of(entry("file", 2));
         var directory = Optional.of(new FileInfo(root, DataSize.ZERO, Instant.EPOCH, Instant.EPOCH, true, false));

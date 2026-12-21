@@ -30,7 +30,7 @@ import java.util.function.Supplier;
  *
  * <p>Instance readers reject null targets. Null results are preserved. A
  * runtime exception or error thrown by a method propagates to the caller.
- * A checked exception is wrapped in an {@link IllegalStateException} with
+ * A checked exception is wrapped in an {@link AccessorReadException} with
  * the original exception as its cause. An {@link InterruptedException}
  * also restores the current thread's interrupt status.
  *

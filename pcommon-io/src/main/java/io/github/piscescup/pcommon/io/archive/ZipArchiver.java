@@ -14,7 +14,9 @@ import java.nio.channels.Channels;
 import java.nio.file.*;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.BooleanSupplier;
 import java.util.zip.Deflater;
@@ -128,6 +130,7 @@ public final class ZipArchiver {
         private final Path target;
         private final Path stagingParent;
         private String stagingEntry;
+        private final Set<Path> inputs = new HashSet<>();
         private final Map<String, FileInfo> entries = new TreeMap<>();
         private final ZipTransfer transfer = new ZipTransfer(maximum, cancelled, listener);
 
@@ -155,7 +158,8 @@ public final class ZipArchiver {
             if (!info.directory() && !info.regularFile()) throw new ZipException("Unsupported ZIP input type");
             String name = root.relativize(path).toString().replace(root.getFileSystem().getSeparator(), "/");
             if (info.directory()) name += "/";
-            if (!ZipPaths.resolve(root, name).equals(path) || entries.putIfAbsent(name, info) != null) {
+            if (!inputs.add(path) || !ZipPaths.resolve(root, name).equals(path)
+                || entries.putIfAbsent(name, info) != null) {
                 throw new ZipException("Duplicate or ambiguous ZIP entry");
             }
             if (path.equals(stagingParent)) stagingEntry = name;

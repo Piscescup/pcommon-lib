@@ -55,7 +55,9 @@ final class DumpProperties {
         if (type.isRecord()) {
             for (var component : type.getRecordComponents()) components.add(component.getName());
         }
-        collectMethods(type, new HashSet<>(), components, methods);
+        var hierarchy = new LinkedHashSet<Class<?>>();
+        collectTypes(type, hierarchy);
+        for (var current : hierarchy.reversed()) collectMethods(current, components, methods);
 
         var requested = Set.copyOf(includes);
         var readers = new LinkedHashMap<String, Reader>();
@@ -84,11 +86,19 @@ final class DumpProperties {
         return includes.stream().distinct().map(readers::get).filter(Objects::nonNull).toList();
     }
 
-    // Visit subclasses first. Keep unannotated overrides too, so we can follow
-    // a getter widened from package access to protected and finally public.
-    private static void collectMethods(Class<?> type, Set<Class<?>> seen, Set<String> components,
-                                       Map<String, List<Method>> methods) {
-        if (type == null || !seen.add(type)) return;
+    // Reverse postorder puts every subtype before its ancestors, even when
+    // an interface is reachable through several branches of the hierarchy.
+    private static void collectTypes(Class<?> type, Set<Class<?>> hierarchy) {
+        if (type == null || hierarchy.contains(type)) return;
+        var interfaces = type.getInterfaces();
+        for (int i = interfaces.length - 1; i >= 0; i--) collectTypes(interfaces[i], hierarchy);
+        collectTypes(type.getSuperclass(), hierarchy);
+        hierarchy.add(type);
+    }
+
+    // Keep unannotated overrides too, so we can follow a getter widened
+    // from package access to protected and finally public.
+    private static void collectMethods(Class<?> type, Set<String> components, Map<String, List<Method>> methods) {
         for (var method : type.getDeclaredMethods()) {
             int modifiers = method.getModifiers();
             if (Modifier.isPrivate(modifiers) || Modifier.isStatic(modifiers) || method.isSynthetic() || method.isBridge()
@@ -100,15 +110,17 @@ final class DumpProperties {
                 getters.add(method);
             }
         }
-        collectMethods(type.getSuperclass(), seen, components, methods);
-        for (var contract : type.getInterfaces()) collectMethods(contract, seen, components, methods);
     }
 
     // All candidates are zero-argument instance methods. Competing isX and
     // getX getters share a property name but cannot override each other.
     private static boolean overrides(Method child, Method parent) {
-        return child.getName().equals(parent.getName()) && (Modifier.isProtected(parent.getModifiers())
-            || child.getDeclaringClass().getPackage() == parent.getDeclaringClass().getPackage());
+        var subclass = child.getDeclaringClass();
+        var superclass = parent.getDeclaringClass();
+        if (!child.getName().equals(parent.getName()) || !superclass.isAssignableFrom(subclass)) return false;
+        return Modifier.isProtected(parent.getModifiers())
+            || (subclass.getClassLoader() == superclass.getClassLoader()
+                && subclass.getPackageName().equals(superclass.getPackageName()));
     }
 
     // PropertyUtils selects one source. Also match annotations on the getters it supersedes.
@@ -132,8 +144,12 @@ final class DumpProperties {
         return method.getName().startsWith("is") ? 1 : 2;
     }
 
-    private static String typeName(Type type) {
-        if (type instanceof Class<?> cls) return cls.getSimpleName();
+    static String typeName(Type type) {
+        if (type instanceof Class<?> cls) {
+            if (cls.isArray()) return typeName(cls.componentType()) + "[]";
+            String name = cls.getSimpleName();
+            return name.isEmpty() ? cls.getTypeName() : name;
+        }
         if (type instanceof ParameterizedType generic) {
             return typeName(generic.getRawType()) + Arrays.stream(generic.getActualTypeArguments())
                 .map(DumpProperties::typeName).collect(Collectors.joining(", ", "<", ">"));

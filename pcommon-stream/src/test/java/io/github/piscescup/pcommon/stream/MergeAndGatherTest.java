@@ -68,6 +68,42 @@ class MergeAndGatherTest {
     }
 
     @Test
+    void cancellingInsideMapMultiDoesNotLookLikeABusinessException() {
+        var calls = new AtomicInteger();
+        var input = Stream.of("1", "2").<Integer>mapMulti((text, sink) -> {
+            calls.incrementAndGet();
+            try {
+                sink.accept(Integer.parseInt(text));
+            } catch (Exception failure) {
+                throw new IllegalStateException("Invalid number " + text, failure);
+            }
+        });
+        try (var merged = mergeSorted(List.of(input, Stream.of(10)), Integer::compare)) {
+            assertEquals(1, merged.findFirst().orElseThrow());
+        }
+        assertEquals(1, calls.get());
+    }
+
+    @Test
+    void aSecondPushAfterCancellationCannotPublishAnotherHeadOrWaitForDemand() {
+        var finished = new AtomicInteger();
+        var input = Stream.of(1).<Integer>mapMulti((value, sink) -> {
+            try {
+                sink.accept(value);
+            } catch (Throwable ignored) {
+                // Even an upstream that catches the cancellation signal may try to emit again.
+                sink.accept(value + 1);
+            } finally {
+                finished.incrementAndGet();
+            }
+        });
+        try (var merged = mergeSorted(List.of(input), Integer::compare)) {
+            assertEquals(1, merged.iterator().next());
+        }
+        assertEquals(1, finished.get(), "close must wait for the traversal to unwind");
+    }
+
+    @Test
     void parallelConversionDoesNotMaterializeAnInfiniteFlatMap() {
         var reads = new AtomicInteger();
         var input = Stream.of(0).flatMap(n -> Stream.iterate(n, i -> i + 1)).peek(_ -> {

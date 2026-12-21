@@ -19,6 +19,9 @@ deterministic stopwatches.
   `clock`), and `RelativeTimeFormatter` (`english`, `chinese`).
 - **Testable clocks (`time.clock`)**: Thread-safe `MutableClock` and `OffsetClock` sharing atomic state across
   `withZone(...)` views.
+- **Cron schedules (`time.cron`)** support five or six fields and stepped lists such as `*/15,59` for minutes.
+  Sunday is 0 or 7. Weekday steps without an explicit range stop at Saturday (6). `MON/2` selects Monday, Wednesday and Friday.
+  Use `MON-SUN/2` to include the following Sunday.
 - **Elapsed-time measurement (`time.measure`)**: `Stopwatch` with named `Lap`s, injectable `Ticker`, and one-shot
   `Stopwatch.measure(...)` returning `Duration` or `TimedResult<T>`.
 
@@ -276,6 +279,7 @@ measured.elapsed(); // elapsed Duration
 | `io.github.piscescup.pcommon.time`          | `DateUtils`, `TimeUtils`, `DateTimeUtils`, `InstantUtils`, `DurationUtils` | Core calendar boundaries, midnight windows, strict zone conversion, micros, compact duration parsing |
 | `io.github.piscescup.pcommon.time.calendar` | `BusinessCalendar`, `HolidayProvider`, `WorkSchedule`                      | Business-day arithmetic and daily working-hour schedules                                             |
 | `io.github.piscescup.pcommon.time.clock`    | `MutableClock`, `OffsetClock`                                              | Thread-safe controllable and shifted `Clock` implementations                                         |
+| `io.github.piscescup.pcommon.time.cron`     | `CronExpression`                                                           | Schedule matching and upcoming occurrences in an explicit time zone                                 |
 | `io.github.piscescup.pcommon.time.format`   | `DateTimeFormats`, `DurationFormatter`, `RelativeTimeFormatter`            | Strict ISO patterns, exact duration formatters, relative-time strings                                |
 | `io.github.piscescup.pcommon.time.measure`  | `Stopwatch`, `Ticker`, `TimedResult`                                       | Monotonic lap timing and one-shot execution measurement                                              |
 | `io.github.piscescup.pcommon.time.range`    | `DateRanges`, `TimeRanges`, `DateTimeRanges`                               | Time `Range` factories, date streaming, and lazy period splitting                                    |

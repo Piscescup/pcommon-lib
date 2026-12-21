@@ -56,6 +56,12 @@ public final class CloseShieldOutputStream extends FilterOutputStream {
     }
 
     @Override
+    public void flush() throws IOException {
+        if (closed) throw new IOException("Stream closed");
+        out.flush();
+    }
+
+    @Override
     public void close() throws IOException {
         if (closed) return;
         closed = true;

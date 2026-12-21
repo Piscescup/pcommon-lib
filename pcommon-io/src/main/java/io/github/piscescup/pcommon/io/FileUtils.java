@@ -218,7 +218,9 @@ public final class FileUtils {
 
     /**
      * Seeks to the offset and copies through the end of the range or EOF.
-     * The byte limit, progress and digest apply only to the selected range.
+     * An offset at or beyond the initial EOF selects an empty range even
+     * if the source grows. The byte limit, progress and digest apply only
+     * to the selected range.
      * The target is replaced atomically after verification.
      *
      * @param source  the file to read
@@ -241,7 +243,8 @@ public final class FileUtils {
                 long start = Math.min(size, offset.toBytes());
                 channel.position(start);
                 var total = DataSize.ofBytes(Math.min(size - start, length.toBytes()));
-                var window = new BoundedInputStream(Channels.newInputStream(channel), length);
+                var window = new BoundedInputStream(Channels.newInputStream(channel),
+                    start == size ? DataSize.ZERO : length);
                 return IOUtils.copy(window, output, options, Optional.of(total));
             }
         });
@@ -249,7 +252,8 @@ public final class FileUtils {
 
     /**
      * Creates an empty file if absent, or updates its last modification
-     * time to the current instant without truncating it.
+     * time to the current instant without truncating it. A symbolic link
+     * at the final path component is rejected.
      *
      * @param path the file to touch
      * @return the original path
@@ -261,7 +265,8 @@ public final class FileUtils {
 
     /**
      * Sets the modification time of a regular file, creating it if absent.
-     * The file system determines timestamp precision.
+     * A symbolic link at the final path component is rejected even if its
+     * target is a regular file. The file system determines timestamp precision.
      *
      * @param path     the file to touch
      * @param modified the requested modification time
@@ -340,8 +345,11 @@ public final class FileUtils {
         requireNonNull(target, "target");
         var root = FileInfo.read(source);
         if (Files.exists(target, NOFOLLOW_LINKS)) throw new FileAlreadyExistsException(target.toString());
-        if (root.directory()) checkDestination(source, target);
-        ensureParentDirectory(target);
+        if (root.directory() && source.getFileSystem() == target.getFileSystem()) {
+            prepareCopyParent(source, target);
+        } else {
+            ensureParentDirectory(target);
+        }
         copyEntry(root, target);
         if (root.directory()) {
             FileQuery.from(source).recursive().forEach(entry ->
@@ -360,16 +368,31 @@ public final class FileUtils {
         }
     }
 
-    private static void checkDestination(Path source, Path target) throws IOException {
-        if (source.getFileSystem() != target.getFileSystem()) return;
-        Path ancestor = target.toAbsolutePath().getParent();
-        // Check before creating parents. A directory alias can otherwise put
-        // the new copy inside the tree that is about to be traversed.
-        while (ancestor != null && Files.notExists(ancestor)) ancestor = ancestor.getParent();
-        if (PathUtils.isSubPath(source, target)
-            || ancestor != null && ancestor.toRealPath().startsWith(source.toRealPath())) {
-            throw new FileSystemException(source.toString(), target.toString(), "Cannot copy a directory into itself");
+    private static void prepareCopyParent(Path source, Path target) throws IOException {
+        Path parent = target.toAbsolutePath().getParent();
+        if (parent == null) return;
+        if (PathUtils.isSubPath(source, target)) throw recursiveCopy(source, target);
+        Path realSource = source.toRealPath();
+        if (Files.notExists(parent)) {
+            // Before mkdir, a missing component followed by ".." can conceal an alias.
+            // Once the path exists, only its actual resolution accounts for symlinks.
+            Path normalized = parent.normalize();
+            if (insideSource(realSource, parent.getParent())
+                || (!normalized.equals(parent) && insideSource(realSource, normalized))) {
+                throw recursiveCopy(source, target);
+            }
+            Files.createDirectories(parent);
         }
+        if (parent.toRealPath().startsWith(realSource)) throw recursiveCopy(source, target);
+    }
+
+    private static FileSystemException recursiveCopy(Path source, Path target) {
+        return new FileSystemException(source.toString(), target.toString(), "Cannot copy a directory into itself");
+    }
+
+    private static boolean insideSource(Path realSource, Path ancestor) throws IOException {
+        while (ancestor != null && Files.notExists(ancestor)) ancestor = ancestor.getParent();
+        return ancestor != null && ancestor.toRealPath().startsWith(realSource);
     }
 
     /**

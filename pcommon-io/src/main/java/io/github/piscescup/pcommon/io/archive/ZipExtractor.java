@@ -43,6 +43,7 @@ import static java.util.Objects.requireNonNull;
  *
  * <p>Keep the archive and destination tree stable throughout extraction.
  * All entries are verified in a private staging tree before publication.
+ * An existing destination hosts its own staging directory.
  * A new tree is normally moved as a unit. ZIP filesystems and existing
  * trees receive files individually, so a filesystem failure during
  * publication may leave a subset of the verified files in place.
@@ -133,8 +134,12 @@ public final class ZipExtractor {
             if (dryRun) {
                 return unpack(channel, inventory, selected, transfer, root, null);
             }
-            Path parent = ZipPaths.existingParent(root);
+            Path parent = Files.notExists(root, NOFOLLOW_LINKS) ? ZipPaths.existingParent(root) : root;
+            ZipPaths.checkDirectory(parent);
             try (var staging = TempDirectory.create(parent, ".pcommon-zip-")) {
+                if (selected.keySet().stream().anyMatch(path -> path.startsWith(staging.path()))) {
+                    throw new ZipException("ZIP output conflicts with the staging directory");
+                }
                 var result = unpack(channel, inventory, selected, transfer, root, staging.path());
                 publish(root, staging.path(), selected);
                 return result;
@@ -157,7 +162,11 @@ public final class ZipExtractor {
                 if (duplicates == DuplicatePolicy.REJECT || previous.directory() != entry.directory()) {
                     throw new ZipException("Duplicate ZIP path");
                 }
-                if (duplicates == DuplicatePolicy.KEEP_LAST) selected.putLast(path, entry);
+                if (duplicates == DuplicatePolicy.KEEP_LAST) {
+                    // putLast alone retains the old key's spelling on case-insensitive paths.
+                    selected.remove(path);
+                    selected.put(path, entry);
+                }
             }
         }
         // Walk one ancestor chain at a time. Retaining every prefix of
@@ -213,7 +222,7 @@ public final class ZipExtractor {
         ZipPaths.checkDirectory(root);
         ZipPaths.checkDirectory(staging);
         if (Files.notExists(root, NOFOLLOW_LINKS)) {
-            Files.createDirectories(root.getParent());
+            createMissingDirectories(root.getParent());
             if (!root.getFileSystem().provider().getScheme().equalsIgnoreCase("jar")) {
                 Files.move(staging, root);
                 return;
@@ -227,13 +236,18 @@ public final class ZipExtractor {
         for (var item : selected.entrySet()) {
             Path target = item.getKey();
             if (item.getValue().directory()) {
-                Files.createDirectories(target);
+                createMissingDirectories(target);
             } else {
-                Files.createDirectories(target.getParent());
+                createMissingDirectories(target.getParent());
                 ZipPaths.checkTarget(target, false);
                 Files.move(staging.resolve(root.relativize(target)), target);
             }
         }
+    }
+
+    private static void createMissingDirectories(Path directory) throws IOException {
+        // A provider can deny even an attempted mkdir in a read-only parent.
+        if (!Files.isDirectory(directory, NOFOLLOW_LINKS)) Files.createDirectories(directory);
     }
 
     /**

@@ -55,6 +55,10 @@ class DirectoryJunctionTest {
         var inside = link.resolve("nested/backup");
         assertThrows(IOException.class, () -> DirectorySynchronizer.sync(outside, inside));
         assertThrows(IOException.class, () -> FileUtils.copyRecursively(outside, inside));
+        var indirect = tree.resolve("missing/../link/backup");
+        assertThrows(IOException.class, () -> FileUtils.copyRecursively(outside, indirect));
+        assertFalse(Files.exists(tree.resolve("missing")));
+        assertFalse(Files.exists(outside.resolve("backup")));
         assertFalse(Files.exists(outside.resolve("nested")));
         assertEquals("keep", Files.readString(data));
     }

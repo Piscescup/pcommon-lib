@@ -7,6 +7,8 @@ import java.lang.invoke.MethodHandles;
 import java.util.AbstractList;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -133,6 +135,66 @@ class AccessorRefTest {
         assertThrows(IllegalArgumentException.class, () -> method.resolveStatic(Child.class));
         assertEquals("private key", field.resolveStatic(Child.class, String.class, AccessPolicy.DECLARED).get());
         assertEquals("private key", method.resolveStatic(Child.class, String.class, AccessPolicy.DECLARED).get());
+    }
+
+    @Test
+    void resolvesPublicApiOnInaccessibleJdkDeclarationsUnderEitherPolicy() {
+        var entry = Map.entry("key", "value");
+        var keys = ConcurrentHashMap.newKeySet();
+        for (var policy : AccessPolicy.values()) {
+            var empty = AccessorRef.method("isEmpty").resolve(ConcurrentHashMap.KeySetView.class, boolean.class, policy);
+            assertTrue(empty.get(keys));
+            var key = AccessorRef.method("getKey").resolveForObjects(entry.getClass(), Object.class, policy);
+            assertEquals("key", key.get(entry));
+            assertThrows(ClassCastException.class, () -> key.get(new java.util.AbstractMap.SimpleEntry<>("a", "b")));
+        }
+    }
+
+    private static class InternalBase {
+        public int number = 3;
+        public static int count = 5;
+
+        public final int getNumber() {
+            return number + 1;
+        }
+
+        public static int total() {
+            return count + 1;
+        }
+    }
+
+    public static class Published extends InternalBase {
+    }
+
+    @Test
+    void inheritedPublicMethodsAndFieldsCanBeLinkedThroughThePublishedTypeOnly() {
+        var target = new Published();
+        for (var policy : AccessPolicy.values()) {
+            assertEquals(3, AccessorRef.field("number").resolve(Published.class, int.class, policy).get(target));
+            assertEquals(4, AccessorRef.method("getNumber").resolve(Published.class, int.class, policy).get(target));
+            assertEquals(5, AccessorRef.field("count").resolveStatic(Published.class, int.class, policy).get());
+            assertEquals(6, AccessorRef.method("total").resolveStatic(Published.class, int.class, policy).get());
+        }
+        assertThrows(IllegalArgumentException.class, () -> AccessorRef.field("number").resolve(InternalBase.class));
+        assertThrows(IllegalArgumentException.class, () -> AccessorRef.method("total").resolveStatic(InternalBase.class));
+        assertTrue(PropertyUtils.getReadableProperties(InternalBase.class).isEmpty());
+    }
+
+    @Test
+    void thePublicViewMustNotSubstituteHiddenFieldsOrStaticMethods() {
+        class Hidden extends Published {
+            public int number = 7;
+            public static int count = 8;
+
+            public static int total() {
+                return 9;
+            }
+        }
+        assertThrows(IllegalArgumentException.class, () -> AccessorRef.field("number").resolve(Hidden.class));
+        assertThrows(IllegalArgumentException.class, () -> AccessorRef.field("count").resolveStatic(Hidden.class));
+        assertThrows(IllegalArgumentException.class, () -> AccessorRef.method("total").resolveStatic(Hidden.class));
+        assertEquals(7, AccessorRef.field("number").resolve(Hidden.class, int.class, AccessPolicy.DECLARED).get(new Hidden()));
+        assertEquals(9, AccessorRef.method("total").resolveStatic(Hidden.class, int.class, AccessPolicy.DECLARED).get());
     }
 
     @Test
@@ -289,7 +351,7 @@ class AccessorRefTest {
         var checked = AccessorRef.method("checkedFailure").resolveStatic(Failing.class);
         assertSame(instance.runtime, assertThrows(IllegalStateException.class, () -> runtime.orElse("").get(instance)));
         assertSame(instance.error, assertThrows(AssertionError.class, () -> error.get(instance)));
-        var failure = assertThrows(IllegalStateException.class, checked::get);
+        var failure = assertThrows(AccessorReadException.class, checked::get);
         assertTrue(failure.getMessage().contains("Failing#checkedFailure"));
         assertInstanceOf(IOException.class, failure.getCause());
         assertEquals("checked", failure.getCause().getMessage());

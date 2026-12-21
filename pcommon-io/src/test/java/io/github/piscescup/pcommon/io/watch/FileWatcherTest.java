@@ -8,6 +8,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.file.ClosedWatchServiceException;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
@@ -226,6 +227,21 @@ class FileWatcherTest {
             Files.createFile(root.resolve("error"));
             assertSame(error, assertThrows(AssertionError.class, watcher::await));
             assertSame(error, watcher.failure().orElseThrow());
+        }
+    }
+
+    @Test
+    void aListenerFailureAfterSelfCloseIsNotMistakenForServiceShutdown() throws Exception {
+        var reference = new AtomicReference<FileWatcher>();
+        var failure = new ClosedWatchServiceException();
+        try (var watcher = FileQuery.from(root).watch().onCreate(_ -> {
+            reference.get().close();
+            throw failure;
+        }).start()) {
+            reference.set(watcher);
+            Files.createFile(root.resolve("item"));
+            assertSame(failure, assertThrows(ClosedWatchServiceException.class, watcher::await));
+            assertSame(failure, watcher.failure().orElseThrow());
         }
     }
 

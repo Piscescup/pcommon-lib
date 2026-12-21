@@ -89,6 +89,50 @@ class ListDiffTest {
     }
 
     @Test
+    void distanceUsesTheSameSnapshotsAsTheEmittedEdits() {
+        var before = new ArrayList<Object>();
+        var after = new ArrayList<Object>();
+        class Item {
+            @Override
+            public boolean equals(Object other) {
+                before.add("added during comparison");
+                after.clear();
+                after.addAll(List.of("one", "two"));
+                return other instanceof Item;
+            }
+
+            @Override
+            public int hashCode() {
+                return 0;
+            }
+        }
+        before.add(new Item());
+        after.add(new Item());
+        var diff = ListDiff.between(before, after);
+        assertEquals(KEEP, diff.edits().getFirst().kind());
+        assertTrue(diff.isEmpty());
+        assertEquals(0, diff.distance());
+        assertEquals(0, diff.reverse().distance());
+    }
+
+    @Test
+    void frontiersGrowWithDistanceAndKeepBothSetsOfDiagonalsCentered() {
+        assertTrue(Myers.frontierLength(0, Integer.MAX_VALUE) < 1024);
+        assertTrue(Myers.frontierLength(1 << 29, 1 << 30) > 0);
+        assertThrows(DiffLimitExceededException.class, () -> Myers.frontierLength(1 << 30, 1 << 30));
+
+        var random = new Random(171);
+        for (int trial = 0; trial < 8; trial++) {
+            var before = random.ints(150, 0, 10).boxed().toList();
+            var after = random.ints(160 + trial, 0, 10).boxed().toList();
+            var diff = ListDiff.between(before, after, Integer.MAX_VALUE);
+            assertEquals(distance(before, after), diff.distance());
+            checkSteps(before, after, diff);
+            checkSteps(after, before, diff.reverse());
+        }
+    }
+
+    @Test
     void enforcesBudgetsAndHandlesLongCommonRunsAndOneSidedEdits() {
         var items = Collections.nCopies(12000, "a");
         assertThrows(DiffLimitExceededException.class, () -> ListDiff.between(items, List.of()));

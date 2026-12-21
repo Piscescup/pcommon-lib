@@ -26,8 +26,9 @@ package io.github.piscescup.pcommon.lang.reflect;
  */
 public enum AccessPolicy {
     /**
-     * Searches public members, including inherited ones. Public types in
-     * unconditionally exported packages are accessible even if this library's
+     * Searches public members, including inherited ones. A public supertype
+     * can supply a virtual method even for a non-public implementation.
+     * Public types in unconditionally exported packages are accessible even if this library's
      * module does not read the declaring module. This is the default policy.
      */
     PUBLIC,
@@ -35,8 +36,9 @@ public enum AccessPolicy {
     /**
      * Searches the target class and then its superclasses for the closest
      * declaration, including non-public members. If none is found, public
-     * lookup also considers inherited interface members. The selected member
-     * must permit {@link java.lang.reflect.AccessibleObject#trySetAccessible()}.
+     * lookup also considers inherited interface members. A declaration that
+     * cannot be read through a public type must permit
+     * {@link java.lang.reflect.AccessibleObject#trySetAccessible()}.
      * Module boundaries can prevent access.
      */
     DECLARED

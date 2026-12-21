@@ -10,6 +10,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.ByteArrayInputStream;
+import java.io.FilterOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.lang.invoke.MethodHandles;
@@ -136,6 +137,81 @@ class SpillFailureTest {
             assertArrayEquals(new Throwable[]{cleanup}, opening.getSuppressed());
             assertEquals(DataSize.ZERO, output.size());
         }
+    }
+
+    @Test
+    void aFailedDeleteLeavesOnlyCleanupAvailableForRetry() throws IOException {
+        var cleanup = new IOException("delete");
+        var fs = new FaultFileSystem(directory) {
+            int attempts;
+
+            @Override
+            public void delete(Path path) throws IOException {
+                if (++attempts == 1) throw cleanup;
+                super.delete(path);
+            }
+        };
+        var output = new ThresholdOutputStream(DataSize.ZERO, fs.wrap(directory));
+        try (output) {
+            output.write(1);
+            assertSame(cleanup, assertThrows(IOException.class, output::close));
+            assertFalse(FileUtils.isEmpty(directory));
+            assertClosed(output);
+        }
+        output.close();
+        assertEquals(2, fs.attempts);
+        assertTrue(FileUtils.isEmpty(directory));
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void aFailedSealCannotExposePartialContentOrMaskCleanupErrors(boolean sealOnRead) throws IOException {
+        var seal = new IOException("close");
+        var cleanup = new IOException("delete");
+        var fs = new FaultFileSystem(directory) {
+            int closes;
+            int deletes;
+
+            @Override
+            public OutputStream newOutputStream(Path path, OpenOption... options) throws IOException {
+                return new FilterOutputStream(super.newOutputStream(path, options)) {
+                    @Override
+                    public void close() throws IOException {
+                        closes++;
+                        super.close();
+                        throw seal;
+                    }
+                };
+            }
+
+            @Override
+            public void delete(Path path) throws IOException {
+                if (++deletes == 1) throw cleanup;
+                super.delete(path);
+            }
+        };
+        var output = new ThresholdOutputStream(DataSize.ZERO, fs.wrap(directory));
+        try (output) {
+            output.write(1);
+            if (sealOnRead) {
+                assertSame(seal, assertThrows(IOException.class, output::openStream));
+                assertClosed(output);
+                assertSame(cleanup, assertThrows(IOException.class, output::close));
+            } else {
+                assertSame(seal, assertThrows(IOException.class, output::close));
+                assertArrayEquals(new Throwable[]{cleanup}, seal.getSuppressed());
+            }
+            assertClosed(output);
+        }
+        assertEquals(1, fs.closes);
+        assertEquals(2, fs.deletes);
+        assertTrue(FileUtils.isEmpty(directory));
+    }
+
+    private static void assertClosed(ThresholdOutputStream output) {
+        assertThrows(IOException.class, () -> output.write(2));
+        assertThrows(IOException.class, output::flush);
+        assertThrows(IOException.class, output::openStream);
     }
 
     @Test

@@ -270,8 +270,11 @@ int max = maxInt.get(); // Integer.MAX_VALUE
   finally public instance fields. Initial acronyms are preserved (`getURL()` yields `"URL"`).
 - Lookup defaults to `AccessPolicy.PUBLIC`. In a named module, an unqualified `exports` of the package containing a
   public record or bean is sufficient to read its public properties. No reverse `--add-reads` option is needed.
+  A public interface can supply a getter on a non-public implementation, including entries returned by `Map.entry`.
 - Pass `AccessPolicy.DECLARED` explicitly for local or non-public types and non-public declarations permitted by the
   declaring module. Caller-sensitive methods such as `MethodHandles.lookup()` are rejected at resolution time.
+- A checked getter failure is reported as `AccessorReadException`, a subtype of `IllegalStateException`. Its cause
+  is the original failure. Unchecked exceptions and errors propagate unchanged.
 
 ### Enums, Exceptions, Numbers & Operating System
 

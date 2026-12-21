@@ -226,6 +226,47 @@ class DumpPropertiesTest {
     }
 
     @Test
+    void readsPublicEntryGettersEvenWhenTheImplementationIsNotExported() {
+        assertEquals(List.of(List.of("key", "k"), List.of("value", "v")), Dump.of(Map.entry("k", "v")).toTable().rows());
+    }
+
+    private interface Root {
+        @DumpName("Original")
+        String getLabel();
+
+        @DumpIgnore
+        String getToken();
+    }
+
+    private interface Specific extends Root {
+        @Override
+        @DumpName("Specific")
+        String getLabel();
+
+        @Override
+        @DumpName("Visible")
+        String getToken();
+    }
+
+    private static class Parent implements Root {
+        @Override
+        public String getLabel() {
+            return "text";
+        }
+
+        @Override
+        public String getToken() {
+            throw new AssertionError("an inherited exclusion must always win");
+        }
+    }
+
+    @Test
+    void prefersASubinterfaceLabelEvenWhenItsParentIsEncounteredFirst() {
+        class View extends Parent implements Root, Specific {}
+        assertEquals(List.of(List.of("Specific", "text")), Dump.of(new View()).toTable().rows());
+    }
+
+    @Test
     void appliesMetadataFromInheritedFieldsAndOverriddenDeclarations() {
         var readers = DumpProperties.select(Child.class, List.of(), Set.of());
         assertEquals(List.of("Code"), readers.stream().map(DumpProperties.Reader::label).toList());
@@ -283,6 +324,12 @@ class DumpPropertiesTest {
             }
         }
         assertEquals(List.of(List.of("code", "visible")), Dump.of(new PublicView()).toTable().rows());
+    }
+
+    @Test
+    void aGetterOverriddenBackInItsOriginalPackageStillInheritsIgnore() {
+        var dump = Dump.of(new ExternalAccount.ReturningView());
+        assertEquals(List.of(List.of("label", "visible")), dump.toTable().rows());
     }
 
     @Test

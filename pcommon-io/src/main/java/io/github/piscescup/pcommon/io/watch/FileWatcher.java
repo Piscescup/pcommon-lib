@@ -50,6 +50,9 @@ public final class FileWatcher implements Closeable {
     private final List<FailableConsumer<? super FileChangeSet, ? extends IOException>> batches;
     private final WatchService service;
     private final Thread worker;
+    private final Object shutdown = new Object();
+    private boolean waiting;
+    private boolean closeStarted;
     private Set<WatchKey> active = Set.of();
     private DirectorySnapshot previous;
     private volatile boolean stopping;
@@ -118,17 +121,23 @@ public final class FileWatcher implements Closeable {
     }
 
     private void run() {
-        try (service) {
+        try (Closeable cleanup = () -> closeService(false)) {
             while (!stopping) {
-                awaitQuietPeriod();
-                if (stopping) return;
-                var current = scan();
+                DirectorySnapshot current;
+                try {
+                    awaitQuietPeriod();
+                    if (stopping) return;
+                    current = scan();
+                } catch (ClosedWatchServiceException e) {
+                    // Only waiting and registering keys use our service. A
+                    // listener throwing the same exception is still a failure.
+                    if (stopping) return;
+                    throw e;
+                }
                 var changes = previous.diff(current);
                 previous = current;
                 if (!changes.isEmpty()) dispatch(changes);
             }
-        } catch (ClosedWatchServiceException e) {
-            if (!stopping) failure = e;
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             if (!stopping) failure = new IOException("File watcher interrupted", e);
@@ -140,14 +149,50 @@ public final class FileWatcher implements Closeable {
     }
 
     private void awaitQuietPeriod() throws InterruptedException {
-        WatchKey key = service.take();
-        do {
+        WatchKey key = waitForKey(true);
+        while (key != null && !stopping) {
             // Each signal invalidates the baseline, even an OVERFLOW with no path.
             key.pollEvents();
             key.reset();
             if (debounce == 0 || stopping) return;
-            key = service.poll(debounce, TimeUnit.NANOSECONDS);
-        } while (key != null);
+            key = waitForKey(false);
+        }
+    }
+
+    private WatchKey waitForKey(boolean first) throws InterruptedException {
+        synchronized (shutdown) {
+            if (stopping) return null;
+            waiting = true;
+        }
+        try {
+            return first ? service.take() : service.poll(debounce, TimeUnit.NANOSECONDS);
+        } finally {
+            synchronized (shutdown) {
+                waiting = false;
+            }
+        }
+    }
+
+    private void closeService(boolean explicitClose) throws IOException {
+        synchronized (shutdown) {
+            // Leave retries to the caller. An explicit close failure must not
+            // be reported again as a failure of the worker on its way out.
+            if (explicitClose) stopping = true;
+            else if (stopping) return;
+            if (closeStarted) return;
+            closeStarted = true;
+        }
+        try {
+            service.close();
+        } catch (IOException | RuntimeException | Error e) {
+            synchronized (shutdown) {
+                closeStarted = false;
+                // A failed close may have left take/poll blocked. Never
+                // interrupt a scan or listener that has already started.
+                if (waiting) worker.interrupt();
+            }
+            throw e;
+        }
     }
 
     private void dispatch(FileChangeSet changes) throws IOException {
@@ -205,15 +250,21 @@ public final class FileWatcher implements Closeable {
     /**
      * Stops monitoring and waits for the worker without interrupting a running
      * callback. A listener may close its own watcher without waiting for itself.
+     * If service cleanup fails, another close retries it.
      * Consult {@link #await()} or {@link #failure()} for failures on the worker.
      *
      * @throws IOException if closing the watch service fails
      */
     @Override
     public void close() throws IOException {
-        stopping = true;
-        service.close();
-        if (Thread.currentThread() == worker) return;
+        try {
+            closeService(true);
+        } finally {
+            if (Thread.currentThread() != worker) joinWorker();
+        }
+    }
+
+    private void joinWorker() {
         boolean interrupted = false;
         while (worker.isAlive()) {
             try {

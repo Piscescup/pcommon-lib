@@ -16,6 +16,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -110,6 +111,17 @@ class DirectoryTraversalFailureTest {
     }
 
     @Test
+    void unwrappingACheckedTerminalAvoidsSelfSuppression() throws IOException {
+        Files.createFile(root.resolve("item"));
+        var failure = new IOException("shared");
+        var wrapper = new UncheckedIOException(failure);
+        wrapper.addSuppressed(failure);
+        var query = FileQuery.from(root).filterIO(_ -> { throw wrapper; });
+        assertSame(failure, assertThrows(IOException.class, query::list));
+        assertEquals(0, failure.getSuppressed().length);
+    }
+
+    @Test
     void traversalFailureKeepsTheCloseFailureAsASuppressedException() throws IOException {
         Files.createFile(root.resolve("item"));
         var closed = new ArrayList<Path>();
@@ -126,6 +138,33 @@ class DirectoryTraversalFailureTest {
             assertEquals(root.toString(), cleanup.getCause().getMessage());
         }
         assertEquals(List.of(root), closed);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"collect", "list", "visit"})
+    void checkedTerminalsRetainNestedCloseFailures(String terminal) throws IOException {
+        var child = Files.createDirectory(root.resolve("nested"));
+        Files.createFile(child.resolve("item"));
+        var closed = new ArrayList<Path>();
+        var fs = failingCloses(closed);
+        var failure = new IOException("filter");
+        var query = FileQuery.from(fs.wrap(root)).recursive().filesOnly().filterIO(_ -> {
+            throw failure;
+        });
+        var reported = assertThrows(IOException.class, () -> {
+            switch (terminal) {
+                case "collect" -> query.collect(Collectors.counting());
+                case "list" -> query.list();
+                case "visit" -> query.visit(_ -> {}, _ -> {});
+                default -> fail(terminal);
+            }
+        });
+        assertSame(failure, reported);
+        assertEquals(List.of(child, root), closed);
+        assertEquals(1, failure.getSuppressed().length);
+        var cleanup = assertInstanceOf(UncheckedIOException.class, failure.getSuppressed()[0]).getCause();
+        assertEquals(child.toString(), cleanup.getMessage());
+        assertEquals(root.toString(), cleanup.getSuppressed()[0].getMessage());
     }
 
     private FaultFileSystem failingCloses(List<Path> closed) {

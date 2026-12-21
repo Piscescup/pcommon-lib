@@ -112,7 +112,7 @@
     <profiles>
         <profile>
             <id>release</id>
-            <!-- This entry point has package documentation but no public classes of its own. -->
+            <!-- Include feature APIs alongside the aggregator's module documentation. -->
             <build>
                 <plugins>
                     <plugin>

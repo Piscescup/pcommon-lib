@@ -87,6 +87,28 @@ class CheckedCopyTest {
     }
 
     @Test
+    void anOffsetAtOrBeyondTheInitialEndDoesNotCopyConcurrentAppends() throws IOException {
+        for (int offset : new int[]{3, 10}) {
+            var source = Files.writeString(directory.resolve("growing"), "abc");
+            var target = Files.writeString(directory.resolve("target"), "previous");
+            var progress = new ArrayList<CopyProgress>();
+            var options = CopyOptions.builder().onProgress(progress::add).cancelWhen(() -> {
+                try {
+                    Files.writeString(source, "def", java.nio.file.StandardOpenOption.APPEND);
+                } catch (IOException failure) {
+                    throw new UncheckedIOException(failure);
+                }
+                return false;
+            }).build();
+            var result = FileUtils.copyRange(source, target, DataSize.ofBytes(offset), DataSize.ofBytes(2), options);
+            assertEquals(DataSize.ZERO, result.transferred());
+            assertEquals("", Files.readString(target));
+            assertEquals(1, progress.size());
+            assertEquals(Optional.of(DataSize.ZERO), progress.getFirst().total());
+        }
+    }
+
+    @Test
     void rangeDoesNotProbeTheFollowingByteOrRequireAFullWindow() throws IOException {
         var source = new ByteArrayInputStream("1abc2".getBytes(UTF_8));
         var target = new ByteArrayOutputStream();

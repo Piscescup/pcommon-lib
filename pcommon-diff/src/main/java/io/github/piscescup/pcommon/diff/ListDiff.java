@@ -95,8 +95,7 @@ public final class ListDiff<T> {
         if (maxDistance < 0 || timeout.isNegative()) throw new IllegalArgumentException("Negative diff limit");
         var search = new Myers<T>(before, after, maxDistance, timeout);
         List<Edit<T>> edits = search.compute();
-        int distance = (edits.size() - before.size()) + (edits.size() - after.size());
-        return new ListDiff<>(edits, distance);
+        return new ListDiff<>(edits, search.distance());
     }
 
     /**

@@ -144,6 +144,16 @@ class RangeCollectionsTest {
     }
 
     @Test
+    void aUniversalRangeCannotHideIncompatibleOrderings() {
+        var builder = RangeMap.<Integer, String>builder().put(Range.all(), "all");
+        var reversed = Range.atLeast(1, Comparator.reverseOrder());
+        assertThrows(NullPointerException.class, () -> builder.put(reversed, null));
+        builder.put(Range.atLeast(1), "ordered");
+        assertThrows(IllegalArgumentException.class, () -> builder.put(reversed, "incompatible"));
+        assertThrows(IllegalArgumentException.class, builder::build);
+    }
+
+    @Test
     void rejectsInvalidRangeMappings() {
         var builder = RangeMap.<Integer, String>builder();
         assertThrows(IllegalArgumentException.class, () -> builder.put(Range.empty(), "x"));

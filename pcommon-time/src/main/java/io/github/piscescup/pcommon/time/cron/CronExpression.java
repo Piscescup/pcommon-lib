@@ -15,9 +15,12 @@ import static java.util.Objects.requireNonNull;
  *
  * <p>Fields support wildcards, comma-separated values, ascending inclusive
  * ranges and positive steps. A step on a single value continues to the
- * end of its field. Three-letter English month and weekday names ignore
- * case. Sunday is 0 or 7. A range ending in SUN after another day includes
- * Sunday as its last day.
+ * end of its field. A stepped wildcard can appear in a list, while a bare
+ * wildcard must stand alone. Three-letter English month and weekday names
+ * ignore case. Sunday is 0 or 7. Weekday steps are at most seven and end
+ * at Saturday unless an explicit range includes the following Sunday.
+ * For example, {@code MON/2} selects Monday, Wednesday and Friday, while
+ * {@code MON-SUN/2} also selects Sunday.
  *
  * <p>A literal asterisk leaves a day field unrestricted. When both day
  * fields are restricted, matching either one suffices. The month always

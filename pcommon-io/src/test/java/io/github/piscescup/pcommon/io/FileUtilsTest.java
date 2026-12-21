@@ -81,6 +81,20 @@ class FileUtilsTest {
     }
 
     @Test
+    void touchRefusesALinkToARegularFileWithoutChangingItsTarget() throws IOException {
+        var target = Files.writeString(directory.resolve("regular"), "keep");
+        var before = Files.getLastModifiedTime(target);
+        var link = directory.resolve("alias");
+        try {
+            Files.createSymbolicLink(link, target);
+        } catch (IOException | UnsupportedOperationException unavailable) {
+            assumeTrue(false, "Symbolic links unavailable: " + unavailable);
+        }
+        assertThrows(IOException.class, () -> FileUtils.touch(link, Instant.EPOCH));
+        assertEquals(before, Files.getLastModifiedTime(target));
+    }
+
+    @Test
     void copiesCountsAndRemovesAWholeTreeIncludingEmptyDirectories() throws IOException {
         var source = Files.createDirectory(directory.resolve("source"));
         assertEquals(DataSize.ZERO, FileUtils.directorySize(source));

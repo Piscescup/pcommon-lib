@@ -242,8 +242,9 @@ ZipExtractor.builder().build().extract(archive, Path.of("restored"));
 ```
 
 The query skips the output archive on repeated runs. Other selected files in `backup` remain part of the archive.
-To omit that entire directory, use `excludeDirectory("backup")`. Extraction verifies the contents before writing to
-the destination. On a ZIP filesystem, files move into place individually even for a new destination directory.
+To omit that entire directory, use `excludeDirectory("backup")`. Extraction verifies all entries before publishing
+them. An existing destination hosts its own temporary directory, so its parent can be read-only. Files move into
+place individually in existing directories and on ZIP filesystems.
 
 ### Directory Snapshots, Comparison, Watching & Synchronization
 

@@ -19,6 +19,8 @@ class StateValidationTest {
     @Test
     void invalidStatesPreserveTheMessageOrSuppliedException() {
         assertThrows(IllegalStateException.class, () -> checkState(false));
+        assertNull(assertThrows(IllegalStateException.class, () -> checkState(false, (String) null)).getMessage());
+        assertEquals("null", assertThrows(IllegalStateException.class, () -> checkState(false, "null")).getMessage());
         assertEquals("text", assertThrows(IllegalStateException.class,
             () -> checkState(false, "text")).getMessage());
         assertEquals("lazy", assertThrows(IllegalStateException.class,

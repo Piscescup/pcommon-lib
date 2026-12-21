@@ -21,6 +21,7 @@ import static java.nio.ByteOrder.LITTLE_ENDIAN;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.util.zip.ZipEntry.*;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 class ZipValidationTest {
     @TempDir
@@ -133,6 +134,22 @@ class ZipValidationTest {
         var error = assertThrows(SizeLimitExceededException.class, () -> limited.extract(input, temp.resolve("out")));
         assertEquals(2, error.entryLimit().orElseThrow());
         assertTrue(Files.notExists(temp.resolve("out")));
+    }
+
+    @Test
+    void keepLastUsesTheLastSpellingOnCaseInsensitivePaths() throws IOException {
+        assumeTrue(temp.resolve("a.txt").equals(temp.resolve("A.txt")));
+        var input = archive(zip("a.txt", "one", "A.txt", "two"));
+        var reader = ZipExtractor.builder().duplicatePolicy(ZipExtractor.DuplicatePolicy.KEEP_LAST).build();
+        var existing = Files.createDirectory(temp.resolve("existing"));
+        var fresh = temp.resolve("fresh");
+        for (Path target : List.of(existing, fresh)) {
+            assertEquals(List.of("A.txt"), reader.extract(input, target).entries());
+            try (var files = Files.list(target)) {
+                assertEquals(List.of("A.txt"), files.map(p -> p.getFileName().toString()).toList());
+            }
+            assertEquals("two", Files.readString(target.resolve("A.txt")));
+        }
     }
 
     @Test

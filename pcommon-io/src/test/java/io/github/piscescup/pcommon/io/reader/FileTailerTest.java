@@ -94,6 +94,22 @@ class FileTailerTest {
     }
 
     @Test
+    void stoppingAtACompleteLineDoesNotReportMalformedBytesAfterIt() throws IOException {
+        var path = Files.write(root.resolve("stop.log"), new byte[]{'o', 'k', '\n', (byte) 0xff});
+        try (var tailer = FileTailer.open(path)) {
+            var delivered = new ArrayList<Line>();
+            tailer.poll(line -> {
+                delivered.add(line);
+                tailer.close();
+            });
+            assertEquals(List.of(new Line(1, "ok")), delivered);
+        }
+        try (var tailer = FileTailer.open(path)) {
+            assertThrows(MalformedInputException.class, tailer::poll);
+        }
+    }
+
+    @Test
     void restartsAtTheBeginningWhenTheFileIsTruncatedDuringDelivery() throws IOException {
         var path = Files.writeString(root.resolve("shrinking.log"), "one\n" + "x".repeat(20_000));
         try (var tailer = FileTailer.open(path)) {

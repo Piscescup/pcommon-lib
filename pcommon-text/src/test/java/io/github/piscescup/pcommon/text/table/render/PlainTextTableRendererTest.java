@@ -78,6 +78,23 @@ class PlainTextTableRendererTest {
     }
 
     @Test
+    void respectsMixedMinimumWidthsEvenWhenTheMeasuredWidthIsMaxInt() {
+        var table = TextTable.builder().column(TableColumn.of("A"))
+            .column(TableColumn.of("B").minWidth(10))
+            .row("abcd", "abcdefghijk").build();
+        var renderer = PlainTextTableRenderer.builder().style(TableStyle.BORDERLESS).padding(0);
+        assertThrows(IllegalArgumentException.class, () -> table.render(renderer.maxWidth(11).build()));
+        for (int width : List.of(12, 13)) {
+            var rendered = table.render(renderer.maxWidth(width).build());
+            rendered.lines().forEach(line -> assertEquals(width, TextWidth.widthOf(line)));
+        }
+
+        int[] widths = {Integer.MAX_VALUE, Integer.MAX_VALUE};
+        PlainTextTableRenderer.shrink(widths, table.columns(), 12);
+        assertArrayEquals(new int[]{2, 10}, widths);
+    }
+
+    @Test
     void neverExceedsBudgetForAnyStyleOrOverflowPolicy() {
         for (var style : TableStyle.values()) {
             for (var overflow : Overflow.values()) {

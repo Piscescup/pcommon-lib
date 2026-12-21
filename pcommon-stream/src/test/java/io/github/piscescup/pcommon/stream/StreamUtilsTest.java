@@ -6,8 +6,12 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Spliterator;
+import java.util.Spliterators;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -180,6 +184,27 @@ class StreamUtilsTest {
         assertTrue(StreamUtils.ofNullable(List.of()).toList().isEmpty());
         var values = Arrays.asList(null, "a", "a");
         assertEquals(values, StreamUtils.ofNullable(values).toList());
+    }
+
+    @Test
+    void productStopsProbingTheRightInputOnceItsSizeOrEndIsReached() {
+        for (boolean sized : new boolean[]{true, false}) {
+            var right = new Spliterators.AbstractSpliterator<Integer>(1, sized ? Spliterator.SIZED : 0) {
+                int calls;
+
+                @Override
+                public boolean tryAdvance(Consumer<? super Integer> action) {
+                    if (++calls > 1) return false;
+                    action.accept(5);
+                    return true;
+                }
+            };
+            try (var product = StreamUtils.cartesianProduct(Stream.of(1, 2, 3),
+                StreamSupport.stream(right, false), Integer::sum)) {
+                assertEquals(List.of(6, 7, 8), product.toList());
+                assertEquals(sized ? 1 : 2, right.calls);
+            }
+        }
     }
 
     @Test

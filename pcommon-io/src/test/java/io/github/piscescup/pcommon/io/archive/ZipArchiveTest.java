@@ -81,6 +81,71 @@ class ZipArchiveTest {
     }
 
     @Test
+    void stagesInsideAnExistingWritableDestinationAndCleansUpOnFailure() throws IOException {
+        var source = Files.createDirectory(temp.resolve("source"));
+        Files.writeString(source.resolve("data"), "content");
+        var zip = temp.resolve("input.zip");
+        ZipArchiver.builder().build().archive(FileQuery.from(source), zip);
+        var target = Files.createDirectory(temp.resolve("target"));
+        var fs = new FaultFileSystem(temp) {
+            @Override
+            public void createDirectory(Path path, FileAttribute<?>... attrs) throws IOException {
+                if (unwrap(path).getParent().equals(temp)) throw new AccessDeniedException(path.toString());
+                super.createDirectory(path, attrs);
+            }
+        };
+        var destination = fs.wrap(target);
+        var failure = new IOException("stop");
+        var failing = ZipExtractor.builder().onProgress(_ -> { throw failure; }).build();
+        assertSame(failure, assertThrows(IOException.class, () -> failing.extract(zip, destination)));
+        try (var entries = Files.list(target)) {
+            assertEquals(0, entries.count());
+        }
+        ZipExtractor.builder().build().extract(zip, destination);
+        try (var entries = Files.list(target)) {
+            assertEquals(List.of(target.resolve("data")), entries.toList());
+        }
+        assertEquals("content", Files.readString(target.resolve("data")));
+    }
+
+    @Test
+    void anEntryCannotBePublishedInsideTheTemporaryStagingTree() throws IOException {
+        var source = Files.createDirectory(temp.resolve("source"));
+        Files.writeString(Files.createDirectory(source.resolve("reserved")).resolve("data"), "content");
+        var zip = temp.resolve("input.zip");
+        ZipArchiver.builder().build().archive(FileQuery.from(source).recursive(), zip);
+        var target = Files.createDirectory(temp.resolve("target"));
+        var fs = new FaultFileSystem(temp) {
+            @Override
+            protected Path parse(String first, String... more) {
+                // Force the otherwise random staging name to collide with an entry.
+                return super.parse(first.startsWith(".pcommon-zip-") ? "reserved" : first, more);
+            }
+        };
+        var reader = ZipExtractor.builder().build();
+        assertThrows(ZipException.class, () -> reader.extract(zip, fs.wrap(target)));
+        assertTrue(Files.notExists(target.resolve("reserved")));
+    }
+
+    @Test
+    void explicitArchiveInputsUseTheSourceFileSystemsPathEquality() throws IOException {
+        var source = Files.createDirectory(temp.resolve("source"));
+        var lower = Files.writeString(source.resolve("a.txt"), "one");
+        var upper = source.resolve("A.txt");
+        var zip = temp.resolve("input.zip");
+        var writer = ZipArchiver.builder().build();
+        var paths = List.of(Path.of("a.txt"), upper);
+        if (lower.equals(upper)) {
+            assertThrows(ZipException.class, () -> writer.archive(source, paths, zip));
+            assertTrue(Files.notExists(zip));
+        } else {
+            assumeTrue(Files.notExists(upper), "File store is case-insensitive despite distinct Path keys");
+            Files.writeString(upper, "two");
+            assertEquals(List.of("A.txt", "a.txt"), writer.archive(source, paths, zip).entries());
+        }
+    }
+
+    @Test
     void publishesFilesAndEmptyDirectoriesInsideNewAndExistingZipFileSystemTrees() throws IOException {
         var source = Files.createDirectory(temp.resolve("source"));
         Files.createDirectories(source.resolve("sub/empty"));

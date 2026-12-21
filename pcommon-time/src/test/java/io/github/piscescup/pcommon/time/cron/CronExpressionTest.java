@@ -37,6 +37,42 @@ class CronExpressionTest {
     }
 
     @Test
+    void weekdayStepsStopAtSaturdayUnlessSundayIsAnExplicitRangeEnd() {
+        assertWeek("MON/2", 1, 3, 5);
+        assertWeek("SAT/1", 6);
+        assertWeek("0/2", 0, 2, 4, 6);
+        assertWeek("7/2", 0, 2, 4, 6);
+        assertWeek("SUN/2", 0, 2, 4, 6);
+        assertWeek("*/7", 0);
+        assertWeek("MON-SUN", 0, 1, 2, 3, 4, 5, 6);
+        assertWeek("MON-SUN/2", 0, 1, 3, 5);
+        assertWeek("5-7", 0, 5, 6);
+        assertThrows(IllegalArgumentException.class, () -> CronExpression.parse("0 0 * * */8"));
+    }
+
+    private static void assertWeek(String field, Integer... days) {
+        var cron = CronExpression.parse("0 0 * * " + field);
+        var sunday = LocalDate.of(2026, 1, 4).atStartOfDay(UTC);
+        var start = sunday.minusSeconds(1);
+        var expected = List.of(days).stream().map(sunday::plusDays).toList();
+        for (int day = 0; day < 7; day++) {
+            var date = sunday.plusDays(day);
+            assertEquals(expected.contains(date), cron.matches(date), field);
+        }
+        assertEquals(expected.getFirst(), cron.next(start), field);
+        assertEquals(expected, cron.stream(start).takeWhile(date -> date.isBefore(sunday.plusWeeks(1))).toList(), field);
+    }
+
+    @Test
+    void steppedWildcardsCanBeCombinedWithOtherTerms() {
+        var cron = CronExpression.parse("*/15,59 * * * *");
+        var start = LocalDate.of(2026, 1, 4).atStartOfDay(UTC).minusSeconds(1);
+        assertEquals(List.of(0, 15, 30, 45, 59, 0), cron.stream(start).limit(6).map(ZonedDateTime::getMinute).toList());
+        assertWeek("*/2,FRI", 0, 2, 4, 5, 6);
+        assertThrows(IllegalArgumentException.class, () -> CronExpression.parse("1,* * * * *"));
+    }
+
+    @Test
     void matchesEitherRestrictedDayAndHandlesLeapDaysAndCenturyBoundaries() {
         var expression = CronExpression.parse("0 0 13 * FRI");
         var jan = ZonedDateTime.of(2026, 1, 1, 0, 0, 0, 0, UTC);

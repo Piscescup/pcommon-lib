@@ -6,13 +6,17 @@ import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.*;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -42,6 +46,14 @@ class FileWatcherFailureTest {
     void shutdownDuringEventProcessingDoesNotRescanOrRecordAFailure(StopDuring point) throws Exception {
         var reached = new CountDownLatch(1);
         var fs = new Events(root) {
+            int closes;
+
+            @Override
+            public void close() throws IOException {
+                if (++closes > 1) throw new IOException("Service closed twice");
+                super.close();
+            }
+
             @Override
             public WatchKey take() throws InterruptedException {
                 if (point == StopDuring.RESET) return super.take();
@@ -68,11 +80,102 @@ class FileWatcherFailureTest {
             assertTrue(watcher.isRunning());
         }
         watcher.await();
+        watcher.close();
+        assertEquals(1, fs.closes);
         assertFalse(watcher.isRunning());
         assertTrue(watcher.failure().isEmpty());
         assertEquals(1, fs.registrations);
         assertEquals(0, fs.polls);
         assertEquals(point == StopDuring.RESET ? 1 : 0, fs.resets);
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void aFailedCloseWakesAndJoinsTheWaitingWorker(boolean duringPoll) throws Exception {
+        var reached = new CountDownLatch(1);
+        var cleanup = new IOException("close");
+        var fs = new Events(root) {
+            Thread waiting;
+            int attempts;
+
+            private WatchKey block() throws InterruptedException {
+                waiting = Thread.currentThread();
+                reached.countDown();
+                assertTrue(closed.await(5, TimeUnit.SECONDS));
+                throw new ClosedWatchServiceException();
+            }
+
+            @Override
+            public WatchKey take() throws InterruptedException {
+                return duringPoll ? this : block();
+            }
+
+            @Override
+            public WatchKey poll(long timeout, TimeUnit unit) throws InterruptedException {
+                return block();
+            }
+
+            @Override
+            public void close() throws IOException {
+                if (++attempts == 1) throw cleanup;
+                super.close();
+            }
+        };
+        try (var watcher = fs.builder().start()) {
+            assertTrue(reached.await(5, TimeUnit.SECONDS));
+            assertSame(cleanup, assertThrows(IOException.class, watcher::close));
+            assertFalse(fs.waiting.isAlive());
+            watcher.await();
+            assertTrue(watcher.failure().isEmpty());
+        }
+        assertEquals(2, fs.attempts);
+        assertFalse(fs.isValid());
+    }
+
+    @Test
+    void aFailedCloseWaitsForTheListenerAndKeepsItsOwnFailureSeparate() throws Exception {
+        var entered = new CountDownLatch(1);
+        var release = new CountDownLatch(1);
+        var cleanup = new IOException("close");
+        var callback = new IOException("callback");
+        var fs = new Events(root) {
+            @Override
+            public WatchKey take() {
+                try {
+                    Files.createFile(root.resolve("event"));
+                } catch (IOException e) {
+                    throw new UncheckedIOException(e);
+                }
+                return this;
+            }
+
+            @Override
+            public void close() throws IOException {
+                super.close();
+                throw cleanup;
+            }
+        };
+        var watcher = FileWatcher.builder().directory(fs.root).debounce(Duration.ZERO).onCreate(_ -> {
+            entered.countDown();
+            try {
+                assertTrue(release.await(5, TimeUnit.SECONDS));
+            } catch (InterruptedException interrupted) {
+                throw new AssertionError(interrupted);
+            }
+            throw callback;
+        }).start();
+        var closing = new FutureTask<IOException>(() -> assertThrows(IOException.class, watcher::close));
+        try {
+            assertTrue(entered.await(5, TimeUnit.SECONDS));
+            Thread.startVirtualThread(closing);
+            assertTrue(fs.closed.await(5, TimeUnit.SECONDS));
+            assertThrows(TimeoutException.class, () -> closing.get(100, TimeUnit.MILLISECONDS));
+        } finally {
+            release.countDown();
+        }
+        assertSame(cleanup, closing.get(5, TimeUnit.SECONDS));
+        assertSame(callback, assertThrows(IOException.class, watcher::await));
+        assertEquals(0, callback.getSuppressed().length);
     }
 
     @Test
@@ -139,7 +242,7 @@ class FileWatcherFailureTest {
         }
 
         @Override
-        public WatchKey poll(long timeout, TimeUnit unit) {
+        public WatchKey poll(long timeout, TimeUnit unit) throws InterruptedException {
             assertEquals(1, unit.toNanos(timeout));
             polls++;
             return null;

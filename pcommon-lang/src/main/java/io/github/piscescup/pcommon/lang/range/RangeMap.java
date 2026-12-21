@@ -161,6 +161,7 @@ public final class RangeMap<K, V> {
      */
     public static final class Builder<K, V> {
         private final List<Map.Entry<Range<K>, V>> pending = new ArrayList<>();
+        private Range<K> ordering;
 
         private Builder() {
         }
@@ -175,8 +176,9 @@ public final class RangeMap<K, V> {
          */
         public Builder<K, V> put(Range<K> range, V value) {
             if (range.isEmpty()) throw new IllegalArgumentException("Cannot map an empty range");
-            if (!pending.isEmpty()) pending.getFirst().getKey().requireCompatible(range);
+            if (ordering != null) ordering.requireCompatible(range);
             pending.add(Map.entry(range, value));
+            if (ordering == null && !range.isAll()) ordering = range;
             return this;
         }
 

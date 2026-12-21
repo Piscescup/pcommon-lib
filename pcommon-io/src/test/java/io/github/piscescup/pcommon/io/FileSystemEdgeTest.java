@@ -62,6 +62,64 @@ class FileSystemEdgeTest {
     }
 
     @Test
+    void rejectsANormalizedParentAliasBeforeCreatingMissingDirectories() throws IOException {
+        var source = Files.createDirectory(directory.resolve("source"));
+        var alias = Files.createDirectory(directory.resolve("alias"));
+        var missing = directory.resolve("missing");
+        var target = missing.resolve("../alias/copy");
+        var fs = new FaultFileSystem(directory) {
+            @Override
+            public void checkAccess(Path path, AccessMode... modes) throws IOException {
+                if (unwrap(path).startsWith(missing)) throw new NoSuchFileException(path.toString());
+                super.checkAccess(path, modes);
+            }
+
+            @Override
+            protected Path realPath(Path path, LinkOption... options) throws IOException {
+                return unwrap(path).equals(alias) ? wrap(source.toRealPath()) : super.realPath(path, options);
+            }
+        };
+        assertThrows(FileSystemException.class, () -> FileUtils.copyRecursively(fs.wrap(source), fs.wrap(target)));
+        assertTrue(Files.notExists(missing));
+        assertTrue(Files.notExists(alias.resolve("copy")));
+    }
+
+    @Test
+    void anExistingParentUsesItsRealPathEvenIfNormalizationWouldPointInsideTheSource() throws IOException {
+        var source = Files.createDirectory(directory.resolve("source"));
+        Files.writeString(source.resolve("item"), "keep");
+        var alias = Files.createDirectory(directory.resolve("alias"));
+        var bridge = Files.createDirectory(directory.resolve("bridge"));
+        var target = bridge.resolve("../alias/copy");
+        var fs = new FaultFileSystem(directory) {
+            @Override
+            protected Path realPath(Path path, LinkOption... options) throws IOException {
+                // A link followed by ".." need not resolve to the link's lexical parent.
+                return unwrap(path).equals(alias) ? wrap(source.toRealPath()) : super.realPath(path, options);
+            }
+        };
+        FileUtils.copyRecursively(fs.wrap(source), fs.wrap(target));
+        assertEquals("keep", Files.readString(target.resolve("item")));
+        assertTrue(Files.notExists(source.resolve("copy")));
+    }
+
+    @Test
+    void checksTheActualParentAgainAfterItIsCreated() throws IOException {
+        var source = Files.createDirectory(directory.resolve("source"));
+        var parent = directory.resolve("parent");
+        var target = parent.resolve("copy");
+        var fs = new FaultFileSystem(directory) {
+            @Override
+            protected Path realPath(Path path, LinkOption... options) throws IOException {
+                if (unwrap(path).equals(parent) && Files.exists(parent)) return wrap(source.toRealPath());
+                return super.realPath(path, options);
+            }
+        };
+        assertThrows(FileSystemException.class, () -> FileUtils.copyRecursively(fs.wrap(source), fs.wrap(target)));
+        assertTrue(Files.notExists(target));
+    }
+
+    @Test
     void touchPropagatesAnExistingDirectoryCollisionInsteadOfUpdatingItsTimestamp() throws IOException {
         var folder = Files.createDirectory(directory.resolve("folder"));
         var before = Files.getLastModifiedTime(folder);

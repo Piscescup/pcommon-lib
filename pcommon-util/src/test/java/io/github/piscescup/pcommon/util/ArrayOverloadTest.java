@@ -249,6 +249,13 @@ class ArrayOverloadTest {
     }
 
     @Test
+    void growingAnArrayChecksTheNewLengthBeforeAllocation() {
+        assertEquals(Integer.MAX_VALUE, ArrayUtils.combinedLength(Integer.MAX_VALUE - 1, 1));
+        assertThrows(ArithmeticException.class, () -> ArrayUtils.combinedLength(Integer.MAX_VALUE, 1));
+        assertThrows(ArithmeticException.class, () -> ArrayUtils.combinedLength(1 << 30, 1 << 30));
+    }
+
+    @Test
     void runtimeTypeAndBoundsAreCheckedBeforeAccess() {
         var matrix = ArrayUtils.newInstance(String[].class, 2);
         assertEquals(String[][].class, matrix.getClass());
@@ -262,6 +269,12 @@ class ArrayOverloadTest {
         assertTrue(ArrayUtils.isNotValidIndex(matrix, -1));
         assertTrue(ArrayUtils.isNotValidIndex(matrix, 2));
         assertFalse(ArrayUtils.isValidIndex(null, 0));
+        assertFalse(ArrayUtils.isValidIndex(null, -1));
+        assertTrue(ArrayUtils.isNotValidIndex(null, -1));
+        for (int index : new int[]{-1, 0, Integer.MAX_VALUE}) {
+            assertThrows(IllegalArgumentException.class, () -> ArrayUtils.isValidIndex("abc", index));
+            assertThrows(IllegalArgumentException.class, () -> ArrayUtils.isNotValidIndex("abc", index));
+        }
         assertThrows(IllegalArgumentException.class, () -> ArrayUtils.add((String[]) null, null));
         assertThrows(NullPointerException.class, () -> ArrayUtils.newInstance(null, 1));
         assertThrows(NegativeArraySizeException.class, () -> ArrayUtils.newInstance(String.class, -1));

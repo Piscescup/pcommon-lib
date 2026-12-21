@@ -115,6 +115,37 @@ class SetUtilsTest {
     }
 
     @Test
+    void comparesPowerSetSnapshotsWithoutEnumeratingSubsets() {
+        class Key {
+            int hashes;
+
+            @Override
+            public int hashCode() {
+                if (++hashes > 100) fail("Power set comparison enumerated subsets");
+                return System.identityHashCode(this);
+            }
+        }
+        var keys = IntStream.range(0, 30).mapToObj(_ -> new Key()).toList();
+        var all = SetUtils.powerSet(new LinkedHashSet<>(keys));
+        var reversed = SetUtils.powerSet(new LinkedHashSet<>(keys.reversed()));
+        var fewer = SetUtils.powerSet(new LinkedHashSet<>(keys.subList(1, keys.size())));
+        assertEquals(all, reversed);
+        assertTrue(all.containsAll(reversed));
+        assertTrue(all.containsAll(fewer));
+        assertFalse(fewer.containsAll(all));
+        assertNotEquals(fewer, all);
+        assertTrue(all.containsAll(SetUtils.powerSet(Set.of())));
+        assertTrue(all.containsAll(List.of(Set.of(keys.getFirst()))));
+        assertFalse(all.containsAll(List.of(Set.of(new Key()))));
+
+        var small = SetUtils.powerSet(Set.of(1, 2));
+        var ordinary = Set.of(Set.<Integer>of(), Set.of(1), Set.of(2), Set.of(1, 2));
+        assertEquals(small, ordinary);
+        assertEquals(ordinary, small);
+        assertNotEquals(small, SetUtils.powerSet(Set.of(2, 3)));
+    }
+
+    @Test
     void filtersAgainstLargePowerSetsWithoutGeneratingUnrelatedSubsets() {
         class FirstElement {
             boolean frozen;

@@ -251,6 +251,43 @@ class DumpTest {
     }
 
     @Test
+    void optionalFormatFailuresKeepThePayloadType() {
+        record Payload(int id) {}
+        var dump = Dump.builder(Optional.of(new Payload(1))).showTypes().format(Payload.class, _ -> {
+            throw new IllegalStateException();
+        }).build();
+        assertEquals("value: Payload = <error: IllegalStateException>", dump.toTree().children().getFirst().label());
+    }
+
+    @Test
+    void userExceptionsWithCheckedCausesKeepTheirOwnTypeAndDoNotInterrupt() {
+        class Example {
+            public int getCode() {
+                throw new IllegalStateException(new IOException());
+            }
+        }
+        assertTrue(Dump.of(new Example()).toPlainText().contains("code = <error: IllegalStateException>"));
+        Iterable<String> values = () -> { throw new IllegalStateException(new IOException()); };
+        assertEquals("<error: IllegalStateException>", Dump.of(values).toPlainText());
+        try {
+            var formatted = Dump.builder(1).format(Integer.class, _ -> {
+                throw new IllegalStateException(new InterruptedException());
+            }).build();
+            assertEquals("<error: IllegalStateException>", formatted.toPlainText());
+            assertFalse(Thread.currentThread().isInterrupted());
+        } finally {
+            Thread.interrupted();
+        }
+    }
+
+    @Test
+    void arraysOfAnonymousTypesIncludeTheElementNameAndEveryDimension() {
+        var element = new Object() {}.getClass();
+        var array = java.lang.reflect.Array.newInstance(element, 0, 0);
+        assertEquals(element.getTypeName() + "[][] (0)", Dump.of(array).toTree().label());
+    }
+
+    @Test
     void neverHidesFatalErrorsOrInterruptedAccessors() {
         class Failing {
             public int getError() {

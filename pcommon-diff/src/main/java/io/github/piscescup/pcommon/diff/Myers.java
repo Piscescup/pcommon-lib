@@ -30,7 +30,7 @@ final class Myers<T> {
     private final int limit;
     private int[] forward;
     private int[] backward;
-    private int center;
+    private int center = -1;
     private int operations;
 
     Myers(List<? extends T> before, List<? extends T> after, int limit, Duration timeout) {
@@ -51,6 +51,12 @@ final class Myers<T> {
         solve(0, source.size(), 0, target.size(), limit);
         checkTime();
         return edits;
+    }
+
+    int distance() {
+        // Each edit beyond the source length is an insertion, and each
+        // edit beyond the target length is a deletion.
+        return (edits.size() - source.size()) + (edits.size() - target.size());
     }
 
     private void solve(int x, int endX, int y, int endY, int budget) {
@@ -99,12 +105,13 @@ final class Myers<T> {
         int delta = n - m;
         boolean odd = (delta & 1) != 0;
         int maxDepth = (int) ((Math.min(budget, (long) n + m) + 1) / 2);
-        if (forward == null) {
-            center = maxDepth;
-            forward = new int[2 * center + 1];
-            backward = new int[forward.length];
-        }
         for (int depth = 0; depth <= maxDepth; depth++) {
+            if (depth > center) {
+                int length = frontierLength(depth, maxDepth);
+                forward = grow(forward, length);
+                backward = grow(backward, length);
+                center = length / 2;
+            }
             for (int k = -depth; k <= depth; k += 2) {
                 tick();
                 int x = advance(forward, depth, k, n, m);
@@ -138,6 +145,24 @@ final class Myers<T> {
             }
         }
         throw tooDistant();
+    }
+
+    // Grow with the distance reached, not the caller's potentially huge limit.
+    static int frontierLength(int depth, int maxDepth) {
+        long maxLength = Integer.MAX_VALUE - 8L;
+        if (2L * depth + 1 > maxLength) {
+            throw new DiffLimitExceededException("Edit frontier exceeds the array size limit");
+        }
+        long radius = Math.min(maxDepth, Math.max(32L, 2L * depth));
+        return (int) Math.min(maxLength, 2 * radius + 1);
+    }
+
+    private static int[] grow(int[] previous, int length) {
+        int[] frontier = new int[length];
+        if (previous != null) {
+            System.arraycopy(previous, 0, frontier, (length - previous.length) / 2, previous.length);
+        }
+        return frontier;
     }
 
     // Only the previous depth's opposite-parity diagonals are read.

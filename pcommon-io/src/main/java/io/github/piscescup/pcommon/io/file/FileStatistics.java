@@ -53,6 +53,8 @@ public record FileStatistics(long fileCount, long directoryCount, DataSize total
      */
     public FileStatistics {
         requireNonNull(totalSize, "totalSize");
+        requireNonNull(largestFile, "largestFile");
+        requireNonNull(smallestFile, "smallestFile");
         if (fileCount < 0 || directoryCount < 0) throw new IllegalArgumentException("Negative entry count");
         if (fileCount == 0) {
             if (largestFile.isPresent() || smallestFile.isPresent() || !totalSize.equals(DataSize.ZERO)) {

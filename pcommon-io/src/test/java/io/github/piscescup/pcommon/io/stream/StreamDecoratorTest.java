@@ -225,14 +225,27 @@ class StreamDecoratorTest {
         var writer = new CloseShieldOutputStream(output);
         writer.write(reader.read());
         writer.write(reader.readNBytes(2));
+        writer.flush();
+        assertEquals(1, output.flushes);
         reader.close();
         writer.close();
         writer.close();
         assertThrows(IOException.class, reader::read);
         assertThrows(IOException.class, () -> writer.write(0));
-        assertEquals(1, output.flushes);
+        assertThrows(IOException.class, writer::flush);
+        assertEquals(2, output.flushes);
         input.transferTo(output);
         assertArrayEquals(DATA, output.toByteArray());
+    }
+
+    @Test
+    void aFailedFinalFlushStillDetachesTheShield() throws IOException {
+        var failure = new IOException("flush");
+        var shield = new CloseShieldOutputStream(failingSink(failure));
+        assertSame(failure, assertThrows(IOException.class, shield::close));
+        shield.close();
+        assertNotSame(failure, assertThrows(IOException.class, shield::flush));
+        assertThrows(IOException.class, () -> shield.write(DATA));
     }
 
     @Test

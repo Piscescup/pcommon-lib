@@ -3,6 +3,7 @@ package io.github.piscescup.pcommon.lang.reflect.external;
 import io.github.piscescup.pcommon.lang.reflect.AccessPolicy;
 import io.github.piscescup.pcommon.lang.reflect.Property;
 import io.github.piscescup.pcommon.lang.reflect.PropertyUtils;
+import io.github.piscescup.pcommon.lang.reflect.PublishedBase;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -24,11 +25,19 @@ class PropertyAccessTest {
         assertThrows(NullPointerException.class, () -> PropertyUtils.getReadableProperties(Local.class, null));
     }
 
-    public static class Base {
-        public String name = "public";
+    public static class InternalBean {
+        public int id;
     }
 
-    private static final class Hidden extends Base {
+    @Test
+    void defaultAccessDoesNotUseTheResolversModulePrivileges() {
+        if (InternalBean.class.getModule().isNamed()) {
+            assertTrue(PropertyUtils.getReadableProperties(InternalBean.class).isEmpty());
+        }
+        assertEquals(1, PropertyUtils.getReadableProperties(InternalBean.class, AccessPolicy.DECLARED).size());
+    }
+
+    private static final class Hidden extends PublishedBase {
         public String getName() {
             throw new AssertionError("inaccessible getter");
         }
@@ -43,7 +52,7 @@ class PropertyAccessTest {
         var properties = PropertyUtils.getReadableProperties(Hidden.class);
         assertEquals(List.of("name"), properties.stream().map(Property::name).toList());
         var name = PropertyUtils.findProperty(Hidden.class, "name").orElseThrow();
-        assertEquals(Base.class.getField("name"), name.source());
+        assertEquals(PublishedBase.class.getField("name"), name.source());
         assertEquals("public", name.get(new Hidden()));
         assertTrue(PropertyUtils.findProperty(Hidden.class, "secret").isEmpty());
     }

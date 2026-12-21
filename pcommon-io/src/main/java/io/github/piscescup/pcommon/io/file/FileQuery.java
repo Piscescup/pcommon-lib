@@ -409,7 +409,7 @@ public final class FileQuery implements Snapshotable<DirectorySnapshot, IOExcept
         try (var entries = stream()) {
             return entries.collect(collector);
         } catch (UncheckedIOException e) {
-            throw e.getCause();
+            throw unwrap(e);
         }
     }
 
@@ -423,7 +423,7 @@ public final class FileQuery implements Snapshotable<DirectorySnapshot, IOExcept
         try (var entries = stream()) {
             return entries.toList();
         } catch (UncheckedIOException e) {
-            throw e.getCause();
+            throw unwrap(e);
         }
     }
 
@@ -457,8 +457,16 @@ public final class FileQuery implements Snapshotable<DirectorySnapshot, IOExcept
             var iterator = entries.iterator();
             while (iterator.hasNext()) action.acceptOrThrow(iterator.next());
         } catch (UncheckedIOException e) {
-            throw e.getCause();
+            throw unwrap(e);
         }
+    }
+
+    private static IOException unwrap(UncheckedIOException failure) {
+        var cause = failure.getCause();
+        for (var cleanup : failure.getSuppressed()) {
+            if (cleanup != cause) cause.addSuppressed(cleanup);
+        }
+        return cause;
     }
 
     private record Level(DirectoryStream<Path> entries, Iterator<Path> iterator) {
@@ -547,7 +555,7 @@ public final class FileQuery implements Snapshotable<DirectorySnapshot, IOExcept
                     levels.pop().entries.close();
                 } catch (IOException e) {
                     if (failure == null) failure = e;
-                    else failure.addSuppressed(e);
+                    else if (failure != e) failure.addSuppressed(e);
                 }
             }
             if (failure != null) throw new UncheckedIOException(failure);

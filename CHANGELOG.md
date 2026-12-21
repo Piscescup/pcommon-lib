@@ -39,6 +39,12 @@
 
 ### 问题修复
 
+- `FileTailer` 根据实际读到的字节检测回调中的文件覆写。回调关闭追读器后，剩余字节的解码错误不会再中断本次调用。范围复制从初始文件末尾或更远位置开始时，即使源文件增长也只复制空区间。
+- `FileUtils.copyRecursively` 在创建父目录前检查路径别名，创建后再次核对真实路径。`ZipExtractor` 可在父目录只读的已有目录中暂存和解压。ZIP 归档和解压按文件系统的路径规则处理重复项。
+- `FileWatcher` 在关闭底层服务失败时仍等待工作线程退出。`FileQuery` 保留遍历失败时发生的清理异常。`ThresholdOutputStream` 在封存或删除失败后禁止读写，允许重试删除。
+- `mergeSorted` 短路时不再触发上游的 `catch (Exception)` 业务处理。笛卡尔积缓存右侧流的结束状态。两个幂集之间的相等和包含判断直接比较源集合快照。
+- 反射读取支持声明在非公开父类中的公开成员和公开接口的非公开实现。`Dump` 优先使用子接口标签，保留业务异常的类型，并正确显示出错的 `Optional` 载荷及匿名类数组的类型。
+- `ListDiff` 根据输入快照计算编辑距离，按实际搜索深度扩容。表格缩列时避免二分中点溢出。数组扩容统一检查长度溢出，非数组参数的索引校验不再受索引正负影响。
 - `ZipExtractor` 解压到 ZipFS 的新目录时逐项写入文件和空目录。`ZipArchiver` 将归档保存到扫描范围内的子目录时，不再把自身的临时写入误判为输入变更。
 - `PropertyUtils` 和 `AccessorRef` 可以读取其他命名模块中无条件导出的公共类型的公共成员，无需添加反向模块读取关系。
 - `FileTailer.startAtEnd()` 能恢复 ISO-2022-JP 等有状态编码的解码状态。对 `StandardCharsets` 以外的编码，初始化时会分块读取已有内容。
@@ -58,6 +64,9 @@
 
 ### 迁移说明
 
+- Cron 星期字段的单值步长展开到周六，`0` 和 `7` 都表示周日，步长上限为 7。`MON/2` 只匹配周一、三、五。若还需要周日，请使用 `MON-SUN/2` 或 `SUN,MON,WED,FRI`。带步长的通配符可以与其他值组合，例如分钟字段 `*/15,59`。
+- `AccessPolicy.PUBLIC` 只使用公开访问权限。需要读取非公开声明时可显式使用 `DECLARED`，并确保模块允许访问。读值时的受检异常由 `AccessorReadException` 包装，仍可用 `IllegalStateException` 捕获。
+- `checkState(false, (String) null)` 保留空消息。若需要文字，请显式传入 `"null"`。已关闭的 `CloseShieldOutputStream` 在调用 `flush()` 时会抛出 `IOException`。
 - `ConfigOrigin.Source` 移除 `order()`，调用 `ConfigOrigin.source(...)` 时请去掉序号参数。构建 `ConfigProperty` 时按优先级从低到高传入记录。
 - Maven 坐标统一使用 `1.0.0`。从本地仓库使用时，重新执行 `mvn clean install`，同步更新应用里的依赖版本。
 - `Difference<T>` 取代 `ChangeSet<K>`。`Diffable` 和 `Difference` 位于 `io.github.piscescup.pcommon.contract.diff` 包，请更新导入和类型声明并重新编译。`Diffable<T, D>` 仍允许任意结果类型。
@@ -83,6 +92,7 @@ var readTrimmed = locate.andThenTry(read).andThen(String::trim);
 
 ### 构建与发布
 
+- `pcommon-lib` 的依赖说明移至模块摘要，聚合 JAR 不再包含空的根包。
 - 通过根 POM 的 `revision` 统一模块版本，提供源码、Javadoc、GPG 签名和 Central Portal 打包配置。
 - 新增 [模块示例](README.md#模块示例)、GitHub Actions 构建、JaCoCo 覆盖率报告和可选的 [JMH 基准](pcommon-benchmarks/README.md)。
 - 采用 [Apache License 2.0](LICENSE)。

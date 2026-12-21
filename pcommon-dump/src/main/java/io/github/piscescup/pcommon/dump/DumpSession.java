@@ -1,6 +1,7 @@
 package io.github.piscescup.pcommon.dump;
 
 import io.github.piscescup.pcommon.dump.DumpNode.*;
+import io.github.piscescup.pcommon.lang.reflect.AccessorReadException;
 
 import java.lang.reflect.Array;
 import java.nio.file.Path;
@@ -109,7 +110,8 @@ final class DumpSession {
         if (remaining == 0) return new ValueNode(type, "<node limit>", false);
         var child = inspect(value, depth + 1, path + ".value");
         if (child instanceof ValueNode scalar) return new ValueNode(type, scalar.text(), scalar.numeric());
-        return new ObjectNode(type, List.of(new PropertyNode("value", child.typeName(), child)));
+        String payload = child instanceof ErrorNode ? displayType(value) : child.typeName();
+        return new ObjectNode(type, List.of(new PropertyNode("value", payload, child)));
     }
 
     private static String displayType(Object value) {
@@ -121,10 +123,7 @@ final class DumpSession {
             case Collection<?> _ -> "Collection";
             case Iterable<?> _ when !(value instanceof Path) -> "Iterable";
             case Iterator<?> _ -> "Iterator";
-            default -> {
-                String name = value.getClass().getSimpleName();
-                yield name.isEmpty() ? value.getClass().getTypeName() : name;
-            }
+            default -> DumpProperties.typeName(value.getClass());
         };
     }
 
@@ -189,15 +188,14 @@ final class DumpSession {
     }
 
     private static ErrorNode error(RuntimeException failure) {
-        // Reflective accessors wrap checked exceptions in IllegalStateException.
+        // An ordinary user exception can also have a checked cause.
         Throwable cause = failure;
-        if (failure instanceof IllegalStateException && failure.getCause() instanceof Exception checked
-            && !(checked instanceof RuntimeException)) {
-            if (checked instanceof InterruptedException) {
+        if (failure instanceof AccessorReadException) {
+            cause = failure.getCause();
+            if (cause instanceof InterruptedException) {
                 Thread.currentThread().interrupt();
                 throw failure;
             }
-            cause = checked;
         }
         // Throwable.getMessage() can itself execute user code or expose private data.
         Class<?> type = cause.getClass();

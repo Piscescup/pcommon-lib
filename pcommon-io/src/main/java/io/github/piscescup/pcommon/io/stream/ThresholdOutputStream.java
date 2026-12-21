@@ -33,7 +33,9 @@ import static java.util.Objects.requireNonNull;
  * independent {@link InputStream} readers starting at byte zero and must close
  * each reader before calling {@link #close()} on this stream. Calling
  * {@link #close()} releases the in-memory buffer, seals any unsealed output,
- * and deletes the temporary file if one was created. Instances are not
+ * and deletes the temporary file if one was created. If sealing or cleanup
+ * fails, the buffer remains closed to readers and writers. A subsequent
+ * {@code close()} retries any pending deletion. Instances are not
  * thread-safe for writing, sealing, or closing; once sealed, in-memory readers
  * share an immutable buffer array safely.
  *
@@ -66,7 +68,6 @@ public final class ThresholdOutputStream extends OutputStream {
     private OutputStream output = memory;
     private TempFile file;
     private long count;
-    private boolean sealed;
     private boolean closed;
 
     /**
@@ -124,7 +125,7 @@ public final class ThresholdOutputStream extends OutputStream {
     }
 
     private void prepare(int length) throws IOException {
-        if (closed || sealed) throw new IOException("Output is closed for writing");
+        if (output == null) throw new IOException("Output is closed for writing");
         if (length > Long.MAX_VALUE - count) throw new IOException("Byte count overflow");
         if (file != null || count + length <= threshold) return;
         TempFile temp = directory == null ? TempFile.create("pcommon-")
@@ -151,14 +152,20 @@ public final class ThresholdOutputStream extends OutputStream {
     @Override
     public void flush() throws IOException {
         if (closed) throw new IOException("Stream closed");
-        if (!sealed) output.flush();
+        if (output != null) output.flush();
     }
 
     void seal() throws IOException {
-        if (!sealed) {
-            output.close();
-            sealed = true;
-            output = null;
+        if (output == null) return;
+        var stream = output;
+        output = null;
+        try {
+            stream.close();
+        } catch (IOException | RuntimeException | Error failure) {
+            // A failed final flush cannot produce a readable snapshot.
+            closed = true;
+            memory = null;
+            throw failure;
         }
     }
 
@@ -176,13 +183,10 @@ public final class ThresholdOutputStream extends OutputStream {
 
     @Override
     public void close() throws IOException {
-        if (closed) return;
-        memory = null;
-        TempFile temp = file;
-        try (temp) {
-            seal();
-        }
         closed = true;
+        memory = null;
+        if (file == null) seal();
+        else TeeSupport.runBoth(this::seal, file::close);
     }
 
     // The array is immutable once sealed, so readers can share it safely.

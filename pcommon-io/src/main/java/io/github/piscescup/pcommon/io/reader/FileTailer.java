@@ -336,8 +336,9 @@ public final class FileTailer implements Closeable {
                 Line line = parser.accept(value);
                 if (line != null) action.acceptOrThrow(line);
             }
+            if (stopped.getCount() == 0) return;
             if (result.isError()) result.throwException();
-            if (result.isUnderflow() || stopped.getCount() == 0) return;
+            if (result.isUnderflow()) return;
         }
     }
 

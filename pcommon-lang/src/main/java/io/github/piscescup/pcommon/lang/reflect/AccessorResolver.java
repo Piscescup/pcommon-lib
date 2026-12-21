@@ -2,7 +2,11 @@ package io.github.piscescup.pcommon.lang.reflect;
 
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.lang.reflect.*;
+import java.util.ArrayDeque;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.function.Supplier;
 
 import static io.github.piscescup.pcommon.lang.validation.NullValidation.requireNonNull;
@@ -17,9 +21,9 @@ import static io.github.piscescup.pcommon.lang.validation.NullValidation.require
  * @since 1.0.0
  */
 final class AccessorResolver {
-    // A caller-sensitive method must never inherit the resolver's own lookup privileges.
+    // PUBLIC must not inherit the resolver's package or module access.
     private static final MethodHandles.Lookup LOOKUP =
-        MethodHandles.lookup().dropLookupMode(MethodHandles.Lookup.PRIVATE);
+        MethodHandles.lookup().dropLookupMode(MethodHandles.Lookup.MODULE);
 
     private AccessorResolver() {
     }
@@ -36,12 +40,14 @@ final class AccessorResolver {
      *
      * @param owner  the inspected type
      * @param member the selected field or zero-argument method
+     * @param policy the access policy for the reader
      * @param <T>    the target type
      * @return a reader for the selected declaration
      * @throws IllegalAccessException if the member cannot be linked
      */
-    static <T> Accessor<T, ?> instance(Class<T> owner, Member member) throws IllegalAccessException {
-        return reader(owner, member.getName(), Object.class, unreflect(member));
+    static <T> Accessor<T, ?> instance(Class<T> owner, Member member, AccessPolicy policy)
+        throws IllegalAccessException {
+        return reader(owner, member.getName(), Object.class, linkMember(owner, member, policy));
     }
 
     private static <T, V> Accessor<T, V> reader(Class<T> owner, String name, Class<V> boxed, MethodHandle handle) {
@@ -81,10 +87,7 @@ final class AccessorResolver {
                 throw new IllegalArgumentException("Expected " + (staticAccess ? "static" : "instance")
                     + " member " + label);
             }
-            if (policy == AccessPolicy.DECLARED && !((AccessibleObject) member).trySetAccessible()) {
-                throw new IllegalAccessException("Cannot enable access to " + member);
-            }
-            MethodHandle handle = unreflect(member);
+            MethodHandle handle = linkMember(owner, member, policy);
             Class<?> declared = handle.type().returnType();
             if (declared == void.class || !expected.isAssignableFrom(ClassUtils.boxed(declared))) {
                 throw new IllegalArgumentException(label + " returns " + declared.getTypeName()
@@ -96,14 +99,91 @@ final class AccessorResolver {
         }
     }
 
-    private static MethodHandle unreflect(Member member) throws IllegalAccessException {
+    private static MethodHandles.Lookup lookup(Class<?> type) {
         // A named consumer reads this library, but the library normally has no
         // read edge back to the consumer. Public lookup honors unqualified exports.
-        var declaringModule = member.getDeclaringClass().getModule();
-        var lookup = AccessorResolver.class.getModule().canRead(declaringModule)
+        return AccessorResolver.class.getModule().canRead(type.getModule())
             ? LOOKUP : MethodHandles.publicLookup();
+    }
+
+    private static MethodHandle linkMember(Class<?> owner, Member member, AccessPolicy policy)
+        throws IllegalAccessException {
+        var declaration = (AccessibleObject) member;
+        var lookup = lookup(member.getDeclaringClass());
+        if (policy == AccessPolicy.DECLARED && declaration.trySetAccessible()) {
+            try {
+                return unreflect(lookup, member);
+            } finally {
+                // Property.source() exposes the declaration, never its temporary access.
+                declaration.setAccessible(false);
+            }
+        }
+        if (!Modifier.isPublic(member.getModifiers())) throw new IllegalAccessException("Cannot access " + member);
+        try {
+            lookup.accessClass(member.getDeclaringClass());
+        } catch (IllegalAccessException inaccessible) {
+            return publicView(owner, member, inaccessible);
+        }
+        // A caller-sensitive method on an accessible class must still fail here.
+        return unreflect(lookup, member);
+    }
+
+    private static MethodHandle unreflect(MethodHandles.Lookup lookup, Member member) throws IllegalAccessException {
         return member instanceof Field field
             ? lookup.unreflectGetter(field) : lookup.unreflect((Method) member);
+    }
+
+    // The class used to reference an inherited public member can be accessible
+    // even when its declaring class is not. A public interface also provides
+    // virtual dispatch to a method overridden by a non-public implementation.
+    private static MethodHandle publicView(Class<?> owner, Member member, IllegalAccessException inaccessible)
+        throws IllegalAccessException {
+        var pending = new ArrayDeque<Class<?>>();
+        var seen = new HashSet<Class<?>>();
+        pending.add(owner);
+        Class<?> declared = member instanceof Method method ? method.getReturnType() : ((Field) member).getType();
+        MethodHandle best = null;
+        while (!pending.isEmpty()) {
+            var type = pending.remove();
+            if (!seen.add(type)) continue;
+            if (type.getSuperclass() != null) pending.add(type.getSuperclass());
+            Collections.addAll(pending, type.getInterfaces());
+            if (!Modifier.isPublic(type.getModifiers()) || type == member.getDeclaringClass()) continue;
+            try {
+                var handle = throughPublicType(type, member);
+                if (handle == null) continue;
+                Class<?> result = handle.type().returnType();
+                if (result == declared) return handle;
+                if (best == null || best.type().returnType().isAssignableFrom(result)) best = handle;
+            } catch (ReflectiveOperationException ignored) {
+                // This type either lacks the member or does not export it to us.
+            }
+        }
+        if (best == null) throw inaccessible;
+        // Keep the selected override's covariant return type for typed resolution.
+        return best.asType(best.type().changeReturnType(declared));
+    }
+
+    private static MethodHandle throughPublicType(Class<?> type, Member member) throws ReflectiveOperationException {
+        var lookup = lookup(type);
+        String name = member.getName();
+        // Neither fields nor static methods dispatch virtually. A hidden
+        // declaration with the same name must never be substituted.
+        if (member instanceof Field field) {
+            if (!field.equals(type.getField(name))) return null;
+            return Modifier.isStatic(field.getModifiers())
+                ? lookup.findStaticGetter(type, name, field.getType())
+                : lookup.findGetter(type, name, field.getType());
+        }
+        Method method = (Method) member;
+        Method candidate = type.getMethod(name);
+        Class<?> result = candidate.getReturnType();
+        if (Modifier.isStatic(method.getModifiers())) {
+            if (!method.equals(candidate)) return null;
+            return lookup.findStatic(type, name, MethodType.methodType(result));
+        }
+        if (Modifier.isStatic(candidate.getModifiers()) || !result.isAssignableFrom(method.getReturnType())) return null;
+        return lookup.findVirtual(type, name, MethodType.methodType(result));
     }
 
     private static Field findField(Class<?> owner, String name, AccessPolicy policy) throws NoSuchFieldException {
@@ -131,6 +211,6 @@ final class AccessorResolver {
         if (failure instanceof RuntimeException runtime) return runtime;
         if (failure instanceof Error error) throw error;
         if (failure instanceof InterruptedException) Thread.currentThread().interrupt();
-        return new IllegalStateException("Cannot read " + owner.getTypeName() + "#" + name, failure);
+        return new AccessorReadException(owner, name, failure);
     }
 }

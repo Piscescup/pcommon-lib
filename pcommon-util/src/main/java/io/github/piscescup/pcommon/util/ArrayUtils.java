@@ -16,6 +16,10 @@ import java.util.function.Supplier;
  * equality rules of {@link Float#equals(Object)} and {@link Double#equals(Object)}.
  * All NaN values match each other, while {@code +0.0} and {@code -0.0} are distinct.</p>
  *
+ * <p>Growing an array with {@code add}, {@code addAll}, {@code append} or
+ * {@code insert} throws {@link ArithmeticException} if the result length
+ * would exceed {@link Integer#MAX_VALUE}.</p>
+ *
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
@@ -34,6 +38,10 @@ public final class ArrayUtils {
 
 
     private static final String START_INDEX_OUT_OF_BOUNDS_MSG = "Start index out of bounds - %s";
+
+    static int combinedLength(int length, int extra) {
+        return Math.addExact(length, extra);
+    }
 
     /**
      * Copies the given array and grows it by one.
@@ -54,7 +62,7 @@ public final class ArrayUtils {
     private static Object copyArrayGrow1(final Object array, final Class<?> newArrayComponentType) {
         if (array != null) {
             final int arrayLength = Array.getLength(array);
-            final Object newArray = Array.newInstance(array.getClass().getComponentType(), arrayLength + 1);
+            final Object newArray = Array.newInstance(array.getClass().getComponentType(), combinedLength(arrayLength, 1));
             System.arraycopy(array, 0, newArray, 0, arrayLength);
             return newArray;
         }
@@ -468,10 +476,12 @@ public final class ArrayUtils {
      * @param array the array to check against, may be {@code null}.
      * @param index the index to validate.
      * @return {@code true} if the index is valid for the array, {@code false} otherwise.
+     * @throws IllegalArgumentException if a non-null argument is not an array
      * @since 1.0.0
      */
     public static boolean isValidIndex(final Object array, final int index) {
-        return index >= 0 && index < getLength(array);
+        final int length = getLength(array);
+        return index >= 0 && index < length;
     }
 
     /**
@@ -491,6 +501,7 @@ public final class ArrayUtils {
      * @param array the array to check against, may be {@code null}.
      * @param index the index to validate.
      * @return {@code true} if the index is not valid for the array, {@code false} otherwise.
+     * @throws IllegalArgumentException if a non-null argument is not an array
      * @since 1.0.0
      */
     public static boolean isNotValidIndex(final Object array, final int index) {
@@ -1015,7 +1026,7 @@ public final class ArrayUtils {
         if (array2 == null) {
             return clone(array1);
         }
-        final byte[] resultArray = new byte[array1.length + array2.length];
+        final byte[] resultArray = new byte[combinedLength(array1.length, array2.length)];
         System.arraycopy(array1, 0, resultArray, 0, array1.length);
         System.arraycopy(array2, 0, resultArray, array1.length, array2.length);
         return resultArray;
@@ -1048,7 +1059,7 @@ public final class ArrayUtils {
         if (array2 == null) {
             return clone(array1);
         }
-        final short[] resultArray = new short[array1.length + array2.length];
+        final short[] resultArray = new short[combinedLength(array1.length, array2.length)];
         System.arraycopy(array1, 0, resultArray, 0, array1.length);
         System.arraycopy(array2, 0, resultArray, array1.length, array2.length);
         return resultArray;
@@ -1081,7 +1092,7 @@ public final class ArrayUtils {
         if (array2 == null) {
             return clone(array1);
         }
-        final int[] resultArray = new int[array1.length + array2.length];
+        final int[] resultArray = new int[combinedLength(array1.length, array2.length)];
         System.arraycopy(array1, 0, resultArray, 0, array1.length);
         System.arraycopy(array2, 0, resultArray, array1.length, array2.length);
         return resultArray;
@@ -1114,7 +1125,7 @@ public final class ArrayUtils {
         if (array2 == null) {
             return clone(array1);
         }
-        final long[] resultArray = new long[array1.length + array2.length];
+        final long[] resultArray = new long[combinedLength(array1.length, array2.length)];
         System.arraycopy(array1, 0, resultArray, 0, array1.length);
         System.arraycopy(array2, 0, resultArray, array1.length, array2.length);
         return resultArray;
@@ -1147,7 +1158,7 @@ public final class ArrayUtils {
         if (array2 == null) {
             return clone(array1);
         }
-        final float[] resultArray = new float[array1.length + array2.length];
+        final float[] resultArray = new float[combinedLength(array1.length, array2.length)];
         System.arraycopy(array1, 0, resultArray, 0, array1.length);
         System.arraycopy(array2, 0, resultArray, array1.length, array2.length);
         return resultArray;
@@ -1180,7 +1191,7 @@ public final class ArrayUtils {
         if (array2 == null) {
             return clone(array1);
         }
-        final double[] resultArray = new double[array1.length + array2.length];
+        final double[] resultArray = new double[combinedLength(array1.length, array2.length)];
         System.arraycopy(array1, 0, resultArray, 0, array1.length);
         System.arraycopy(array2, 0, resultArray, array1.length, array2.length);
         return resultArray;
@@ -1213,7 +1224,7 @@ public final class ArrayUtils {
         if (array2 == null) {
             return clone(array1);
         }
-        final char[] resultArray = new char[array1.length + array2.length];
+        final char[] resultArray = new char[combinedLength(array1.length, array2.length)];
         System.arraycopy(array1, 0, resultArray, 0, array1.length);
         System.arraycopy(array2, 0, resultArray, array1.length, array2.length);
         return resultArray;
@@ -1246,7 +1257,7 @@ public final class ArrayUtils {
         if (array2 == null) {
             return clone(array1);
         }
-        final boolean[] resultArray = new boolean[array1.length + array2.length];
+        final boolean[] resultArray = new boolean[combinedLength(array1.length, array2.length)];
         System.arraycopy(array1, 0, resultArray, 0, array1.length);
         System.arraycopy(array2, 0, resultArray, array1.length, array2.length);
         return resultArray;
@@ -1279,7 +1290,7 @@ public final class ArrayUtils {
             return clone(array1);
         }
         final Class<? extends T> type1 = getComponentType(array1);
-        final int totalLength = array1.length + array2.length;
+        final int totalLength = combinedLength(array1.length, array2.length);
         final T[] resultArray = arraycopy(
             array1,
             0,
@@ -1324,7 +1335,7 @@ public final class ArrayUtils {
         Objects.requireNonNull(array, "array");
         if (elements == null || elements.length == 0) return array.clone();
 
-        final T[] result = Arrays.copyOf(array, Math.addExact(array.length, elements.length));
+        final T[] result = Arrays.copyOf(array, combinedLength(array.length, elements.length));
         int index = array.length;
         for (T element : elements) {
             result[index++] = element;
@@ -1552,7 +1563,7 @@ public final class ArrayUtils {
         Objects.checkFromIndexSize(index, 0, target.length);
         if (isEmpty(elements)) return target.clone();
 
-        final byte[] result = new byte[target.length + elements.length];
+        final byte[] result = new byte[combinedLength(target.length, elements.length)];
         System.arraycopy(elements, 0, result, index, elements.length);
         if (index > 0) {
             System.arraycopy(target, 0, result, 0, index);
@@ -1587,7 +1598,7 @@ public final class ArrayUtils {
         Objects.checkFromIndexSize(index, 0, target.length);
         if (isEmpty(elements)) return target.clone();
 
-        final short[] result = new short[target.length + elements.length];
+        final short[] result = new short[combinedLength(target.length, elements.length)];
         System.arraycopy(elements, 0, result, index, elements.length);
         if (index > 0) {
             System.arraycopy(target, 0, result, 0, index);
@@ -1622,7 +1633,7 @@ public final class ArrayUtils {
         Objects.checkFromIndexSize(index, 0, target.length);
         if (isEmpty(elements)) return target.clone();
 
-        final int[] result = new int[target.length + elements.length];
+        final int[] result = new int[combinedLength(target.length, elements.length)];
         System.arraycopy(elements, 0, result, index, elements.length);
         if (index > 0) {
             System.arraycopy(target, 0, result, 0, index);
@@ -1657,7 +1668,7 @@ public final class ArrayUtils {
         Objects.checkFromIndexSize(index, 0, target.length);
         if (isEmpty(elements)) return target.clone();
 
-        final long[] result = new long[target.length + elements.length];
+        final long[] result = new long[combinedLength(target.length, elements.length)];
         System.arraycopy(elements, 0, result, index, elements.length);
         if (index > 0) {
             System.arraycopy(target, 0, result, 0, index);
@@ -1692,7 +1703,7 @@ public final class ArrayUtils {
         Objects.checkFromIndexSize(index, 0, target.length);
         if (isEmpty(elements)) return target.clone();
 
-        final float[] result = new float[target.length + elements.length];
+        final float[] result = new float[combinedLength(target.length, elements.length)];
         System.arraycopy(elements, 0, result, index, elements.length);
         if (index > 0) {
             System.arraycopy(target, 0, result, 0, index);
@@ -1728,7 +1739,7 @@ public final class ArrayUtils {
         Objects.checkFromIndexSize(index, 0, target.length);
         if (isEmpty(elements)) return target.clone();
 
-        final double[] result = new double[target.length + elements.length];
+        final double[] result = new double[combinedLength(target.length, elements.length)];
         System.arraycopy(elements, 0, result, index, elements.length);
         if (index > 0) {
             System.arraycopy(target, 0, result, 0, index);
@@ -1763,7 +1774,7 @@ public final class ArrayUtils {
         Objects.checkFromIndexSize(index, 0, target.length);
         if (isEmpty(elements)) return target.clone();
 
-        final char[] result = new char[target.length + elements.length];
+        final char[] result = new char[combinedLength(target.length, elements.length)];
         System.arraycopy(elements, 0, result, index, elements.length);
         if (index > 0) {
             System.arraycopy(target, 0, result, 0, index);
@@ -1798,7 +1809,7 @@ public final class ArrayUtils {
         Objects.checkFromIndexSize(index, 0, target.length);
         if (isEmpty(elements)) return target.clone();
 
-        final boolean[] result = new boolean[target.length + elements.length];
+        final boolean[] result = new boolean[combinedLength(target.length, elements.length)];
         System.arraycopy(elements, 0, result, index, elements.length);
         if (index > 0) {
             System.arraycopy(target, 0, result, 0, index);
@@ -1837,7 +1848,7 @@ public final class ArrayUtils {
         if (elements == null || elements.length == 0) return target.clone();
 
         Class<? extends T> componentType = getComponentType(target);
-        int totalLength = target.length + elements.length;
+        int totalLength = combinedLength(target.length, elements.length);
         final T[] result = newInstance(componentType, totalLength);
 
         for (int i = 0; i < elements.length; i++) {

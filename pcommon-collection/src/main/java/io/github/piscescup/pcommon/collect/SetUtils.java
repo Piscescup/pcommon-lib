@@ -119,7 +119,8 @@ public final class SetUtils {
      * 30 elements keeps the exact subset count representable as an int.
      * When this view is the second argument to {@link #intersection} or
      * {@link #difference}, only the candidate subsets from the first argument
-     * are tested for membership.
+     * are tested for membership. Equality and containment between two
+     * power sets compare their snapshots without generating any subsets.
      *
      * @param elements the set to snapshot
      * @param <T>      the element type
@@ -155,6 +156,13 @@ public final class SetUtils {
                 if (!snapshot.contains(element) || !seen.add(element)) return false;
             }
             return true;
+        }
+
+        @Override
+        public boolean containsAll(Collection<?> candidates) {
+            // AbstractSet.equals also calls containsAll after comparing sizes.
+            if (candidates instanceof PowerSet<?> other) return snapshot.containsAll(other.snapshot);
+            return super.containsAll(candidates);
         }
 
         @Override

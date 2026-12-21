@@ -7,7 +7,8 @@ import java.lang.annotation.*;
  * exclusion filters continue to use the original logical property name.
  * The selected declaration takes precedence over its accessor and backing
  * field. Public overrides can inherit a label from the overridden getter,
- * even if that getter was non-public. A {@link DumpIgnore} annotation
+ * even if that getter was non-public. Within a getter category a subinterface's
+ * label takes precedence over its parent's label. A {@link DumpIgnore} annotation
  * always suppresses the property.
  *
  * <pre>{@code

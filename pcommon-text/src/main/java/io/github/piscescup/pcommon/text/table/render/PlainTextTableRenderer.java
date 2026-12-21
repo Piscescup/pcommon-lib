@@ -123,7 +123,7 @@ public final class PlainTextTableRenderer implements TableRenderer {
 
     // Cap the widest columns first. Binary search keeps work independent of
     // the number of characters to remove from an exceptionally long cell.
-    private static void shrink(int[] widths, List<Column> columns, long budget) {
+    static void shrink(int[] widths, List<Column> columns, long budget) {
         int low = 0;
         int high = 0;
         long total = 0;
@@ -135,7 +135,7 @@ public final class PlainTextTableRenderer implements TableRenderer {
 
         long used = 0;
         while (low < high) {
-            int cap = low + (high - low + 1) / 2;
+            int cap = high - (high - low) / 2;
             long sum = 0;
             for (int i = 0; i < widths.length; i++) {
                 sum += Math.clamp(cap, columns.get(i).minWidth(), widths[i]);

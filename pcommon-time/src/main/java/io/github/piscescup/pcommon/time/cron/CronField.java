@@ -7,8 +7,8 @@ import java.util.List;
  * Compiles one cron field into its allowed integer values. Numeric terms
  * use ASCII digits and named months and weekdays are case-insensitive.
  *
- * @implNote The weekday field accepts seven as a second spelling of
- * Sunday. Its bit is folded onto zero only after ranges have been expanded.
+ * @implNote Weekdays run from zero to six. Seven is an alias for Sunday,
+ * retained until after expansion only in explicit ranges.
  * @author Github: <a href="https://github.com/Piscescup">Pisces Cup</a><br>
  * Name: <b>Yuantong Ren</b>
  * @version 1.0.0
@@ -20,7 +20,7 @@ enum CronField {
     HOUR(0, 23),
     MONTH_DAY(1, 31),
     MONTH(1, 12, "JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"),
-    WEEK_DAY(0, 7, "SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT");
+    WEEK_DAY(0, 6, "SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT");
 
     private final int minimum;
     private final int maximum;
@@ -48,7 +48,7 @@ enum CronField {
             int first = minimum;
             int last = maximum;
             if (span.equals("*")) {
-                if (field.indexOf(',') >= 0) throw invalid(field);
+                if (slash < 0 && field.indexOf(',') >= 0) throw invalid(field);
             } else {
                 int dash = span.indexOf('-');
                 first = value(dash < 0 ? span : span.substring(0, dash));
@@ -57,8 +57,9 @@ enum CronField {
                     last = value(end);
                     if (this == WEEK_DAY && first > 0 && end.equalsIgnoreCase("SUN")) last = 7;
                     if (first > last) throw invalid(field);
-                } else if (slash < 0) {
-                    last = first;
+                } else {
+                    if (this == WEEK_DAY && first == 7) first = 0;
+                    if (slash < 0) last = first;
                 }
             }
             for (int i = first; i <= last; i += step) allowed.set(i);
@@ -74,7 +75,7 @@ enum CronField {
         for (int i = 0; i < names.size(); i++) {
             if (names.get(i).equalsIgnoreCase(token)) return minimum + i;
         }
-        return number(token, minimum, maximum);
+        return number(token, minimum, this == WEEK_DAY ? 7 : maximum);
     }
 
     private int number(String token, int min, int max) {
